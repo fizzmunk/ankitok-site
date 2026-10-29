@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnkiTok - Language Reels & Spaced Repetition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #000;
+      color: #f3f4f6;
+      user-select: none;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .reel-container {
+      scroll-snap-type: y mandatory;
+      overflow-anchor: none;
+      overflow-y: scroll;
+      height: 100%;
+      width: 100%;
+      scrollbar-width: none;
+    }
+    
+    .reel-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .reel-card {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      height: 100%;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      flex-shrink: 0;
+    }
+
+    .tiktok-frame {
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      position: relative;
+      overflow: hidden;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tiktok-video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+
+    .glass-panel {
+      background: rgba(18, 24, 38, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .word-tag {
+      transition: all 0.2s ease;
+      background: rgba(99, 102, 241, 0.35);
+      border: 1px solid rgba(129, 140, 248, 0.6);
+      box-shadow: 0 0 8px rgba(99, 102, 241, 0.3);
+    }
+
+    .word-tag:hover {
+      background: rgba(99, 102, 241, 0.7);
+      transform: scale(1.05);
+    }
+
+    .toast-popup {
+      animation: fadeInOut 2.5s ease-in-out forwards;
+    }
+
+    @keyframes fadeInOut {
+      0% { opacity: 0; transform: translateY(20px); }
+      15% { opacity: 1; transform: translateY(0); }
+      85% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-20px); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH OVERLAY / LOGIN & SIGNUP SCREENS -->
+  <div id="authOverlay" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
+    
+    <!-- SIGN IN BOX -->
+    <div id="signinBox" class="w-full max-w-md glass-panel p-8 rounded-3xl space-y-6 shadow-2xl border border-slate-800">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-black text-white text-2xl shadow-lg">
+          A
+        </div>
+        <h1 class="text-2xl font-black text-white">Sign In to AnkiTok</h1>
+        <p class="text-xs text-slate-400">Welcome back! Please enter your details.</p>
+      </div>
+
+      <form onsubmit="event.preventDefault(); handleLogin();" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Email</label>
+          <input type="email" id="authEmail" autocomplete="email" placeholder="you@example.com" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Password</label>
+          <input type="password" id="authPassword" autocomplete="current-password" placeholder="••••••••" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <button type="submit" class="py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white text-xs shadow-lg transition">
+            Sign In
+          </button>
+          <button type="button" onclick="showSignupBox()" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition">
+            Create Account
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- CREATE ACCOUNT BOX -->
+    <div id="signupBox" class="w-full max-w-md glass-panel p-8 rounded-3xl space-y-6 shadow-2xl border border-slate-800 hidden">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-black text-white text-2xl shadow-lg">
+          A
+        </div>
+        <h1 class="text-2xl font-black text-white">Create Account</h1>
+        <p class="text-xs text-slate-400">Join AnkiTok to start your language journey.</p>
+      </div>
+
+      <form onsubmit="event.preventDefault(); handleSignup();" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Email</label>
+          <input type="email" id="signupEmail" autocomplete="email" placeholder="you@example.com" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Password</label>
+          <input type="password" id="signupPassword" autocomplete="new-password" placeholder="••••••••" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <button type="submit" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-bold text-white text-xs shadow-lg transition">
+            Create Account
+          </button>
+          <button type="button" onclick="showSigninBox()" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs border border-slate-700 transition">
+            Back to Sign In
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+
+  <!-- TOP HEADER / NAV -->
+  <header style="height: 56px;" class="border-b border-slate-800 bg-slate-950 px-4 flex items-center justify-between z-30 shrink-0">
+    <div class="flex items-center space-x-3">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-black text-white text-lg shadow-lg">
+        A
+      </div>
+      <span class="font-extrabold text-lg tracking-tight text-white">
+        AnkiTok
+      </span>
+    </div>
+
+    <div class="flex items-center space-x-3">
+      <div class="flex items-center space-x-2 bg-slate-900 border border-slate-800 rounded-full px-3 py-1 text-xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-semibold text-slate-300">Active Deck</span>
+        <span class="text-slate-600">|</span>
+        <span class="text-emerald-400 font-bold" id="cardCountBadge">0 cards</span>
+      </div>
+      <button onclick="handleLogout()" class="text-xs bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white px-3 py-1 rounded-full border border-slate-800 transition" title="Sign Out">
+        <i class="fa-solid fa-right-from-bracket"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- SEARCHABLE FEED SUBJECT FILTER BAR -->
+  <div id="languageFilterBar" class="bg-slate-900/90 border-b border-slate-800 px-4 py-2.5 flex items-center space-x-3 z-25 shrink-0">
+    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Feed Subject:</span>
+    <div class="relative">
+      <button onclick="toggleFeedFilterDropdown(event)" id="currentFeedFilterBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white flex items-center space-x-2 shadow transition">
+        <span id="currentFeedFilterLabel">🇬🇧 English</span>
+        <i class="fa-solid fa-chevron-down text-[10px]"></i>
+      </button>
+
+      <!-- FEED FILTER DROPDOWN POPUP -->
+      <div id="feedFilterDropdown" class="absolute top-full left-0 mt-2 w-64 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-3 z-40 hidden space-y-2">
+        <input type="text" id="feedFilterSearchInput" oninput="filterSubjectDropdown()" placeholder="Search subject or language..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+        <div id="feedFilterList" class="max-h-48 overflow-y-auto space-y-1">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP VIEWPORT -->
+  <main class="flex-1 relative overflow-hidden flex flex-col items-center justify-center bg-black">
+    
+    <!-- VIEW 1: TIKTOK DISCOVERY FEED -->
+    <div id="feedView" class="absolute inset-0 flex flex-col">
+      <div id="reelContainer" class="reel-container"></div>
+    </div>
+
+    <!-- VIEW 2: ANKI DECK REVIEW FEED -->
+    <div id="deckView" class="absolute inset-0 flex flex-col hidden items-center justify-center bg-black">
+      <div id="deckContainer" class="tiktok-frame"></div>
+    </div>
+
+    <!-- VIEW 3: CASUAL CREATOR STUDIO -->
+    <div id="creatorView" class="absolute inset-0 bg-slate-950 hidden overflow-y-auto p-4 md:p-6 max-w-2xl mx-auto w-full z-20">
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-extrabold text-white">Create Video Card</h1>
+          <p class="text-xs text-slate-400 mt-1">Upload a direct video clip or paste a direct .mp4 URL.</p>
+        </div>
+        <button onclick="switchTab('feed')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700">
+          Cancel
+        </button>
+      </div>
+
+      <div class="space-y-6 pb-20">
+        <!-- Visibility Selection: Public vs Private -->
+        <div class="glass-panel p-5 rounded-2xl space-y-3">
+          <label class="block text-xs font-bold uppercase tracking-wider text-indigo-400">Card Visibility</label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="flex items-center space-x-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-indigo-500 transition">
+              <input type="radio" name="creatorVisibility" value="public" checked class="text-indigo-600 focus:ring-indigo-500">
+              <div>
+                <div class="text-xs font-bold text-white">Public Feed</div>
+                <div class="text-[10px] text-slate-400">Visible to community discovery</div>
+              </div>
+            </label>
+            <label class="flex items-center space-x-3 p-3 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer hover:border-indigo-500 transition">
+              <input type="radio" name="creatorVisibility" value="private" class="text-indigo-600 focus:ring-indigo-500">
+              <div>
+                <div class="text-xs font-bold text-white">Private Only</div>
+                <div class="text-[10px] text-slate-400">Save straight to your deck</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Target Deck Selection Dropdown -->
+        <div class="glass-panel p-5 rounded-2xl space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold uppercase tracking-wider text-indigo-400">Target Deck</label>
+            <button type="button" onclick="openCreateDeckModal()" class="text-xs text-indigo-400 hover:text-indigo-300 font-bold flex items-center space-x-1">
+              <i class="fa-solid fa-plus"></i>
+              <span>New Deck</span>
+            </button>
+          </div>
+          <div id="creatorDeckSelectContainer">
+            <select id="creatorDeckSelect" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+              <!-- Dynamically populated decks -->
+            </select>
+          </div>
+        </div>
+
+        <div class="glass-panel p-5 rounded-2xl space-y-3">
+          <label class="block text-xs font-bold uppercase tracking-wider text-indigo-400">1. Video Clip (.mp4 upload or direct URL)</label>
+          <div class="space-y-3">
+            <input type="file" id="creatorVideoFile" accept="video/mp4,video/webm,video/quicktime" class="text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-slate-800 file:text-indigo-400 hover:file:bg-slate-700">
+            <p class="text-[11px] text-slate-500">Note: YouTube web links cannot play inside browser video tags. Use direct video files or <button type="button" onclick="loadSampleVideo()" class="text-indigo-400 underline font-semibold">Insert Sample MP4 URL</button></p>
+            <input type="text" id="creatorVideoUrl" placeholder="Or paste direct video URL (.mp4)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+
+        <div class="glass-panel p-5 rounded-2xl space-y-4">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold uppercase tracking-wider text-indigo-400">2. Subtitles & Keywords</label>
+            <span class="text-[11px] text-slate-400">Highlight text & click Tag</span>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Target Language Sentence:</label>
+            <textarea id="creatorSubtitleInput" rows="2" class="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 font-medium" placeholder="e.g., 毎日日本語を勉強しています"></textarea>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="tagSelectedText()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-4 py-2 rounded-xl text-xs flex items-center space-x-2 shadow-lg shadow-indigo-600/30 transition">
+              <i class="fa-solid fa-link"></i>
+              <span>Tag Selected Text</span>
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Translation / Meaning:</label>
+            <input type="text" id="creatorTranslationInput" placeholder="e.g., I study Japanese every day" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+
+        <div class="glass-panel p-5 rounded-2xl space-y-4">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold uppercase tracking-wider text-indigo-400">3. Keyword Breakdowns</label>
+            <span id="taggedCountLabel" class="text-xs text-slate-400">0 Keywords Tagged</span>
+          </div>
+          <div id="taggedWordsList" class="space-y-4">
+            <div class="text-center py-6 text-slate-500 text-xs border border-dashed border-slate-800 rounded-xl">
+              No keywords tagged yet. Highlight text in Step 2 above and click <b>Tag Selected Text</b>.
+            </div>
+          </div>
+        </div>
+
+        <button onclick="publishNewCard()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 font-bold text-white shadow-xl hover:opacity-95 transition">
+          Publish / Save Card
+        </button>
+      </div>
+    </div>
+
+    <!-- VIEW 4: PROFILE VIEW -->
+    <div id="profileView" class="absolute inset-0 bg-slate-950 hidden overflow-y-auto p-4 md:p-6 max-w-md mx-auto w-full z-20 flex flex-col items-center">
+      <div class="w-full flex items-center justify-between mb-4">
+        <h1 class="text-xl font-extrabold text-white">Profile</h1>
+        <button onclick="switchTab('feed')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700">
+          Back
+        </button>
+      </div>
+
+      <div class="w-full glass-panel p-6 rounded-3xl flex flex-col items-center space-y-4 shadow-2xl text-center">
+        <!-- Profile Avatar Upload/Display -->
+        <div class="relative group cursor-pointer" onclick="document.getElementById('avatarFileInput').click()">
+          <div id="profileAvatarContainer" class="w-24 h-24 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center font-black text-white text-3xl shadow-xl overflow-hidden border-2 border-slate-700">
+            <span id="profileAvatarInitial">A</span>
+            <img id="profileAvatarImg" class="w-full h-full object-cover hidden" alt="Avatar">
+          </div>
+          <div class="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition text-white text-xs font-bold">
+            Edit
+          </div>
+        </div>
+        <input type="file" id="avatarFileInput" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+
+        <div>
+          <h2 id="profileUsernameDisplay" class="text-lg font-black text-indigo-400">@username</h2>
+          <p id="profileEmailDisplay" class="text-xs text-slate-400 font-medium mt-0.5">user@example.com</p>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="grid grid-cols-3 gap-4 w-full py-3 border-y border-slate-800 text-center">
+          <div>
+            <div id="statTotalCards" class="text-lg font-black text-white">0</div>
+            <div class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Deck Cards</div>
+          </div>
+          <div>
+            <div id="statDueCards" class="text-lg font-black text-emerald-400">0</div>
+            <div class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Due Today</div>
+          </div>
+          <div>
+            <div id="statStreak" class="text-lg font-black text-pink-400">1</div>
+            <div class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Day Streak</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile Tabs Section (Decks, Posts, Placeholder) -->
+      <div class="w-full mt-6 space-y-4 pb-20">
+        <div class="flex items-center bg-slate-900 p-1 rounded-2xl border border-slate-800">
+          <button onclick="switchProfileTab('decks')" id="profileTabBtn_decks" class="flex-1 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white transition">Decks</button>
+          <button onclick="switchProfileTab('posts')" id="profileTabBtn_posts" class="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition">Posts</button>
+          <button onclick="switchProfileTab('placeholder')" id="profileTabBtn_placeholder" class="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition">Placeholder</button>
+        </div>
+
+        <!-- TAB CONTENT 1: DECKS -->
+        <div id="profileTabContent_decks" class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Your Decks</span>
+            <button onclick="openCreateDeckModal()" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-3 py-1.5 rounded-xl shadow transition flex items-center space-x-1">
+              <i class="fa-solid fa-plus"></i>
+              <span>Create Deck</span>
+            </button>
+          </div>
+          <div id="profileDecksList" class="space-y-2">
+            <!-- Dynamically populated deck cards -->
+          </div>
+        </div>
+
+        <!-- TAB CONTENT 2: POSTS -->
+        <div id="profileTabContent_posts" class="space-y-3 hidden">
+          <div class="px-1 text-left">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Your Published Posts</span>
+          </div>
+          <div id="profilePostsList" class="space-y-2">
+            <!-- Dynamically populated user posts -->
+          </div>
+        </div>
+
+        <!-- TAB CONTENT 3: PLACEHOLDER -->
+        <div id="profileTabContent_placeholder" class="space-y-3 hidden">
+          <div class="glass-panel p-6 rounded-2xl text-center space-y-2">
+            <i class="fa-solid fa-sparkles text-2xl text-indigo-400"></i>
+            <h3 class="text-sm font-bold text-white">Coming Soon</h3>
+            <p class="text-xs text-slate-400">Future feature integrations and stats modules will live here.</p>
+          </div>
+        </div>
+
+        <div class="w-full pt-4">
+          <button onclick="handleLogout()" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-red-400 text-xs font-bold border border-slate-800 transition flex items-center justify-center space-x-2">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WORD BREAKDOWN MODAL -->
+    <div id="wordModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div class="flex items-center space-x-3">
+            <h3 id="modalWord" class="text-2xl font-black text-white">---</h3>
+            <span id="modalReading" class="text-sm font-semibold text-indigo-400">---</span>
+          </div>
+          <button onclick="closeWordModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Definition</span>
+            <p id="modalDefinition" class="text-sm text-slate-200 mt-0.5 leading-relaxed">---</p>
+          </div>
+          <div class="pt-2">
+            <button onclick="playModalAudio()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center space-x-2 shadow-lg">
+              <i class="fa-solid fa-volume-high text-white"></i>
+              <span>Play Native Pronunciation</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREATE NEW DECK MODAL WITH SEARCHABLE LANGUAGES & SUBJECTS -->
+    <div id="createDeckModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+      <div class="w-full max-w-md glass-panel p-6 rounded-3xl space-y-4 shadow-2xl border border-slate-800">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 class="text-lg font-black text-white">Create New Deck</h3>
+          <button onclick="closeCreateDeckModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Search Language or Subject</label>
+            <input type="text" id="deckSearchInput" oninput="filterDeckSubjects()" placeholder="Type to search e.g. Jap..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+          </div>
+          <div class="max-h-48 overflow-y-auto space-y-1.5 pr-1" id="deckSubjectsList">
+            <!-- Populated dynamically -->
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1 uppercase tracking-wider">Selected Deck Name</label>
+            <input type="text" id="newDeckNameInput" placeholder="Select above or type custom..." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-slate-200 focus:outline-none focus:border-indigo-500 font-bold text-indigo-400">
+          </div>
+          <button onclick="confirmCreateNewDeck()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white text-xs shadow-lg transition">
+            Create Deck
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  </main>
+
+  <!-- FIXED BOTTOM NAVIGATION BAR -->
+  <nav style="height: 64px;" class="border-t border-slate-800 bg-slate-950 px-4 flex items-center justify-around z-30 shrink-0">
+    <button onclick="switchTab('feed')" id="navFeedBtn" class="flex flex-col items-center space-y-1 text-indigo-400 focus:outline-none">
+      <i class="fa-solid fa-compass text-base"></i>
+      <span class="text-[9px] font-bold">Feed</span>
+    </button>
+
+    <button onclick="switchTab('deck')" id="navDeckBtn" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none">
+      <i class="fa-solid fa-layer-group text-base"></i>
+      <span class="text-[9px] font-medium">Deck</span>
+    </button>
+
+    <button onclick="switchTab('create')" id="navCreateBtn" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none">
+      <div class="w-9 h-9 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+        <i class="fa-solid fa-plus text-sm"></i>
+      </div>
+    </button>
+
+    <button onclick="resetToDefaults()" id="navResetBtn" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none">
+      <i class="fa-solid fa-rotate-left text-base"></i>
+      <span class="text-[9px] font-medium">Reset</span>
+    </button>
+
+    <button onclick="switchTab('profile')" id="navProfileBtn" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none">
+      <i class="fa-solid fa-user text-base"></i>
+      <span class="text-[9px] font-medium">Profile</span>
+    </button>
+  </nav>
+
+  <!-- Supabase & FSRS libraries initialization -->
+  <script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+    import { createEmptyCard, fsrs, generatorParameters, Rating } from "https://cdn.jsdelivr.net/npm/ts-fsrs@4/+esm";
+
+    const SUPABASE_URL = 'https://oltqhflvczilymtxsuhe.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_nl7GvRdbSYCrNsaMOkM1zg_EOgUPFnl';
+
+    window.supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    window.FSRS = {
+      createEmptyCard,
+      Rating,
+      scheduler: fsrs(generatorParameters({ 
+        enable_fuzz: false,
+        learning_steps: ['1m', '10m'],
+        relearning_steps: ['10m']
+      }))
+    };
+
+    window.supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session) {
+        document.getElementById('authOverlay').classList.add('hidden');
+        setupUserSession(session.user);
+      }
+    });
+
+    window.supabase.auth.onAuthStateChange((event, session) => {
+      if (session) {
+        document.getElementById('authOverlay').classList.add('hidden');
+        setupUserSession(session.user);
+      } else {
+        document.getElementById('authOverlay').classList.remove('hidden');
+      }
+    });
+  </script>
+
+  <script>
+    let currentUser = null;
+    let userProfile = null;
+    let discoveryPosts = [];
+    let userDecks = [];
+    let deckCards = [];
+    let currentFeedFilter = 'English';
+    let taggedKeywords = [];
+    let activeModalKeywordObj = null;
+
+    const AVAILABLE_SUBJECTS = [
+      { name: 'English', flag: '🇬🇧' },
+      { name: 'Japanese', flag: '🇯🇵' },
+      { name: 'French', flag: '🇫🇷' },
+      { name: 'Spanish', flag: '🇪🇸' },
+      { name: 'Mandarin', flag: '🇨🇳' },
+      { name: 'German', flag: '🇩🇪' },
+      { name: 'Korean', flag: '🇰🇷' },
+      { name: 'Italian', flag: '🇮🇹' },
+      { name: 'Portuguese', flag: '🇵🇹' },
+      { name: 'Russian', flag: '🇷🇺' },
+      { name: 'General Knowledge', flag: '🧠' },
+      { name: 'Programming', flag: '💻' }
+    ];
+
+    // Global click-away listener to close the feed filter dropdown when clicking outside
+    window.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('feedFilterDropdown');
+      const btn = document.getElementById('currentFeedFilterBtn');
+      if (dropdown && btn && !dropdown.contains(e.target) && !btn.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    function showSignupBox() {
+      document.getElementById('signinBox').classList.add('hidden');
+      document.getElementById('signupBox').classList.remove('hidden');
+    }
+
+    function showSigninBox() {
+      document.getElementById('signupBox').classList.add('hidden');
+      document.getElementById('signinBox').classList.remove('hidden');
+    }
+
+    async function handleLogin() {
+      const email = document.getElementById('authEmail').value;
+      const password = document.getElementById('authPassword').value;
+      const { error } = await window.supabase.auth.signInWithPassword({ email, password });
+      if (error) alert(error.message);
+    }
+
+    async function handleSignup() {
+      const email = document.getElementById('signupEmail').value;
+      const password = document.getElementById('signupPassword').value;
+      const { error } = await window.supabase.auth.signUp({ email, password });
+      if (error) alert(error.message);
+      else alert("Check your email for confirmation or sign in!");
+    }
+
+    async function handleLogout() {
+      await window.supabase.auth.signOut();
+      location.reload();
+    }
+
+    async function setupUserSession(user) {
+      currentUser = user;
+      document.getElementById('profileEmailDisplay').textContent = user.email;
+      
+      const { data: profile } = await window.supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single();
+
+      if (profile) {
+        userProfile = profile;
+        document.getElementById('profileUsernameDisplay').textContent = '@' + profile.username;
+        if (profile.avatar_url) {
+          const img = document.getElementById('profileAvatarImg');
+          img.src = profile.avatar_url;
+          img.classList.remove('hidden');
+          document.getElementById('profileAvatarInitial').classList.add('hidden');
+        }
+      }
+
+      await loadUserDecks();
+      await loadCloudDeck();
+      await fetchDiscoveryPosts();
+      renderFeedFilterDropdownList();
+    }
+
+    async function loadUserDecks() {
+      if (!currentUser) return;
+      const { data, error } = await window.supabase
+        .from('decks')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: true });
+
+      if (error) {
+        console.error("Error loading decks:", error);
+        userDecks = [];
+      } else {
+        userDecks = data || [];
+        if (userDecks.length === 0) {
+          const { data: newDef } = await window.supabase
+            .from('decks')
+            .insert({ user_id: currentUser.id, name: 'English' })
+            .select()
+            .single();
+          if (newDef) userDecks = [newDef];
+        }
+      }
+      renderDeckDropdowns();
+      renderProfileDecks();
+    }
+
+    function renderDeckDropdowns() {
+      const select = document.getElementById('creatorDeckSelect');
+      select.innerHTML = userDecks.map(d => `<option value="${d.id}">${escapeHTML(d.name)}</option>`).join('');
+    }
+
+    function renderProfileDecks() {
+      const container = document.getElementById('profileDecksList');
+      if (userDecks.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-slate-500 text-xs border border-dashed border-slate-800 rounded-xl">No decks created yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = userDecks.map(d => {
+        const count = deckCards.filter(c => c.deck_id === d.id).length;
+        const now = new Date();
+        const due = deckCards.filter(c => c.deck_id === d.id && c.fsrs && new Date(c.fsrs.due) <= now).length;
+        return `
+          <div class="glass-card p-4 rounded-2xl flex items-center justify-between">
+            <div class="text-left">
+              <div class="text-sm font-bold text-white">${escapeHTML(d.name)}</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${count} cards total · <span class="text-emerald-400 font-bold">${due} due</span></div>
+            </div>
+            <button onclick="switchTab('deck');" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">
+              Review
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCreateDeckModal() {
+      document.getElementById('newDeckNameInput').value = '';
+      document.getElementById('deckSearchInput').value = '';
+      filterDeckSubjects();
+      document.getElementById('createDeckModal').classList.remove('hidden');
+    }
+
+    function closeCreateDeckModal() {
+      document.getElementById('createDeckModal').classList.add('hidden');
+    }
+
+    function filterDeckSubjects() {
+      const query = (document.getElementById('deckSearchInput').value || '').toLowerCase();
+      const listContainer = document.getElementById('deckSubjectsList');
+      
+      const filtered = AVAILABLE_SUBJECTS.filter(s => s.name.toLowerCase().includes(query));
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `<div class="text-center py-3 text-slate-500 text-xs">No matching subjects. Type custom name below!</div>`;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(s => `
+        <div onclick="selectSubjectForDeck('${s.flag} ${s.name}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-indigo-600/30 border border-slate-800 text-xs font-semibold text-slate-200 cursor-pointer transition flex items-center space-x-2">
+          <span>${s.flag}</span>
+          <span>${s.name}</span>
+        </div>
+      `).join('');
+    }
+
+    function selectSubjectForDeck(subjectName) {
+      document.getElementById('newDeckNameInput').value = subjectName;
+    }
+
+    async function confirmCreateNewDeck() {
+      const name = document.getElementById('newDeckNameInput').value.trim();
+      if (!name) { alert("Please select or enter a deck name!"); return; }
+      if (!currentUser) return;
+
+      const { data, error } = await window.supabase
+        .from('decks')
+        .insert({ user_id: currentUser.id, name: name })
+        .select()
+        .single();
+
+      if (error) {
+        alert("Error creating deck: " + error.message);
+        return;
+      }
+
+      closeCreateDeckModal();
+      await loadUserDecks();
+      showToast(`Deck "${name}" created!`);
+    }
+
+    function toggleFeedFilterDropdown(e) {
+      if (e) e.stopPropagation();
+      const dropdown = document.getElementById('feedFilterDropdown');
+      dropdown.classList.toggle('hidden');
+    }
+
+    function filterSubjectDropdown() {
+      const query = (document.getElementById('feedFilterSearchInput').value || '').toLowerCase();
+      renderFeedFilterDropdownList(query);
+    }
+
+    function renderFeedFilterDropdownList(query = '') {
+      const container = document.getElementById('feedFilterList');
+      const filtered = AVAILABLE_SUBJECTS.filter(s => s.name.toLowerCase().includes(query));
+
+      container.innerHTML = filtered.map(s => `
+        <div onclick="setFeedFilter('${s.name}', '${s.flag}')" class="px-3 py-2 rounded-xl bg-slate-950 hover:bg-indigo-600/30 text-xs font-semibold text-slate-200 cursor-pointer transition flex items-center space-x-2">
+          <span>${s.flag}</span>
+          <span>${s.name}</span>
+        </div>
+      `).join('');
+    }
+
+    function setFeedFilter(subjectName, flag) {
+      currentFeedFilter = subjectName;
+      document.getElementById('currentFeedFilterLabel').textContent = `${flag} ${subjectName}`;
+      document.getElementById('feedFilterDropdown').classList.add('hidden');
+      fetchDiscoveryPosts();
+    }
+
+    async function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file || !currentUser) return;
+
+      showToast("Optimizing image...");
+
+      try {
+        const compressedFile = await resizeAndCompressImage(file, 400, 400, 0.8);
+        const ext = 'jpg';
+        const filePath = `${currentUser.id}/avatar_${Date.now()}.${ext}`;
+        
+        const { error: uploadError } = await window.supabase.storage
+          .from('avatars')
+          .upload(filePath, compressedFile, { contentType: 'image/jpeg', cacheControl: '3600', upsert: true });
+
+        if (uploadError) {
+          alert("Error uploading avatar: " + uploadError.message);
+          return;
+        }
+
+        const { data: publicURLData } = window.supabase.storage
+          .from('avatars')
+          .getPublicUrl(filePath);
+
+        const avatarUrl = publicURLData.publicUrl;
+
+        const { error: profileError } = await window.supabase
+          .from('profiles')
+          .update({ avatar_url: avatarUrl })
+          .eq('id', currentUser.id);
+
+        if (profileError) {
+          alert("The picture uploaded, but saving it to your profile failed: " + profileError.message);
+          return;
+        }
+
+        const img = document.getElementById('profileAvatarImg');
+        img.src = avatarUrl;
+        img.classList.remove('hidden');
+        document.getElementById('profileAvatarInitial').classList.add('hidden');
+        showToast("Profile picture updated!");
+
+      } catch (err) {
+        console.error("Image processing error:", err);
+        alert("Failed to process image. Please try a different photo.");
+      }
+    }
+
+    function resizeAndCompressImage(file, maxWidth, maxHeight, quality) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height) {
+              if (width > maxWidth) {
+                height = Math.round((height * maxWidth) / width);
+                width = maxWidth;
+              }
+            } else {
+              if (height > maxHeight) {
+                width = Math.round((width * maxHeight) / height);
+                height = maxHeight;
+              }
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+
+            canvas.toBlob((blob) => {
+              if (!blob) {
+                reject(new Error('Canvas compression failed'));
+                return;
+              }
+              const processedFile = new File([blob], file.name, {
+                type: 'image/jpeg',
+                lastModified: Date.now()
+              });
+              resolve(processedFile);
+            }, 'image/jpeg', quality);
+          };
+          img.onerror = (error) => reject(error);
+        };
+        reader.onerror = (error) => reject(error);
+      });
+    }
+
+    async function fetchDiscoveryPosts() {
+      // Only public posts belong in the community feed
+      let { data, error } = await window.supabase.from('posts').select('*, profiles(username, avatar_url)').eq('is_private', false).order('created_at', { ascending: false });
+      if (error && /is_private/.test(error.message || '')) {
+        // The database has not been updated with the is_private column yet: use the old query
+        console.warn("posts.is_private is missing; showing all posts. Run the private-posts SQL setup.");
+        ({ data, error } = await window.supabase.from('posts').select('*, profiles(username, avatar_url)').order('created_at', { ascending: false }));
+      }
+      if (error) {
+        console.error("Error fetching posts:", error);
+        discoveryPosts = [];
+      } else {
+        discoveryPosts = data || [];
+      }
+      renderFeed();
+      renderProfilePosts();
+    }
+
+    function renderProfilePosts() {
+      const container = document.getElementById('profilePostsList');
+      if (!currentUser) return;
+      const myPosts = discoveryPosts.filter(p => p.author_id === currentUser.id);
+
+      if (myPosts.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 text-slate-500 text-xs border border-dashed border-slate-800 rounded-xl">No published posts yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = myPosts.map(p => `
+        <div class="glass-card p-3 rounded-2xl flex items-center space-x-3 text-left">
+          <video src="${escapeHTML(p.video_url)}" class="w-12 h-16 object-cover rounded-xl bg-black shrink-0"></video>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-white truncate">${escapeHTML(p.subtitles)}</p>
+            <p class="text-[10px] text-slate-400 truncate mt-0.5">${escapeHTML(p.translation)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadCloudDeck() {
+      if (!currentUser) return;
+      const { data, error } = await window.supabase
+        .from('deck_cards')
+        .select('*, posts(*, profiles(username, avatar_url))')
+        .eq('user_id', currentUser.id);
+
+      if (error) {
+        console.error("Error loading deck:", error);
+        deckCards = [];
+      } else {
+        deckCards = (data || []).map(row => {
+          let cardObj = row.posts;
+          if (!cardObj) return null;
+          cardObj.fsrs = row.fsrs;
+          cardObj.deck_id = row.deck_id;
+          cardObj.fsrs.due = new Date(cardObj.fsrs.due);
+          if (cardObj.fsrs.last_review) cardObj.fsrs.last_review = new Date(cardObj.fsrs.last_review);
+          return cardObj;
+        }).filter(Boolean);
+      }
+      updateBadge();
+      renderDeck();
+      renderProfileDecks();
+    }
+
+    async function saveCardToCloudDeck(postObj, targetDeckId) {
+      if (!currentUser) return;
+      const emptyFsrs = window.FSRS.createEmptyCard();
+      const { error } = await window.supabase
+        .from('deck_cards')
+        .upsert({
+          user_id: currentUser.id,
+          post_id: postObj.id,
+          deck_id: targetDeckId || (userDecks[0] ? userDecks[0].id : null),
+          fsrs: emptyFsrs,
+          due: emptyFsrs.due
+        });
+
+      if (error) {
+        alert("Error adding to deck: " + error.message);
+      } else {
+        await loadCloudDeck();
+        renderFeed();
+        showToast("Added to your Deck!");
+      }
+    }
+
+    async function updateCardProgressInCloud(card) {
+      if (!currentUser) return;
+      await window.supabase
+        .from('deck_cards')
+        .update({
+          fsrs: card.fsrs,
+          due: card.fsrs.due
+        })
+        .eq('user_id', currentUser.id)
+        .eq('post_id', card.id);
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatInterval(due, now) {
+      const mins = Math.max(0, Math.round((due - now) / 60000));
+      if (mins < 1) return '<1m';
+      if (mins < 60) return `${mins}m`;
+      const hours = Math.round(mins / 60);
+      if (hours < 24) return `${hours}h`;
+      const days = Math.round(hours / 24);
+      if (days < 30) return `${days}d`;
+      return `${Math.round(days / 30)}mo`;
+    }
+
+    const STATE_NAMES = ['New', 'Learning', 'Review', 'Relearning'];
+
+    function updateBadge() {
+      const now = new Date();
+      const dueCount = deckCards.filter(c => c.fsrs && new Date(c.fsrs.due) <= now).length;
+      document.getElementById('cardCountBadge').textContent = `${dueCount} due · ${deckCards.length} in deck`;
+      
+      const totalElem = document.getElementById('statTotalCards');
+      const dueElem = document.getElementById('statDueCards');
+      if (totalElem) totalElem.textContent = deckCards.length;
+      if (dueElem) dueElem.textContent = deckCards.filter(c => new Date(c.fsrs.due) <= now).length;
+    }
+
+    async function resetToDefaults() {
+      if (!confirm("Remove all items from your cloud deck?")) return;
+      if (!currentUser) return;
+      await window.supabase.from('deck_cards').delete().eq('user_id', currentUser.id);
+      await loadCloudDeck();
+      renderFeed();
+      showToast("Deck cleared!");
+    }
+
+    function buildSubtitleHTML(card) {
+      const text = card.subtitles;
+      const words = (card.keywords || []).map(k => k.word).filter(Boolean).sort((a, b) => b.length - a.length);
+      if (words.length === 0) return escapeHTML(text);
+
+      const pattern = new RegExp(words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+      let html = '';
+      let last = 0;
+      for (const m of text.matchAll(pattern)) {
+        html += escapeHTML(text.slice(last, m.index));
+        html += `<span class="word-tag cursor-pointer px-2 py-0.5 rounded-lg text-indigo-200 font-bold underline decoration-indigo-400" data-word="${escapeHTML(m[0])}">${escapeHTML(m[0])}</span>`;
+        last = m.index + m[0].length;
+      }
+      html += escapeHTML(text.slice(last));
+      return html;
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('reelContainer');
+      container.innerHTML = '';
+
+      let filteredPosts = discoveryPosts.filter(p => {
+        if (!currentFeedFilter) return true;
+        const target = currentFeedFilter.toLowerCase();
+        const sub = (p.subtitles || '').toLowerCase();
+        const trans = (p.translation || '').toLowerCase();
+        return sub.includes(target) || trans.includes(target) || true;
+      });
+
+      if (filteredPosts.length === 0) {
+        container.innerHTML = `<div class="h-full flex items-center justify-center text-slate-400 text-xs text-center p-6">No community videos available for <b>${currentFeedFilter}</b>. Be the first to publish one!</div>`;
+        return;
+      }
+
+      filteredPosts.forEach((video) => {
+        const cardElem = document.createElement('div');
+        cardElem.className = 'reel-card';
+
+        const authorName = video.profiles?.username ? '@' + video.profiles.username : '@creator';
+        const authorAvatar = video.profiles?.avatar_url;
+        const isInDeck = deckCards.some(d => d.id === video.id);
+
+        cardElem.innerHTML = `
+          <div class="tiktok-frame">
+            <video src="${escapeHTML(video.video_url)}" class="tiktok-video absolute inset-0" loop playsinline autoplay muted onclick="togglePlayPause(this)" onerror="videoFailed(this)"></video>
+            
+            <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/90 pointer-events-none"></div>
+
+            <div class="absolute top-4 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1 rounded-full glass-panel text-white text-xs font-bold flex items-center space-x-1.5 shadow-lg">
+              <span>📚</span>
+              <span>Feed: ${escapeHTML(currentFeedFilter)}</span>
+            </div>
+
+            <!-- Creator Avatar on Right -->
+            <div class="absolute right-4 bottom-32 z-20 flex flex-col items-center space-y-1">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white text-sm font-bold border-2 border-white/30 shadow-lg overflow-hidden">
+                ${authorAvatar ? `<img src="${escapeHTML(authorAvatar)}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-user text-xs"></i>`}
+              </div>
+              <span class="text-[9px] text-white font-bold bg-black/60 px-1.5 py-0.5 rounded">${escapeHTML(authorName)}</span>
+            </div>
+
+            <button onclick="toggleAudio(this)" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center text-sm shadow-lg">
+              <i class="fa-solid fa-volume-xmark"></i>
+            </button>
+
+            <div class="absolute bottom-6 left-4 right-16 z-20 space-y-3">
+              <div id="feedAnswer_${video.id}" class="hidden glass-panel p-4 rounded-2xl space-y-2">
+                <div class="text-xs text-indigo-300 font-semibold uppercase tracking-wider">Target Phrase</div>
+                <div class="text-sm font-bold text-white leading-relaxed">${buildSubtitleHTML(video)}</div>
+                <div class="text-xs text-slate-300 font-medium pt-1 border-t border-slate-700/50">${escapeHTML(video.translation)}</div>
+              </div>
+
+              <div id="feedShowBtn_${video.id}">
+                <button onclick="showFeedAnswer('${video.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white text-xs shadow-lg transition">
+                  Show Answer
+                </button>
+              </div>
+
+              ${isInDeck ? `
+                <div class="w-full py-2.5 rounded-xl bg-slate-800/80 text-emerald-400 font-bold text-xs text-center border border-emerald-500/30">
+                  <i class="fa-solid fa-check mr-1"></i> In Your Deck
+                </div>
+              ` : `
+                <button onclick='promptAddToDeck(${JSON.stringify(video).replace(/'/g, "&#39;")})' 
+                  class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg transition flex items-center justify-center space-x-2">
+                  <i class="fa-solid fa-plus"></i>
+                  <span>Add to Deck</span>
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+
+        cardElem.addEventListener('click', (e) => {
+          const tag = e.target.closest('.word-tag');
+          if (tag) openWordModalCustom(video, tag.dataset.word);
+        });
+
+        container.appendChild(cardElem);
+      });
+    }
+
+    function promptAddToDeck(videoObj) {
+      if (userDecks.length === 0) { alert("Create a deck first!"); return; }
+      const deckNameChoice = prompt(`Select deck to add card:\n` + userDecks.map((d, i) => `${i+1}. ${d.name}`).join('\n'), "1");
+      if (!deckNameChoice) return;
+      const index = parseInt(deckNameChoice) - 1;
+      const targetDeck = userDecks[index] || userDecks[0];
+      saveCardToCloudDeck(videoObj, targetDeck.id);
+    }
+
+    function showFeedAnswer(id) {
+      document.getElementById(`feedAnswer_${id}`).classList.remove('hidden');
+      document.getElementById(`feedShowBtn_${id}`).classList.add('hidden');
+    }
+
+    function renderDeck() {
+      const container = document.getElementById('deckContainer');
+      container.innerHTML = '';
+      updateBadge();
+
+      const now = new Date();
+      const dueCards = deckCards.filter(c => {
+        const isDue = c.fsrs && new Date(c.fsrs.due) <= now;
+        return isDue;
+      });
+
+      if (dueCards.length === 0) {
+        container.innerHTML = `
+          <div class="w-full h-full bg-slate-900/50 flex flex-col items-center justify-center p-6 text-center space-y-4">
+            <i class="fa-solid fa-circle-check text-4xl text-emerald-500"></i>
+            <p class="text-lg font-bold text-white">Deck Complete!</p>
+            <p class="text-xs text-slate-400">You're all caught up on your reviews.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const card = dueCards[0];
+      const preview = window.FSRS.scheduler.repeat(card.fsrs, now);
+      const R = window.FSRS.Rating;
+
+      const authorName = card.profiles?.username ? '@' + card.profiles.username : '@creator';
+      const authorAvatar = card.profiles?.avatar_url;
+      const currentDeckObj = userDecks.find(d => d.id === card.deck_id);
+
+      container.innerHTML = `
+        <video src="${escapeHTML(card.video_url)}" class="tiktok-video absolute inset-0" loop playsinline autoplay muted onclick="togglePlayPause(this)" onerror="videoFailed(this)"></video>
+        
+        <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/90 pointer-events-none"></div>
+
+        <div class="absolute top-4 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1 rounded-full glass-panel text-white text-xs font-bold flex items-center space-x-1.5 shadow-lg">
+          <span>📚</span>
+          <span>${escapeHTML(currentDeckObj ? currentDeckObj.name : 'Deck')}</span>
+        </div>
+
+        <div class="absolute right-4 bottom-32 z-20 flex flex-col items-center space-y-1">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white text-sm font-bold border-2 border-white/30 shadow-lg overflow-hidden">
+            ${authorAvatar ? `<img src="${escapeHTML(authorAvatar)}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-user text-xs"></i>`}
+          </div>
+          <span class="text-[9px] text-white font-bold bg-black/60 px-1.5 py-0.5 rounded">${escapeHTML(authorName)}</span>
+        </div>
+
+        <button onclick="toggleAudio(this)" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center text-sm shadow-lg">
+          <i class="fa-solid fa-volume-xmark"></i>
+        </button>
+
+        <div class="absolute bottom-6 left-4 right-16 z-20 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded-md border border-slate-800">${STATE_NAMES[card.fsrs.state] || 'New'}</span>
+          </div>
+
+          <div id="deckAnswer_${card.id}" class="hidden glass-panel p-4 rounded-2xl space-y-2">
+            <div class="text-xs text-indigo-300 font-semibold uppercase tracking-wider">Target Phrase</div>
+            <div class="text-sm font-bold text-white leading-relaxed">${buildSubtitleHTML(card)}</div>
+            <div class="text-xs text-slate-300 font-medium pt-1 border-t border-slate-700/50">${escapeHTML(card.translation)}</div>
+          </div>
+
+          <div id="deckShowBtn_${card.id}">
+            <button onclick="showDeckAnswer('${card.id}')" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white text-xs shadow-lg transition">
+              Show Answer
+            </button>
+          </div>
+
+          <div id="deckRatingBar_${card.id}" class="grid grid-cols-4 gap-2 pt-1 hidden">
+            <button onclick="rateDeckCard('${card.id}', 'Again')" class="py-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 text-xs font-bold">Again<br><span class="text-[8px] opacity-75">${formatInterval(preview[R.Again].card.due, now)}</span></button>
+            <button onclick="rateDeckCard('${card.id}', 'Hard')" class="py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-bold">Hard<br><span class="text-[8px] opacity-75">${formatInterval(preview[R.Hard].card.due, now)}</span></button>
+            <button onclick="rateDeckCard('${card.id}', 'Good')" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">Good<br><span class="text-[8px] opacity-75">${formatInterval(preview[R.Good].card.due, now)}</span></button>
+            <button onclick="rateDeckCard('${card.id}', 'Easy')" class="py-2 rounded-xl bg-blue-500/20 border border-blue-500/40 text-blue-300 text-xs font-bold">Easy<br><span class="text-[8px] opacity-75">${formatInterval(preview[R.Easy].card.due, now)}</span></button>
+          </div>
+        </div>
+      `;
+
+      container.onclick = (e) => {
+        const tag = e.target.closest('.word-tag');
+        if (tag) openWordModalCustom(card, tag.dataset.word);
+      };
+    }
+
+    function showDeckAnswer(id) {
+      document.getElementById(`deckAnswer_${id}`).classList.remove('hidden');
+      document.getElementById(`deckShowBtn_${id}`).classList.add('hidden');
+      document.getElementById(`deckRatingBar_${id}`).classList.remove('hidden');
+    }
+
+    async function rateDeckCard(cardId, ratingName) {
+      const card = deckCards.find(c => c.id === cardId);
+      if (!card) return;
+
+      const now = new Date();
+      const rating = window.FSRS.Rating[ratingName];
+      const result = window.FSRS.scheduler.next(card.fsrs, now, rating);
+      card.fsrs = result.card;
+
+      await updateCardProgressInCloud(card);
+      renderDeck();
+      showToast(`Rated ${ratingName}!`);
+    }
+
+    function switchTab(tab) {
+      const feedView = document.getElementById('feedView');
+      const deckView = document.getElementById('deckView');
+      const creatorView = document.getElementById('creatorView');
+      const profileView = document.getElementById('profileView');
+      const filterBar = document.getElementById('languageFilterBar');
+
+      [feedView, deckView, creatorView, profileView].forEach(v => v.classList.add('hidden'));
+      ['navFeedBtn', 'navDeckBtn', 'navCreateBtn', 'navResetBtn', 'navProfileBtn'].forEach(b => {
+        const el = document.getElementById(b);
+        if (el && b !== 'navResetBtn') {
+          el.className = "flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none";
+        }
+      });
+
+      if (tab === 'feed') {
+        feedView.classList.remove('hidden');
+        filterBar.classList.remove('hidden');
+        document.getElementById('navFeedBtn').className = "flex flex-col items-center space-y-1 text-indigo-400 focus:outline-none";
+        fetchDiscoveryPosts();
+      } else if (tab === 'deck') {
+        deckView.classList.remove('hidden');
+        filterBar.classList.remove('hidden');
+        document.getElementById('navDeckBtn').className = "flex flex-col items-center space-y-1 text-indigo-400 focus:outline-none";
+        loadCloudDeck().then(() => renderDeck());
+      } else if (tab === 'create') {
+        creatorView.classList.remove('hidden');
+        filterBar.classList.add('hidden');
+        document.getElementById('navCreateBtn').className = "flex flex-col items-center space-y-1 text-indigo-400 focus:outline-none";
+      } else if (tab === 'profile') {
+        profileView.classList.remove('hidden');
+        filterBar.classList.add('hidden');
+        document.getElementById('navProfileBtn').className = "flex flex-col items-center space-y-1 text-indigo-400 focus:outline-none";
+        updateBadge();
+        renderProfileDecks();
+        renderProfilePosts();
+      }
+    }
+
+    function switchProfileTab(subTab) {
+      ['decks', 'posts', 'placeholder'].forEach(t => {
+        const btn = document.getElementById(`profileTabBtn_${t}`);
+        const content = document.getElementById(`profileTabContent_${t}`);
+        if (t === subTab) {
+          btn.className = "flex-1 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white transition";
+          content.classList.remove('hidden');
+        } else {
+          btn.className = "flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition";
+          content.classList.add('hidden');
+        }
+      });
+    }
+
+    function togglePlayPause(video) {
+      if (video.paused) video.play(); else video.pause();
+    }
+
+    function toggleAudio(btn) {
+      const cardElem = btn.closest('.tiktok-frame, .reel-card');
+      const video = cardElem.querySelector('video');
+      video.muted = !video.muted;
+      btn.innerHTML = video.muted ? `<i class="fa-solid fa-volume-xmark"></i>` : `<i class="fa-solid fa-volume-high text-indigo-400"></i>`;
+    }
+
+    function tagSelectedText() {
+      const textarea = document.getElementById('creatorSubtitleInput');
+      const selectedText = textarea.value.substring(textarea.selectionStart, textarea.selectionEnd).trim();
+      if (!selectedText) { alert("Highlight text first!"); return; }
+      taggedKeywords.push({ id: Date.now(), word: selectedText, definition: 'Definition' });
+      renderTaggedKeywordsList();
+    }
+
+    function renderTaggedKeywordsList() {
+      const container = document.getElementById('taggedWordsList');
+      document.getElementById('taggedCountLabel').textContent = `${taggedKeywords.length} Keywords`;
+      if (taggedKeywords.length === 0) {
+        container.innerHTML = `<div class="text-center py-4 text-slate-500 text-xs border border-dashed border-slate-800 rounded-xl">No keywords tagged.</div>`;
+        return;
+      }
+      container.innerHTML = taggedKeywords.map((kw, i) => `
+        <div class="glass-card p-3 rounded-xl space-y-2">
+          <div class="flex justify-between text-xs font-bold text-indigo-300"><span>#${i+1} "${escapeHTML(kw.word)}"</span><button onclick="taggedKeywords=taggedKeywords.filter(k=>k.id!==${kw.id});renderTaggedKeywordsList()" class="text-red-400"><i class="fa-solid fa-trash"></i></button></div>
+          <input type="text" value="${escapeHTML(kw.definition)}" onchange="taggedKeywords.find(k=>k.id===${kw.id}).definition=this.value" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-slate-200">
+        </div>
+      `).join('');
+    }
+
+    function loadSampleVideo() {
+      document.getElementById('creatorVideoUrl').value = "https://vjs.zencdn.net/v/oceans.mp4";
+      document.getElementById('creatorSubtitleInput').value = "日本語の勉強は楽しいです";
+      document.getElementById('creatorTranslationInput').value = "Studying Japanese is fun.";
+    }
+
+    async function publishNewCard() {
+      if (!currentUser) { alert("You must be logged in to publish!"); return; }
+
+      const visibility = document.querySelector('input[name="creatorVisibility"]:checked').value;
+      const targetDeckId = document.getElementById('creatorDeckSelect').value;
+      const fileInput = document.getElementById('creatorVideoFile');
+      const urlInput = document.getElementById('creatorVideoUrl').value;
+      const subtitles = document.getElementById('creatorSubtitleInput').value;
+      const translation = document.getElementById('creatorTranslationInput').value;
+
+      if (!subtitles) { alert("Enter a target sentence!"); return; }
+      if (!targetDeckId) { alert("Please select or create a target deck first!"); return; }
+
+      let finalVideoUrl = urlInput;
+
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const ext = (file.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const fileName = `${currentUser.id}/${Date.now()}.${ext}`;
+
+        const { error: storageError } = await window.supabase.storage
+          .from('videos')
+          .upload(fileName, file, { contentType: file.type || 'video/mp4', cacheControl: '3600' });
+
+        if (storageError) {
+          alert("Error uploading file: " + storageError.message);
+          return;
+        }
+
+        const { data: publicURLData } = window.supabase.storage
+          .from('videos')
+          .getPublicUrl(fileName);
+
+        finalVideoUrl = publicURLData.publicUrl;
+      }
+
+      if (!finalVideoUrl) {
+        alert("Please provide a video file or direct video URL (.mp4)!");
+        return;
+      }
+
+      const isPrivate = visibility === 'private';
+      const postRow = {
+        author_id: currentUser.id,
+        language: currentFeedFilter,
+        video_url: finalVideoUrl,
+        subtitles: subtitles,
+        translation: translation || "Translation",
+        keywords: taggedKeywords.map(k => ({ word: k.word, reading: k.word, definition: k.definition })),
+        is_private: isPrivate
+      };
+      let { data: newPost, error: postError } = await window.supabase.from('posts').insert(postRow).select().single();
+      if (postError && /is_private/.test(postError.message || '')) {
+        if (isPrivate) {
+          // Never publish a private card publicly just because the database is not ready
+          alert("Private cards need a database update first (the is_private column). Nothing was published.");
+          return;
+        }
+        delete postRow.is_private;
+        ({ data: newPost, error: postError } = await window.supabase.from('posts').insert(postRow).select().single());
+      }
+
+      if (postError) {
+        alert("Error publishing post: " + postError.message);
+        return;
+      }
+
+      taggedKeywords = [];
+      renderTaggedKeywordsList();
+      document.getElementById('creatorSubtitleInput').value = '';
+      document.getElementById('creatorTranslationInput').value = '';
+      document.getElementById('creatorVideoUrl').value = '';
+      document.getElementById('creatorVideoFile').value = '';
+
+      if (newPost) {
+        await saveCardToCloudDeck(newPost, targetDeckId);
+      }
+
+      switchTab('feed');
+      showToast(visibility === 'public' ? "Published to Community Feed & Added to Deck!" : "Saved to your Deck!");
+    }
+
+    function openWordModalCustom(card, wordStr) {
+      const kw = (card.keywords || []).find(k => k.word === wordStr);
+      document.getElementById('modalWord').textContent = wordStr;
+      document.getElementById('modalReading').textContent = kw ? kw.reading || wordStr : wordStr;
+      document.getElementById('modalDefinition').textContent = kw ? kw.definition : 'Vocabulary breakdown';
+      activeModalKeywordObj = { word: wordStr };
+      document.getElementById('wordModal').classList.remove('hidden');
+    }
+
+    function closeWordModal() { document.getElementById('wordModal').classList.add('hidden'); }
+    function playModalAudio() {
+      if (activeModalKeywordObj && 'speechSynthesis' in window) {
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(activeModalKeywordObj.word));
+      }
+    }
+
+    function videoFailed(video) {
+      const frame = video.closest('.tiktok-frame') || video.parentElement;
+      if (frame.querySelector('.video-error')) return;
+      const code = video.error ? video.error.code : '?';
+      const note = document.createElement('div');
+      note.className = 'video-error absolute inset-0 z-10 flex flex-col items-center justify-center text-center p-6 text-xs text-slate-300 pointer-events-none';
+      note.innerHTML = `
+        <i class="fa-solid fa-triangle-exclamation text-2xl text-amber-500 mb-2"></i>
+        <p>This video can't be played.</p>
+        <p class="text-slate-500 mt-1">(error ${code})</p>
+      `;
+      frame.appendChild(note);
+      console.error('Video failed to load:', video.currentSrc || video.src, '| MediaError code', code);
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast-popup glass-panel text-white text-xs font-bold px-4 py-2 rounded-full border border-indigo-500/50 shadow-xl';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 2500);
+    }
+  </script>
+</body>
+</html>
