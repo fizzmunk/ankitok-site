@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AnkiTok - Language Reels & Spaced Repetition</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>if (window.tailwind) tailwind.config={theme:{extend:{colors:{indigo:{50:'#fff1f3',100:'#ffe0e6',200:'#ffc2cd',300:'#ff93a6',400:'#ff6b87',500:'#ff5473',600:'#fe2c55',700:'#d91c45',800:'#a8143a',900:'#7a0f2c',950:'#4a0719'},purple:{50:'#fff1f3',100:'#ffe0e6',200:'#ffc2cd',300:'#ff93a6',400:'#ff6b87',500:'#ff5473',600:'#fe2c55',700:'#d91c45',800:'#a8143a',900:'#7a0f2c',950:'#4a0719'},violet:{50:'#fff1f3',100:'#ffe0e6',200:'#ffc2cd',300:'#ff93a6',400:'#ff6b87',500:'#ff5473',600:'#fe2c55',700:'#d91c45',800:'#a8143a',900:'#7a0f2c',950:'#4a0719'},fuchsia:{50:'#fff1f3',100:'#ffe0e6',200:'#ffc2cd',300:'#ff93a6',400:'#ff6b87',500:'#ff5473',600:'#fe2c55',700:'#d91c45',800:'#a8143a',900:'#7a0f2c',950:'#4a0719'},pink:{50:'#fff1f3',100:'#ffe0e6',200:'#ffc2cd',300:'#ff93a6',400:'#ff6b87',500:'#ff5473',600:'#fe2c55',700:'#d91c45',800:'#a8143a',900:'#7a0f2c',950:'#4a0719'}}}}}</script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -82,13 +83,13 @@
 
     .word-tag {
       transition: all 0.2s ease;
-      background: rgba(99, 102, 241, 0.35);
+      background: rgba(254, 44, 85, 0.35);
       border: 1px solid rgba(129, 140, 248, 0.6);
-      box-shadow: 0 0 8px rgba(99, 102, 241, 0.3);
+      box-shadow: 0 0 8px rgba(254, 44, 85, 0.3);
     }
 
     .word-tag:hover {
-      background: rgba(99, 102, 241, 0.7);
+      background: rgba(254, 44, 85, 0.7);
       transform: scale(1.05);
     }
 
@@ -105,6 +106,25 @@
   </style>
 </head>
 <body>
+  <!-- Shown when someone lands here from the "confirm your email" link -->
+  <div id="verifiedOverlay" style="display:none;position:fixed;inset:0;z-index:200;background:#020617;align-items:center;justify-content:center;padding:24px;font-family:system-ui,sans-serif">
+    <div style="max-width:380px;text-align:center;color:#e2e8f0">
+      <div style="width:72px;height:72px;margin:0 auto 18px;border-radius:50%;background:#fe2c55;display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff">&#10003;</div>
+      <h1 style="font-size:26px;font-weight:900;color:#fff;margin:0 0 8px">Email verified!</h1>
+      <p style="font-size:14px;color:#94a3b8;margin:0 0 20px">Congratulations, your AnkiTok account is ready.<br>Go back to Anki and press <b style="color:#fff">"I've verified, let me in"</b>. It may also sign you in by itself.</p>
+      <button onclick="document.getElementById('verifiedOverlay').style.display='none'" style="width:100%;padding:12px;border-radius:12px;border:0;background:#fe2c55;color:#fff;font-weight:800;font-size:13px;cursor:pointer">Continue on the website</button>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var h = (location.hash || '') + '&' + (location.search || '');
+      if (/type=(signup|email_change|invite)/.test(h)) {
+        document.getElementById('verifiedOverlay').style.display = 'flex';
+        // tidy the long link out of the address bar (after the page has read the sign-in from it)
+        setTimeout(function () { try { history.replaceState(null, '', location.pathname); } catch (e) {} }, 3000);
+      }
+    })();
+  </script>
 
   <!-- AUTH OVERLAY / LOGIN & SIGNUP SCREENS -->
   <div id="authOverlay" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
