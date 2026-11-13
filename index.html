@@ -339,6 +339,9 @@
 
   <!-- AUTH OVERLAY / LOGIN & SIGNUP SCREENS -->
   <div id="authOverlay" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
+    <div class="web-only" style="position:absolute;left:0;right:0;bottom:18px;justify-content:center;pointer-events:none;z-index:5">
+      <a id="authAddonLink" href="#" onclick="return authAddonClick(event)" style="pointer-events:auto;color:#cbd5e1;font-size:12px;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)"><i class="fa-solid fa-download" style="margin-right:7px"></i>Download the Anki add-on</a>
+    </div>
     
     <!-- SIGN IN BOX -->
     <div id="signinBox" class="w-full max-w-md glass-panel p-8 rounded-3xl space-y-6 shadow-2xl border border-slate-800">
@@ -10216,6 +10219,21 @@
     }, true);
     window.addEventListener('blur', stop);
     document.addEventListener('scroll', () => { if (cur && !cur.tile.matches(':hover')) stop(); }, true);
+  })();
+
+  // ---- "Download the Anki add-on" link on the sign-in page (website) ----
+  function authAddonClick(e) {
+    const a = document.getElementById('authAddonLink');
+    if (a && a.getAttribute('download')) return true;   // a real file link: let the browser download it
+    e.preventDefault(); try { openGetAddon(); } catch (x) {} return false;
+  }
+  (async function () {
+    if (!window.WEB_MODE) return;
+    try {
+      const r = await fetch(ADDON_BASE + 'latest.json?t=' + Date.now()); const j = await r.json();
+      const a = document.getElementById('authAddonLink');
+      if (a && j && j.file) { a.href = ADDON_BASE + j.file; a.setAttribute('download', j.file); a.title = 'Version ' + (j.version || ''); }
+    } catch (e) {}
   })();
   </script>
   </body>
