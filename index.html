@@ -123,25 +123,114 @@
     @property --amb2 { syntax: '<color>'; inherits: true; initial-value: rgba(40,18,28,0); }
     @property --amb3 { syntax: '<color>'; inherits: true; initial-value: rgba(40,18,28,0); }
     @property --amb4 { syntax: '<color>'; inherits: true; initial-value: rgba(40,18,28,0); }
+
+    /* ===== Website sidebar extras, Explore page ===== */
+    .vt-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; pointer-events: none; background: #000; }
+    .vtile > .absolute { z-index: 2; }
+    .vt-snd { position: absolute; right: 8px; bottom: 8px; z-index: 3; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; transition: opacity .15s, background .15s; }
+    .vt-snd:hover { background: rgba(0,0,0,.75); }
+    .vt-snd.off { opacity: .5; }
+    .web-side, .web-side-block, .d-only { display: none; }
+    .ex-wrap { padding: 14px 24px 60px; max-width: 1560px; margin: 0 auto; }
+    .ex-bar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; background: #000; z-index: 5; padding: 8px 0 16px; }
+    .ex-chips { display: flex; gap: 10px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+    .ex-chips::-webkit-scrollbar { display: none; }
+    .ex-chip, #exLangBtn { flex: none; padding: 10px 18px; border-radius: 8px; background: rgba(255,255,255,.1); color: #f1f1f2; font-weight: 700; font-size: 14px; white-space: nowrap; border: 0; cursor: pointer; }
+    .ex-chip:hover, #exLangBtn:hover { background: rgba(255,255,255,.17); }
+    .ex-chip.on { background: rgba(255,255,255,.2); }
+    .ex-lang { position: relative; flex: none; }
+    .ex-menu { position: absolute; right: 0; top: 100%; margin-top: 6px; width: 250px; max-height: 360px; overflow-y: auto; background: #1a1a1e; border: 1px solid #2a2a30; border-radius: 12px; padding: 6px; z-index: 10; box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+    .ex-menu button { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 600; color: #e5e7eb; border: 0; background: transparent; cursor: pointer; }
+    .ex-menu button:hover, .ex-menu button.on { background: rgba(255,255,255,.1); }
+    .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 22px 14px; }
+    .ex-tile { text-align: left; display: block; width: 100%; background: transparent; border: 0; padding: 0; cursor: pointer; }
+    .ex-thumb { position: relative; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: #16161a; }
+    .ex-thumb img, .ex-thumb video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .ex-thumb::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46px; background: linear-gradient(to top, rgba(0,0,0,.55), transparent); pointer-events: none; }
+    .ex-likes { position: absolute; left: 9px; bottom: 8px; z-index: 2; color: #fff; font-weight: 700; font-size: 14px; display: flex; gap: 5px; align-items: center; }
+    .ex-auth { display: flex; align-items: center; gap: 8px; margin-top: 8px; color: #e5e7eb; font-size: 14px; font-weight: 600; min-width: 0; }
+    .ex-auth > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ex-av { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: #2a2a30; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+    .ex-empty { color: #8a8b91; font-size: 14px; padding: 40px 0; text-align: center; grid-column: 1 / -1; }
+    .web-stats { display: none; gap: 22px; align-items: baseline; }
+    .web-stats b { font-size: 17px; font-weight: 800; color: #fff; margin-right: 5px; }
+    .web-stats span { font-size: 15px; color: #a1a1aa; }
+    .web-stats > div { display: flex; align-items: baseline; }
     #feedAmbient { display: none; }
     @media (min-width: 900px) {
-      body { padding-left: 244px; }
-      body > header { position: fixed; left: 0; top: 0; width: 244px; border-bottom: 0 !important; background: #000 !important; }
-      body > nav {
+
+      html.web-mode .web-side { display: flex; }
+      html.web-mode .web-side-block { display: block; }
+      html.web-mode .m-only { display: none; }
+      html.web-mode .d-only { display: inline; }
+      html.web-mode body > header { justify-content: space-between; }
+      html.web-mode #sideCollapseBtn { width: 32px; height: 32px; border-radius: 8px; color: #9ca3af; align-items: center; justify-content: center; background: rgba(255,255,255,.08); border: 0; cursor: pointer; }
+      html.web-mode #sideCollapseBtn:hover { background: rgba(255,255,255,.16); color: #fff; }
+      html.web-mode body > nav > #navSearchBtn { background: rgba(255,255,255,.1); border-radius: 999px; color: #9ca3af; margin-bottom: 8px; padding: 11px 16px; }
+      html.web-mode body > nav > #navSearchBtn span { font-weight: 500 !important; }
+      html.web-mode body > nav > button { position: relative; border: 0; background: transparent; cursor: pointer; }
+      html.web-mode body > nav > #navSearchBtn { background: rgba(255,255,255,.1); }
+      html.web-mode #sideBellBadge { position: absolute; left: 28px; top: 4px; background: #fe2c55; color: #fff; font-size: 10px; font-weight: 800; border-radius: 999px; padding: 1px 5px; min-width: 16px; text-align: center; }
+      html.web-mode #navProfileBtn img.nav-pfp { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+      html.web-mode #navCreateBtn::after { content: 'Upload'; }
+      html.web-mode #sideFollowing { margin-top: 14px; padding-top: 14px; border-top: 1px solid #1f1f23; }
+      html.web-mode #sideFollowing h4 { font-size: 13px; font-weight: 700; color: #8a8b91; margin: 0 0 8px 12px; }
+      html.web-mode .sf-item { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 10px; width: 100%; text-align: left; background: transparent; border: 0; cursor: pointer; }
+      html.web-mode .sf-item:hover { background: rgba(255,255,255,.07); }
+      html.web-mode .sf-av { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; background: #2a2a30; flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; color: #fff; }
+      html.web-mode .sf-text { min-width: 0; line-height: 1.25; }
+      html.web-mode .sf-text b { display: block; font-size: 14px; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      html.web-mode .sf-text small { display: block; font-size: 12px; color: #8a8b91; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+      /* collapsed sidebar: icons only */
+      html.web-mode.side-collapsed body { padding-left: 76px; }
+      html.web-mode.side-collapsed body > header, html.web-mode.side-collapsed body > nav { width: 76px; }
+      html.web-mode.side-collapsed body > header { padding: 0 6px; gap: 4px; justify-content: center; }
+      html.web-mode.side-collapsed body > header > button:first-child > span:last-child { display: none; }
+      html.web-mode.side-collapsed body > nav { padding: 8px 8px !important; }
+      html.web-mode.side-collapsed .side-label, html.web-mode.side-collapsed #navCreateBtn::after, html.web-mode.side-collapsed #sideFollowing h4, html.web-mode.side-collapsed .sf-text { display: none !important; }
+      html.web-mode.side-collapsed body > nav > button { justify-content: center; padding: 10px 0; }
+      html.web-mode.side-collapsed body > nav > #navSearchBtn { width: 44px; height: 44px; padding: 0; margin: 0 auto 8px; justify-content: center; }
+      html.web-mode.side-collapsed .sf-item { justify-content: center; padding: 6px 0; }
+      html.web-mode.side-collapsed #sideBellBadge { left: 30px; }
+
+      /* your profile: TikTok-style page */
+      html.web-mode #profileView { max-width: 1180px !important; background: #000 !important; padding: 20px 32px !important; }
+      html.web-mode #profileView > div:first-child { justify-content: flex-end; margin-bottom: 0; }
+      html.web-mode #profileView > div:first-child h1 { display: none; }
+      html.web-mode #profileView > .glass-panel {
+        display: grid !important; grid-template-columns: 176px 1fr; grid-template-areas: "av nm" "av st"; column-gap: 28px; row-gap: 6px; align-items: center;
+        text-align: left !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; backdrop-filter: none !important;
+      }
+      html.web-mode #profileView > .glass-panel > * { margin: 0 !important; }
+      html.web-mode #profileView > .glass-panel > .relative.group { grid-area: av; }
+      html.web-mode #profileView > .glass-panel > div:not(.relative):not(.web-stats):not(.anki-only) { grid-area: nm; align-self: end; }
+      html.web-mode #profileView > .glass-panel > .web-stats { grid-area: st; align-self: start; display: flex !important; }
+      html.web-mode #profileAvatarContainer { width: 168px !important; height: 168px !important; font-size: 56px; }
+      html.web-mode #profileUsernameDisplay { font-size: 28px; }
+      html.web-mode #profileEmailDisplay { font-size: 16px; }
+      html.web-mode #profileView > div.w-full.mt-6 { margin-top: 28px; }
+      html.web-mode #profileView > div.w-full.mt-6 > .flex.items-center { background: transparent !important; border: 0 !important; border-bottom: 1px solid #25252a !important; border-radius: 0 !important; padding: 0 !important; justify-content: flex-start; }
+      html.web-mode #profileView [id^="profileTabBtn_"] { flex: 0 0 auto !important; padding: 12px 34px !important; font-size: 16px !important; border-radius: 0 !important; background: transparent !important; color: #8a8b91 !important; border-bottom: 2px solid transparent; font-weight: 700 !important; }
+      html.web-mode #profileView [id^="profileTabBtn_"].bg-indigo-600 { color: #fff !important; border-bottom-color: #fff; }
+      html.web-mode #profilePostsList { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 8px !important; }
+      html.web-mode #profileDecksList { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+      html.web-mode body { padding-left: 244px; }
+      html.web-mode body > header { position: fixed; left: 0; top: 0; width: 244px; border-bottom: 0 !important; background: #000 !important; }
+      html.web-mode body > nav {
         position: fixed; left: 0; top: 56px; bottom: 0; width: 244px; height: auto !important;
         flex-direction: column !important; justify-content: flex-start !important; align-items: stretch !important;
         padding: 8px 12px !important; gap: 2px; border-top: 0 !important; background: #000 !important; overflow-y: auto;
       }
-      body > nav > button { flex-direction: row !important; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; padding: 10px 12px; border-radius: 10px; text-align: left; }
-      body > nav > button:hover { background: rgba(255,255,255,.07); }
-      body > nav > button > * { margin: 0 !important; }
-      body > nav > button i { font-size: 20px !important; width: 28px; text-align: center; }
-      body > nav > button > span { font-size: 17px !important; font-weight: 700 !important; }
-      body > nav > #navCreateBtn::after { content: 'Create'; font-size: 17px; font-weight: 700; }
-      #navCreateBtn > div { width: 28px !important; height: 28px !important; box-shadow: none !important; }
-      body > #languageFilterBar, body > #deckFilterBar { background: #000; border-color: transparent; }
-
-      #feedAmbient {
+      html.web-mode body > nav > button { flex-direction: row !important; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; padding: 10px 12px; border-radius: 10px; text-align: left; }
+      html.web-mode body > nav > button:hover { background: rgba(255,255,255,.07); }
+      html.web-mode body > nav > button > * { margin: 0 !important; }
+      html.web-mode body > nav > button i { font-size: 20px !important; width: 28px; text-align: center; }
+      html.web-mode body > nav > button > span { font-size: 17px !important; font-weight: 700 !important; }
+      html.web-mode body > nav > #navCreateBtn::after { content: 'Upload'; font-size: 17px; font-weight: 700; }
+      html.web-mode #navCreateBtn > div { width: 28px !important; height: 28px !important; box-shadow: none !important; }
+      html.web-mode body > #languageFilterBar, html.web-mode body > #deckFilterBar { background: #000; border-color: transparent; }
+      html.web-mode #feedAmbient {
         display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none;
         background:
           radial-gradient(ellipse 70% 55% at 50% 0%, var(--amb1), transparent 70%),
@@ -151,24 +240,23 @@
           #0b0b0e;
         transition: --amb1 1.1s ease, --amb2 1.1s ease, --amb3 1.1s ease, --amb4 1.1s ease;
       }
-      #feedView #reelContainer { max-width: none !important; position: relative; z-index: 1; }
-      #feedView .reel-card { background: transparent; padding: 14px 0; box-sizing: border-box; }
-      #feedView .reel-card .tiktok-frame {
+      html.web-mode #feedView #reelContainer { max-width: none !important; position: relative; z-index: 1; }
+      html.web-mode #feedView .reel-card { background: transparent; padding: 14px 0; box-sizing: border-box; }
+      html.web-mode #feedView .reel-card .tiktok-frame {
         width: auto; height: 100%; aspect-ratio: 9 / 16; max-width: calc(100% - 170px);
         overflow: visible; background: #000; border-radius: 14px;
       }
-      #feedView .reel-card .tiktok-frame > video, #feedView .reel-card .tiktok-frame > .absolute.inset-0 { border-radius: 14px; }
-      /* the buttons sit beside the video, not on top of it */
+      html.web-mode #feedView .reel-card .tiktok-frame > video, html.web-mode #feedView .reel-card .tiktok-frame > .absolute.inset-0 { border-radius: 14px; }
+      html.web-mode /* the buttons sit beside the video, html.web-mode not on top of it */
       #feedView .reel-card .tiktok-frame > .absolute.right-3.bottom-6 { right: -68px; bottom: 8px; }
-      #feedView .reel-card .tiktok-frame .absolute.left-4.right-20 { right: 1rem; }
-      #feedView .reel-card .tiktok-frame > .absolute.right-3 button > span.rounded-full { background: rgba(255,255,255,.12) !important; }
-      #feedView .reel-card .tiktok-frame > .absolute.right-3 button > span.rounded-full:hover { background: rgba(255,255,255,.2) !important; }
-
-      /* comments: a panel on the right, the video moves over to make room */
+      html.web-mode #feedView .reel-card .tiktok-frame .absolute.left-4.right-20 { right: 1rem; }
+      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 button > span.rounded-full { background: rgba(255,255,255,.12) !important; }
+      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 button > span.rounded-full:hover { background: rgba(255,255,255,.2) !important; }
+      html.web-mode /* comments: a panel on the right, html.web-mode the video moves over to make room */
       #commentsSheet { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none; left: auto !important; width: 380px; align-items: stretch !important; justify-content: flex-end !important; }
-      #commentsSheet > div { pointer-events: auto; max-width: none !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; border-top: 0 !important; border-left: 1px solid #1f2937; background: #0c0c0f !important; }
-      body > main, body > #languageFilterBar { transition: margin-right .2s ease; }
-      body.comments-open > main, body.comments-open > #languageFilterBar { margin-right: 380px; }
+      html.web-mode #commentsSheet > div { pointer-events: auto; max-width: none !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; border-top: 0 !important; border-left: 1px solid #1f2937; background: #0c0c0f !important; }
+      html.web-mode body > main, html.web-mode body > #languageFilterBar { transition: margin-right .2s ease; }
+      html.web-mode body.comments-open > main, html.web-mode body.comments-open > #languageFilterBar { margin-right: 380px; }
     }
 
     @media (min-width: 700px) { #reelContainer { max-width: 480px; margin-left: auto; margin-right: auto; } }
@@ -514,6 +602,7 @@
         AnkiTok
       </span>
     </button>
+    <button id="sideCollapseBtn" class="web-side" onclick="toggleSidebar()" title="Collapse sidebar"><i class="fa-solid fa-table-columns"></i></button>
   </header>
 
   <!-- SEARCHABLE FEED SUBJECT FILTER BAR -->
@@ -565,6 +654,20 @@
       <button id="feedBackBtn" onclick="closeReelOverride()" title="Back" class="hidden absolute top-3 left-3 z-30 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
       <div id="feedAmbient"></div>
       <div id="reelContainer" class="reel-container"></div>
+    </div>
+
+    <!-- EXPLORE (website) -->
+    <div id="exploreView" class="absolute inset-0 bg-black hidden overflow-y-auto z-20">
+      <div class="ex-wrap">
+        <div class="ex-bar">
+          <div id="exChips" class="ex-chips"></div>
+          <div class="ex-lang">
+            <button type="button" id="exLangBtn" onclick="toggleExploreLang(event)"></button>
+            <div id="exLangMenu" class="ex-menu hidden"></div>
+          </div>
+        </div>
+        <div id="exGrid" class="ex-grid"></div>
+      </div>
     </div>
 
     <!-- VIEW 2: ANKI DECK REVIEW FEED -->
@@ -864,8 +967,14 @@
           <p id="profileEmailDisplay" class="text-xs text-slate-400 font-medium mt-0.5">user@example.com</p>
         </div>
 
+        <!-- Website stats: Following / Followers / Likes -->
+        <div id="webStats" class="web-only web-stats">
+          <div><b id="wsFollowing">0</b><span>Following</span></div>
+          <div><b id="wsFollowers">0</b><span>Followers</span></div>
+          <div><b id="wsLikes">0</b><span>Likes</span></div>
+        </div>
         <!-- Stats Row -->
-        <div class="grid grid-cols-3 gap-4 w-full py-3 border-y border-slate-800 text-center">
+        <div class="anki-only grid grid-cols-3 gap-4 w-full py-3 border-y border-slate-800 text-center">
           <div>
             <div id="statTotalCards" class="text-lg font-black text-white">0</div>
             <div class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Deck Cards</div>
@@ -1527,14 +1636,28 @@
 
   <!-- FIXED BOTTOM NAVIGATION BAR -->
   <nav style="height: 64px;" class="border-t border-slate-800 bg-slate-950 px-2 flex items-center justify-around z-30 shrink-0">
-    <button onclick="switchTab('feed')" id="navFeedBtn" class="flex flex-col items-center space-y-1 text-indigo-400 focus:outline-none">
+    <button onclick="openSearch()" id="navSearchBtn" class="web-side" title="Search"><i class="fa-solid fa-magnifying-glass"></i><span class="side-label">Search</span></button>
+
+    <button onclick="openForYou()" id="navFeedBtn" class="flex flex-col items-center space-y-1 text-indigo-400 focus:outline-none">
       <i class="fa-solid fa-house text-base"></i>
-      <span class="text-[9px] font-bold">Home</span>
+      <span class="text-[9px] font-bold side-label"><span class="m-only">Home</span><span class="d-only">For You</span></span>
+    </button>
+
+    <button onclick="openExplore()" id="navExploreBtn" class="web-side flex-col text-slate-400" title="Explore">
+      <i class="fa-regular fa-compass"></i><span class="side-label">Explore</span>
+    </button>
+
+    <button onclick="openFollowingFeed()" id="navFollowingBtn" class="web-side flex-col text-slate-400" title="Following">
+      <i class="fa-solid fa-user-group"></i><span class="side-label">Following</span>
     </button>
 
     <button onclick="switchTab('deck')" id="navDeckBtn" class="anki-only flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none">
       <i class="fa-solid fa-layer-group text-base"></i>
-      <span class="text-[9px] font-medium">Decks</span>
+      <span class="text-[9px] font-medium side-label">Decks</span>
+    </button>
+
+    <button onclick="openNotifications()" id="navActivityBtn" class="web-side flex-col text-slate-400" title="Activity">
+      <i class="fa-regular fa-bell"></i><span class="side-label">Activity</span><b id="sideBellBadge" class="hidden"></b>
     </button>
 
     <button onclick="switchTab('create')" id="navCreateBtn" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none">
@@ -1545,13 +1668,19 @@
 
     <button onclick="openAnkiStats()" id="navStatsBtn" class="anki-only flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none">
       <i class="fa-solid fa-chart-column text-base"></i>
-      <span class="text-[9px] font-medium">Stats</span>
+      <span class="text-[9px] font-medium side-label">Stats</span>
     </button>
 
     <button onclick="switchTab('profile')" id="navProfileBtn" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none">
-      <i class="fa-solid fa-user text-base"></i>
-      <span class="text-[9px] font-medium">Profile</span>
+      <i class="fa-solid fa-user text-base" id="navProfileIcon"></i>
+      <span class="text-[9px] font-medium side-label">Profile</span>
     </button>
+
+    <button onclick="openSettingsMenu()" id="navMoreBtn" class="web-side flex-col text-slate-400" title="More">
+      <i class="fa-solid fa-ellipsis"></i><span class="side-label">More</span>
+    </button>
+
+    <div id="sideFollowing" class="web-side-block"></div>
   </nav>
 
   <!-- Supabase & FSRS libraries initialization -->
@@ -4068,6 +4197,7 @@
 
     // ---------- Follows ----------
     let myFollows = new Set();
+    let feedFollowingOnly = false;
 
     async function refreshMyFollows() {
       myFollows = new Set();
@@ -4330,7 +4460,7 @@
       const pid = escapeHTML(String(p.id));
       const openCall = p.isPrivateCard ? `openLocalPostReel('${pid}')` : `openPostsReel('${showRating ? 'own' : 'creator'}', '${pid}')`;
       return `
-        <button type="button" onclick="${openCall}" class="relative block w-full overflow-hidden rounded-lg bg-slate-900" style="aspect-ratio:3/4">
+        <button type="button" onclick="${openCall}" data-video="${escapeHTML(p.video_url || '')}" class="vtile relative block w-full overflow-hidden rounded-lg bg-slate-900" style="aspect-ratio:3/4">
           ${picture}${tag}
           <div class="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/80 to-transparent text-white text-[11px] font-bold text-left"><i class="fa-solid fa-heart mr-1"></i>${likeCount(p)}</div>
         </button>`;
@@ -5754,6 +5884,7 @@
 
       let filteredPosts = feedOverride ? feedOverride.posts.filter(p => discoveryPosts.some(d => String(d.id) === String(p.id)) || true) : discoveryPosts.filter(p => {
         if (!canSeePost(p)) return false;
+        if (feedFollowingOnly && !myFollows.has(String(p.author_id))) return false;
         if (!currentFeedFilter || currentFeedFilter === 'All') return true;
         // Posts with no language set stay visible everywhere
         if (!p.language) return true;
@@ -5761,6 +5892,7 @@
       });
 
       if (filteredPosts.length === 0) {
+        if (feedFollowingOnly && !feedOverride) { container.innerHTML = '<div class="h-full flex items-center justify-center text-slate-400 text-xs text-center p-6">Nothing here yet. Follow creators to see their videos in this feed.</div>'; return; }
         container.innerHTML = `<div class="h-full flex items-center justify-center text-slate-400 text-xs text-center p-6">No community videos available for <b>${escapeHTML(currentFeedFilter)}</b> yet. Be the first to publish one!</div>`;
         return;
       }
@@ -5777,7 +5909,7 @@
 
         cardElem.innerHTML = `
           <div class="tiktok-frame">
-            <video src="${escapeHTML(video.video_url)}" crossorigin="anonymous" class="tiktok-video absolute inset-0" loop playsinline autoplay muted onclick="togglePlayPause(this)" onerror="videoFailed(this)"></video>
+            <video src="${escapeHTML(video.video_url)}" ${window.WEB_MODE ? 'crossorigin="anonymous"' : ''} class="tiktok-video absolute inset-0" loop playsinline autoplay muted onclick="togglePlayPause(this)" onerror="videoFailed(this)"></video>
             
             <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/90 pointer-events-none"></div>
 
@@ -6989,11 +7121,12 @@
       const deckBar = document.getElementById('deckFilterBar');
       deckBar.classList.add('hidden');
 
-      [feedView, deckView, creatorView, profileView].forEach(v => v.classList.add('hidden'));
-      ['navFeedBtn', 'navDeckBtn', 'navCreateBtn', 'navProfileBtn'].forEach(b => {
+      [feedView, deckView, creatorView, profileView].forEach(v => v.classList.add('hidden')); { const ex = document.getElementById('exploreView'); if (ex) ex.classList.add('hidden'); }
+      if (tab === 'feed' && !feedOverride && !window.__keepFollowing) feedFollowingOnly = false;
+      ['navFeedBtn', 'navDeckBtn', 'navCreateBtn', 'navProfileBtn', 'navExploreBtn', 'navFollowingBtn'].forEach(b => {
         const el = document.getElementById(b);
         if (el) {
-          el.className = "flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none";
+          el.className = (/Explore|Following/.test(b) ? "web-side flex-col " : "flex flex-col items-center space-y-1 ") + "text-slate-400 hover:text-white transition focus:outline-none";
         }
       });
 
@@ -7002,6 +7135,11 @@
         filterBar.classList.toggle('hidden', !!feedOverride);
         document.getElementById('navFeedBtn').className = "flex flex-col items-center space-y-1 text-indigo-400 focus:outline-none";
         Promise.resolve(fetchDiscoveryPosts()).then(() => loadOwnDeckNames());
+      } else if (tab === 'explore') {
+        document.getElementById('exploreView').classList.remove('hidden');
+        filterBar.classList.add('hidden');
+        document.getElementById('navExploreBtn').className = "web-side flex-col text-indigo-400 focus:outline-none";
+        renderExplore();
       } else if (tab === 'deck') {
         deckView.classList.remove('hidden');
         filterBar.classList.add('hidden');
@@ -7021,6 +7159,7 @@
         renderProfileDecks();
         renderProfilePosts();
       }
+      try { sideAfterSwitch(tab); } catch (e) {}
     }
 
     function switchProfileTab(subTab) {
@@ -9850,6 +9989,189 @@
       });
       document.addEventListener('keydown', function (e) { if (e.key === 'F11') { e.preventDefault(); toggle(); } });
     })();
+  </script>
+
+  <script>
+  // ===== Website sidebar, Explore, Following (these buttons only show on the website) =====
+  (function () {
+    try { if (localStorage.getItem('ankitok_side_collapsed') === '1') document.documentElement.classList.add('side-collapsed'); } catch (e) {}
+  })();
+  function toggleSidebar() {
+    const on = document.documentElement.classList.toggle('side-collapsed');
+    try { localStorage.setItem('ankitok_side_collapsed', on ? '1' : '0'); } catch (e) {}
+    const b = document.getElementById('sideCollapseBtn'); if (b) b.title = on ? 'Expand sidebar' : 'Collapse sidebar';
+    sideFollowingPaint();
+  }
+  function openForYou() { feedFollowingOnly = false; switchTab('feed'); }
+  function openFollowingFeed() { feedFollowingOnly = true; window.__keepFollowing = true; try { switchTab('feed'); } finally { window.__keepFollowing = false; } }
+  function openExplore() { switchTab('explore'); }
+  function sideAfterSwitch(tab) {
+    const f = document.getElementById('navFeedBtn'), g = document.getElementById('navFollowingBtn');
+    if (tab === 'feed' && feedFollowingOnly) {
+      if (f) f.className = "flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none";
+      if (g) g.className = "web-side flex-col text-indigo-400 focus:outline-none";
+    }
+    if (tab === 'profile') { try { paintWebStats(); } catch (e) {} }
+    paintNavAvatar();
+  }
+
+  // ---- your picture on the Profile button ----
+  function paintNavAvatar() {
+    const btn = document.getElementById('navProfileBtn'); if (!btn || !window.WEB_MODE) return;
+    const src = typeof userProfile !== 'undefined' && userProfile && userProfile.avatar_url;
+    const cur = document.getElementById('navProfileIcon');
+    if (src) {
+      if (cur && cur.tagName === 'IMG') { if (cur.src !== src) cur.src = src; return; }
+      const img = document.createElement('img'); img.id = 'navProfileIcon'; img.className = 'nav-pfp'; img.src = src; img.alt = '';
+      img.style.cssText = 'width:28px;height:28px;border-radius:50%;object-fit:cover';
+      if (cur) cur.replaceWith(img); else btn.prepend(img);
+    }
+  }
+  (function () {
+    const img = document.getElementById('profileAvatarImg');
+    if (img) new MutationObserver(() => { try { if (img.src && !img.classList.contains('hidden')) { if (userProfile) userProfile.avatar_url = img.src; paintNavAvatar(); } } catch (e) {} }).observe(img, { attributes: true, attributeFilter: ['src', 'class'] });
+  })();
+
+  // ---- the Following list under the menu ----
+  let sideFollowCache = {};
+  async function sideFollowingPaint() {
+    const box = document.getElementById('sideFollowing'); if (!box || !window.WEB_MODE) return;
+    const ids = [...myFollows];
+    if (!ids.length) { box.innerHTML = ''; return; }
+    const need = ids.filter(id => !sideFollowCache[id]);
+    discoveryPosts.forEach(p => { if (p.profiles && p.author_id && !sideFollowCache[String(p.author_id)]) sideFollowCache[String(p.author_id)] = p.profiles; });
+    const still = ids.filter(id => !sideFollowCache[id]);
+    if (still.length) {
+      try { const { data } = await window.supabase.from('profiles').select('id, username, display_name, avatar_url').in('id', still); (data || []).forEach(r => { sideFollowCache[String(r.id)] = r; }); } catch (e) {}
+    }
+    const rows = ids.slice(0, 12).map(id => {
+      const p = sideFollowCache[id] || {}, name = p.display_name || p.username || 'creator';
+      const av = p.avatar_url ? `<img class="sf-av" src="${escapeHTML(p.avatar_url)}" alt="">` : `<span class="sf-av">${escapeHTML(name.charAt(0).toUpperCase())}</span>`;
+      return `<button type="button" class="sf-item" title="${escapeHTML(name)}" onclick="openCreatorProfile('${escapeHTML(id)}')">${av}<span class="sf-text"><b>${escapeHTML(name)}</b><small>${p.username ? '@' + escapeHTML(p.username) : ''}</small></span></button>`;
+    }).join('');
+    box.innerHTML = '<h4>Following accounts</h4>' + rows;
+  }
+  (function () {
+    const rf = refreshMyFollows; refreshMyFollows = async function () { const r = await rf.apply(this, arguments); try { sideFollowingPaint(); paintWebStats(); } catch (e) {} return r; };
+    const pf = paintFollow; paintFollow = function () { const r = pf.apply(this, arguments); try { sideFollowingPaint(); } catch (e) {} return r; };
+    const pb = paintBell; paintBell = function () {
+      const r = pb.apply(this, arguments);
+      const a = document.getElementById('bellBadge'), b = document.getElementById('sideBellBadge');
+      if (a && b) { b.textContent = a.textContent; b.classList.toggle('hidden', a.classList.contains('hidden')); }
+      const ic = document.querySelector('#navActivityBtn i'), bi = document.querySelector('#bellBtn i'); if (ic && bi) ic.className = bi.className;
+      return r;
+    };
+  })();
+
+  // ---- your profile numbers ----
+  async function paintWebStats() {
+    if (!window.WEB_MODE || !currentUser) return;
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    set('wsFollowing', myFollows.size);
+    set('wsLikes', discoveryPosts.filter(p => String(p.author_id) === String(currentUser.id)).reduce((n, p) => n + likeCount(p), 0));
+    try { const r = await window.supabase.from('follows').select('follower_id', { count: 'exact', head: true }).eq('following_id', currentUser.id); set('wsFollowers', r.count || 0); } catch (e) {}
+  }
+
+  // ---- Explore ----
+  let exploreChip = 'all', exploreLang = 'All';
+  function exploreList() {
+    let list = discoveryPosts.filter(p => canSeePost(p));
+    if (exploreLang !== 'All') list = list.filter(p => !p.language || String(p.language).toLowerCase() === exploreLang.toLowerCase());
+    if (exploreChip === 'following') list = list.filter(p => myFollows.has(String(p.author_id)));
+    else if (exploreChip.startsWith('#')) { const t = exploreChip.slice(1).toLowerCase(); list = list.filter(p => (p.hashtags || []).some(h => String(h).replace(/^#/, '').toLowerCase() === t)); }
+    if (exploreChip === 'popular') list = list.slice().sort((a, b) => likeCount(b) - likeCount(a));
+    return list;
+  }
+  function exploreTags() {
+    const n = {};
+    discoveryPosts.forEach(p => (p.hashtags || []).forEach(h => { const t = String(h).replace(/^#/, '').trim(); if (t) n[t] = (n[t] || 0) + 1; }));
+    return Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 12).map(x => x[0]);
+  }
+  function exploreCompact(n) { n = Number(n) || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : String(n); }
+  async function renderExplore() {
+    paintExplore();
+    try { await fetchDiscoveryPosts(); } catch (e) {}
+    paintExplore();
+  }
+  function paintExplore() {
+    const chips = [['all', 'All'], ['popular', 'Popular'], ['following', 'Following']].concat(exploreTags().map(t => ['#' + t, t]));
+    document.getElementById('exChips').innerHTML = chips.map(([k, label]) => `<button type="button" class="ex-chip ${exploreChip === k ? 'on' : ''}" onclick="setExploreChip(decodeURIComponent('${encodeURIComponent(k)}'))">${escapeHTML(label)}</button>`).join('');
+    const info = subjectInfo(exploreLang);
+    document.getElementById('exLangBtn').innerHTML = `${info.flag} ${escapeHTML(info.code)} <i class="fa-solid fa-chevron-down" style="font-size:11px;margin-left:4px"></i>`;
+    const list = exploreList(), grid = document.getElementById('exGrid');
+    if (!list.length) { grid.innerHTML = '<div class="ex-empty">Nothing to show here yet.</div>'; return; }
+    grid.innerHTML = list.map(p => {
+      const pic = (p.thumbnail_url || p.thumb) ? `<img src="${escapeHTML(p.thumbnail_url || p.thumb)}" loading="lazy" alt="">` : `<video src="${escapeHTML(p.video_url)}#t=0.5" preload="metadata" muted playsinline></video>`;
+      const pr = p.profiles || {}, name = pr.display_name || pr.username || 'creator';
+      const av = pr.avatar_url ? `<img class="ex-av" src="${escapeHTML(pr.avatar_url)}" alt="">` : `<span class="ex-av">${escapeHTML(name.charAt(0).toUpperCase())}</span>`;
+      return `<button type="button" class="ex-tile vtile" data-video="${escapeHTML(p.video_url || '')}" onclick="openExploreReel('${escapeHTML(String(p.id))}')"><div class="ex-thumb">${pic}<div class="ex-likes"><i class="fa-regular fa-heart"></i>${exploreCompact(likeCount(p))}</div></div><div class="ex-auth">${av}<span>${escapeHTML(name)}${tickHTML(p.author_id)}</span></div></button>`;
+    }).join('');
+    try { repaintTicks(); } catch (e) {}
+  }
+  function setExploreChip(k) { exploreChip = k; paintExplore(); }
+  function toggleExploreLang(e) {
+    if (e) e.stopPropagation();
+    const m = document.getElementById('exLangMenu');
+    m.innerHTML = AVAILABLE_SUBJECTS.map(x => `<button type="button" class="${x.name === exploreLang ? 'on' : ''}" onclick="setExploreLang(decodeURIComponent('${encodeURIComponent(x.name)}'))"><span>${x.flag}</span><span>${escapeHTML(x.name)}</span></button>`).join('');
+    m.classList.toggle('hidden');
+  }
+  function setExploreLang(name) { exploreLang = name; document.getElementById('exLangMenu').classList.add('hidden'); paintExplore(); }
+  document.addEventListener('click', (e) => { const m = document.getElementById('exLangMenu'); if (m && !m.classList.contains('hidden') && !e.target.closest('.ex-lang')) m.classList.add('hidden'); });
+  function openExploreReel(id) {
+    const list = exploreList(); if (!list.some(p => String(p.id) === String(id))) return;
+    feedOverride = { posts: list.slice(), startId: String(id), onBack: () => { switchTab('explore'); } };
+    deckOverride = null;
+    reelOpening = true; switchTab('feed'); reelOpening = false;
+    renderFeed();
+  }
+
+  // ---- hover a tile: its video plays, with a sound button at the bottom right (website) ----
+  (function () {
+    if (!window.WEB_MODE || !window.matchMedia('(hover: hover)').matches) return;
+    let cur = null, timer = null, soundOn = true;
+    try { soundOn = localStorage.getItem('ankitok_tile_sound') !== '0'; } catch (e) {}
+    function stop() {
+      clearTimeout(timer);
+      if (!cur) return;
+      const { tile, video, btn } = cur; cur = null;
+      try { video.pause(); } catch (e) {}
+      video.remove(); btn.remove();
+    }
+    function paintBtn(btn, video) {
+      const off = !soundOn || video.muted;
+      btn.classList.toggle('off', off); btn.title = off ? 'Sound off. Click to turn on' : 'Sound on. Click to mute';
+      btn.innerHTML = '<i class="fa-solid ' + (off ? 'fa-volume-xmark' : 'fa-volume-high') + '"></i>';
+    }
+    function start(tile) {
+      const url = tile.getAttribute('data-video'); if (!url) return;
+      const host = tile.querySelector('.ex-thumb') || tile;
+      const video = document.createElement('video');
+      video.className = 'vt-video'; video.src = url; video.loop = true; video.playsInline = true; video.preload = 'auto'; video.muted = !soundOn;
+      const btn = document.createElement('div'); btn.className = 'vt-snd'; btn.setAttribute('role', 'button');
+      host.appendChild(video); host.appendChild(btn); cur = { tile, video, btn }; paintBtn(btn, video);
+      const p = video.play();
+      if (p && p.catch) p.catch(() => { if (cur && cur.video === video) { video.muted = true; paintBtn(btn, video); video.play().catch(() => {}); } });   // the browser refused sound: play silently
+    }
+    document.addEventListener('mouseover', (e) => {
+      const tile = e.target.closest && e.target.closest('.vtile'); if (!tile || (cur && cur.tile === tile)) return;
+      if (cur && !cur.tile.contains(e.target)) stop();
+      clearTimeout(timer); timer = setTimeout(() => { if (tile.matches(':hover')) start(tile); }, 180);
+    });
+    document.addEventListener('mouseout', (e) => {
+      const tile = e.target.closest && e.target.closest('.vtile'); if (!tile) return;
+      if (e.relatedTarget && tile.contains(e.relatedTarget)) return;
+      clearTimeout(timer); if (cur && cur.tile === tile) stop();
+    });
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest && e.target.closest('.vt-snd'); if (!b || !cur) return;
+      e.stopPropagation(); e.preventDefault();
+      soundOn = cur.video.muted;   // it was off: turn on; it was on: mute
+      cur.video.muted = !soundOn; try { localStorage.setItem('ankitok_tile_sound', soundOn ? '1' : '0'); } catch (x) {}
+      paintBtn(b, cur.video);
+    }, true);
+    window.addEventListener('blur', stop);
+    document.addEventListener('scroll', () => { if (cur && !cur.tile.matches(':hover')) stop(); }, true);
+  })();
   </script>
   </body>
 </html>
