@@ -4389,7 +4389,7 @@
     // A private (Anki-only) card shown like any other post: the same home layout, buttons and menu
     function privateCardPost(c) {
       const mine = currentUser ? discoveryPosts.find(p => String(p.author_id) === String(currentUser.id) && p.profiles) : null;
-      return { id: c.id, _card: c, isPrivateCard: true, author_id: currentUser ? currentUser.id : '', profiles: mine ? mine.profiles : null,
+      return { id: c.id, _card: c, isPrivateCard: true, author_id: currentUser ? currentUser.id : '', profiles: (userProfile && (userProfile.display_name || userProfile.username)) ? { username: userProfile.username, display_name: userProfile.display_name, avatar_url: userProfile.avatar_url } : (mine ? mine.profiles : null),
                video_url: c.video_url, subtitles: c.subtitles, translation: c.translation, romaji: c.romaji, keywords: c.keywords,
                rating: c.rating, subtitle_timing: c.timing, language: '', likes: [], thumb: c.thumb };
     }
@@ -10134,7 +10134,7 @@
 
   // ---- hover a tile: its video plays, with a CC button (bottom left) and a sound button (bottom right) ----
   (function () {
-    if (!window.matchMedia('(hover: hover)').matches) return;
+    if (window.matchMedia('(hover: none)').matches) return;   // touch-only screens have no hover (some desktop webviews wrongly report hover: hover as false, so test the opposite)
     let cur = null, timer = null, soundOn = true, ccOn = true;
     try { soundOn = localStorage.getItem('ankitok_tile_sound') !== '0'; ccOn = localStorage.getItem('ankitok_tile_cc') !== '0'; } catch (e) {}
     function tileData(id) {
