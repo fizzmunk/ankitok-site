@@ -136,6 +136,13 @@
     .vt-sub { position: absolute; left: 5px; right: 5px; bottom: 40px; z-index: 3; text-align: center; pointer-events: none; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; line-height: 1.2; }
     .vt-sub b { display: block; font-size: 10px; font-weight: 700; }
     .vt-sub i { display: block; font-style: normal; font-size: 8px; opacity: .85; margin-top: 1px; }
+    .web-mode .deck-page-head { align-items: center; gap: 12px; padding: 2px 4px 6px; }
+    .web-mode .deck-page-head .dp-back { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 10px; background: rgba(255,255,255,.1); color: #f1f1f2; font-size: 13px; font-weight: 700; border: 0; cursor: pointer; }
+    .web-mode .deck-page-head .dp-back:hover { background: rgba(255,255,255,.17); }
+    .web-mode .deck-page-head h3 { font-size: 20px; font-weight: 800; color: #fff; margin: 0; }
+    .web-mode .deck-page-head span { font-size: 13px; color: #8a8b91; }
+    .web-mode #profileDecksList { justify-content: start; }
+    .web-mode #profileDecksList > .col-span-2 { grid-column: 1 / -1; }
     .web-side, .web-side-block, .d-only { display: none; }
     .ex-wrap { padding: 14px 24px 60px; max-width: 1560px; margin: 0 auto; }
     .ex-bar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; background: #000; z-index: 5; padding: 8px 0 16px; }
@@ -220,7 +227,8 @@
       html.web-mode #profileView [id^="profileTabBtn_"] { flex: 0 0 auto !important; padding: 12px 34px !important; font-size: 16px !important; border-radius: 0 !important; background: transparent !important; color: #8a8b91 !important; border-bottom: 2px solid transparent; font-weight: 700 !important; }
       html.web-mode #profileView [id^="profileTabBtn_"].bg-indigo-600 { color: #fff !important; border-bottom-color: #fff; }
       html.web-mode #profilePostsList { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 8px !important; }
-      html.web-mode #profileDecksList { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+      html.web-mode #profileDecksList { grid-template-columns: repeat(auto-fill, 200px) !important; gap: 14px !important; justify-content: start; }
+      html.web-mode #browseCardsList { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 8px !important; }
       html.web-mode body { padding-left: 244px; }
       html.web-mode body > header { position: fixed; left: 0; top: 0; width: 244px; border-bottom: 0 !important; background: #000 !important; }
       html.web-mode body > nav {
@@ -319,7 +327,7 @@
   </div>
   <style>@keyframes splashPop{0%{opacity:0;transform:scale(.85) translateY(8px)}100%{opacity:1;transform:none}}</style>
   <script>window.WEB_MODE = location.port !== '38421'; document.documentElement.classList.toggle('web-mode', window.WEB_MODE);</script>
-  <style>.web-mode .anki-only,.web-mode #navDeckBtn,.web-mode #navStatsBtn,.web-mode #profileTabBtn_placeholder,.web-mode #profileTabContent_placeholder,.web-mode #webHide{display:none!important}.web-mode #trimBar,.web-mode div:has(>span>#trimStartLabel),.web-mode #shapesOpenBtn,.web-mode div:has(>#speedChips),.web-mode div:has(>#cropChips),.web-mode #cropBox,.web-mode #cropHint,.web-mode #cropPlayBtn{display:none!important}.web-only{display:none!important}.web-mode .web-only{display:flex!important}</style>
+  <style>.web-mode .anki-only,.web-mode #navDeckBtn,.web-mode #navStatsBtn,.web-mode #profileTabBtn_placeholder,.web-mode #webHide{display:none!important}.web-mode #trimBar,.web-mode div:has(>span>#trimStartLabel),.web-mode #shapesOpenBtn,.web-mode div:has(>#speedChips),.web-mode div:has(>#cropChips),.web-mode #cropBox,.web-mode #cropHint,.web-mode #cropPlayBtn{display:none!important}.web-only{display:none!important}.web-mode .web-only{display:flex!important}</style>
   <script>
     (function () {
       var start = Date.now();
@@ -1057,12 +1065,16 @@
 
         <!-- TAB CONTENT 3: PLACEHOLDER -->
         <div id="profileTabContent_placeholder" class="space-y-3 hidden">
-          <div class="px-1 text-left flex items-center justify-between space-x-2">
+          <div class="web-only deck-page-head">
+            <button type="button" onclick="switchProfileTab('decks')" class="dp-back"><i class="fa-solid fa-arrow-left"></i>Decks</button>
+            <h3 id="webDeckTitle"></h3><span id="webDeckCount"></span>
+          </div>
+          <div class="anki-only px-1 text-left flex items-center justify-between space-x-2">
             <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Browse a deck</span>
             <select id="browseDeckSelect" onchange="browseSelectChanged()" class="max-w-[60%] bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"></select>
           </div>
           <div id="browseCardsList" class="grid grid-cols-3 gap-1.5"></div>
-          <button onclick="openAnkiBrowse()" class="w-full text-center text-[11px] text-slate-500 hover:text-slate-300 underline pt-2">Open Anki's own Browse window</button>
+          <button onclick="openAnkiBrowse()" class="anki-only w-full text-center text-[11px] text-slate-500 hover:text-slate-300 underline pt-2">Open Anki's own Browse window</button>
         </div>
 
       </div>
@@ -2078,7 +2090,7 @@
         : `<div class="absolute inset-0 flex items-center justify-center p-2 text-center text-[10px] text-slate-500">${escapeHTML((c.subtitles || '').slice(0, 40))}</div>`;
       const tag = !c.rating ? `<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-400 text-black">⚠</span>` : '';   // only a warning for cards with no rating; ratings are filtered with the buttons above the grid
       return `
-        <button type="button" onclick="openBrowseReel('${escapeHTML(c.id)}')" class="relative block w-full overflow-hidden rounded-lg bg-slate-900" style="aspect-ratio:3/4">
+        <button type="button" onclick="openBrowseReel('${escapeHTML(c.id)}')" data-video="${escapeHTML(c.video_url || '')}" data-pid="${escapeHTML(c.id)}" class="vtile relative block w-full overflow-hidden rounded-lg bg-slate-900" style="aspect-ratio:3/4">
           ${picture}${tag}
           <div class="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/80 to-transparent text-white text-[11px] font-bold text-left"><i class="fa-solid fa-layer-group mr-1"></i>${escapeHTML(c.state)}</div>
         </button>`;
@@ -2109,6 +2121,12 @@
         if (deckAtStart !== browseDeckName) return;
         browseCards = {}; browseCardList = [];
         cards.forEach(c => { browseCards[c.id] = c; browseCardList.push(c); });
+        if (window.WEB_MODE) {
+          const t = document.getElementById('webDeckTitle'), n = document.getElementById('webDeckCount');
+          if (t) t.textContent = shownDeck.name; if (n) n.textContent = cards.length + ' card' + (cards.length === 1 ? '' : 's') + (shownDeck.visibility === 'public' ? ' · Public' : ' · Private');
+          list.innerHTML = cards.length ? cards.map(cardTileHTML).join('') : '<div class="col-span-full text-center py-8 text-slate-500 text-xs border border-dashed border-slate-800 rounded-xl">No cards in this deck yet. Use Upload to add one.</div>';
+          return;
+        }
         list.innerHTML = `<div class="col-span-full text-[11px] text-sky-300"><i class="fa-solid fa-cloud mr-1"></i>This private deck lives in your AnkiTok account. Use its gear on the Profile tab to sync it to Anki.</div>` + (cards.map(cardTileHTML).join('') || `<div class="col-span-full text-center py-6 text-slate-500 text-xs">No cards in this deck.</div>`);
         return;
       }
@@ -4183,6 +4201,10 @@
 
     function openBrowseReel(cardKey) {
       if (!browseCards[cardKey]) return;
+      if (window.WEB_MODE) {   // the website plays the deck's cards in the feed view
+        feedOverride = { posts: browseCardList.map(privateCardPost), startId: String(cardKey), onBack: () => { switchTab('profile'); switchProfileTab('placeholder'); } };
+        deckOverride = null; reelOpening = true; switchTab('feed'); reelOpening = false; renderFeed(); return;
+      }
       deckOverride = { cards: browseCardList.slice(), startId: cardKey, onBack: () => { switchTab('profile'); switchProfileTab('placeholder'); } };
       feedOverride = null;
       reelOpening = true; switchTab('deck'); reelOpening = false;
