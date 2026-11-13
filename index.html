@@ -974,6 +974,8 @@
           <h2 id="profileDisplayName" class="text-xl font-black text-white hidden"></h2>
           <h2 id="profileUsernameDisplay" class="text-xl font-black text-white">username</h2>
           <p id="profileEmailDisplay" class="text-xs text-slate-400 font-medium mt-0.5">user@example.com</p>
+          <p id="profileBioDisplay" class="hidden text-sm text-slate-300 mt-2 leading-snug" style="white-space:pre-line"></p>
+          <button type="button" id="profileEditBtn" onclick="openProfileSetup(true)" class="mt-3 px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold border border-slate-700"><i class="fa-solid fa-pen mr-1.5"></i>Edit profile</button>
         </div>
 
         <!-- Website stats: Following / Followers / Likes -->
@@ -2538,6 +2540,7 @@
       document.getElementById('profileUsernameDisplay').innerHTML = escapeHTML(userProfile.display_name || userProfile.username || '') + tickHTML(currentUser && currentUser.id); paintVerifiedLine(document.getElementById('profileUsernameDisplay'), currentUser && currentUser.id);
       // Under the name: your @username (not your email)
       document.getElementById('profileEmailDisplay').textContent = userProfile.username ? '@' + userProfile.username : '';
+      { const bi = document.getElementById('profileBioDisplay'); if (bi) { bi.textContent = userProfile.bio || ''; bi.classList.toggle('hidden', !userProfile.bio); } }
     }
 
     function openProfileSetup(editing) {
