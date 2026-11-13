@@ -257,7 +257,7 @@
       html.web-mode #feedView #reelContainer { max-width: none !important; position: relative; z-index: 1; }
       html.web-mode #feedView .reel-card { background: transparent; padding: 14px 0; box-sizing: border-box; container-type: size; align-items: center; justify-content: center; }
       html.web-mode #feedView .reel-card .tiktok-frame {
-        width: min(calc(100cqh * 9 / 16), calc(100cqw - 170px)); height: auto; max-height: none; aspect-ratio: 9 / 16; max-width: none;   /* always 9:16: the frame shrinks in both directions together */
+        width: min(calc(100cqh * var(--vr, .5625)), calc(100cqw - 170px)); height: auto; max-height: none; aspect-ratio: var(--vr, .5625); max-width: none;   /* the frame takes the shape of the video (9:16 until it is known) and shrinks in both directions together */
         overflow: visible; background: #000; border-radius: 14px; flex: none;
       }
       html.web-mode #feedView .reel-card .tiktok-frame > video, html.web-mode #feedView .reel-card .tiktok-frame > .absolute.inset-0 { border-radius: 14px; }
@@ -5944,7 +5944,7 @@
 
         cardElem.innerHTML = `
           <div class="tiktok-frame">
-            <video src="${escapeHTML(video.video_url)}" ${window.WEB_MODE ? 'crossorigin="anonymous"' : ''} class="tiktok-video absolute inset-0" loop playsinline autoplay muted onclick="togglePlayPause(this)" onerror="videoFailed(this)"></video>
+            <video src="${escapeHTML(video.video_url)}" ${window.WEB_MODE ? 'crossorigin="anonymous"' : ''} onloadedmetadata="frameRatio(this)" class="tiktok-video absolute inset-0" loop playsinline autoplay muted onclick="togglePlayPause(this)" onerror="videoFailed(this)"></video>
             
             <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/90 pointer-events-none"></div>
 
@@ -10261,6 +10261,14 @@
       if (a && j && j.file) { a.href = ADDON_BASE + j.file; a.setAttribute('download', j.file); a.title = 'Version ' + (j.version || ''); }
     } catch (e) {}
   })();
+
+  // ---- website: the video frame takes the shape of each video (tall, square or wide) ----
+  function frameRatio(v) {
+    try {
+      const f = v.closest('.tiktok-frame'); if (!f || !v.videoWidth || !v.videoHeight) return;
+      f.style.setProperty('--vr', Math.max(0.43, Math.min(2.33, v.videoWidth / v.videoHeight)).toFixed(4));
+    } catch (e) {}
+  }
   </script>
   </body>
 </html>
