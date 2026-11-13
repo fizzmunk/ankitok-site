@@ -4974,7 +4974,7 @@
       document.querySelectorAll('.vt-slot').forEach(el => { el.innerHTML = tickInner(el.dataset.uid); });
       document.querySelectorAll('.vt-line').forEach(el => { const t = verLine(el.dataset.uid); el.textContent = t; el.classList.toggle('hidden', !t); });
     }
-    function verLine(uid) { const e = verifiedMap[String(uid)]; if (!e) return ''; return verKinds(e.v).map(k => VERIFY_TEXT[k]).join(' · ') + (e.label ? ' · ' + e.label : ''); }
+    function verLine(uid) { return ''; /* only the tick is shown, no text line under the name */ const e = verifiedMap[String(uid)]; if (!e) return ''; return verKinds(e.v).map(k => VERIFY_TEXT[k]).join(' · ') + (e.label ? ' · ' + e.label : ''); }
     function paintVerifiedLine(nameEl, uid) {     // a small text line under a profile name (touch screens have no tooltips)
       let l = nameEl.parentElement.querySelector('.vt-line');
       if (!l) { l = document.createElement('div'); l.className = 'vt-line text-[11px] text-sky-300 font-semibold'; nameEl.insertAdjacentElement('afterend', l); }
