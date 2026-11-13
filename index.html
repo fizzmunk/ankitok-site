@@ -255,10 +255,10 @@
         transition: --amb1 1.1s ease, --amb2 1.1s ease, --amb3 1.1s ease, --amb4 1.1s ease;
       }
       html.web-mode #feedView #reelContainer { max-width: none !important; position: relative; z-index: 1; }
-      html.web-mode #feedView .reel-card { background: transparent; padding: 14px 0; box-sizing: border-box; }
+      html.web-mode #feedView .reel-card { background: transparent; padding: 14px 0; box-sizing: border-box; container-type: size; align-items: center; justify-content: center; }
       html.web-mode #feedView .reel-card .tiktok-frame {
-        width: auto; height: 100%; aspect-ratio: 9 / 16; max-width: calc(100% - 170px);
-        overflow: visible; background: #000; border-radius: 14px;
+        width: min(calc(100cqh * 9 / 16), calc(100cqw - 170px)); height: auto; max-height: none; aspect-ratio: 9 / 16; max-width: none;   /* always 9:16: the frame shrinks in both directions together */
+        overflow: visible; background: #000; border-radius: 14px; flex: none;
       }
       html.web-mode #feedView .reel-card .tiktok-frame > video, html.web-mode #feedView .reel-card .tiktok-frame > .absolute.inset-0 { border-radius: 14px; }
       html.web-mode /* the buttons sit beside the video, html.web-mode not on top of it */
