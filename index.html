@@ -5394,7 +5394,8 @@
       let html = window.WEB_MODE ? `<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 space-y-2">
           <div class="text-xs text-slate-300 leading-relaxed">Want these in Anki to study? The AnkiTok add-on copies your saved cards into one Anki deck.</div>
           <button onclick="openGetAddon()" class="w-full py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold"><i class="fa-solid fa-download mr-1.5"></i>Get the add-on</button>
-        </div>` : `<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 space-y-2">
+        </div>
+        <div class="flex bg-slate-900 rounded-xl p-1 gap-1">${seg('cards', 'Cards', cards.length)}${seg('decks', 'Decks', savedDecks.length)}</div>` : `<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 space-y-2">
           <div class="flex items-center justify-between gap-2 text-xs"><span class="text-slate-400 min-w-0">Anki deck: <b class="text-white">${escapeHTML(savedAnkiDeck || 'not named yet')}</b></span><button onclick="renameSavedDeck()" class="text-indigo-300 font-bold shrink-0">${savedAnkiDeck ? 'Rename' : 'Name it'}</button></div>
           <button id="savedSyncBtn" onclick="syncSavedToAnki()" ${savedBusy ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 disabled:opacity-60 text-white text-xs font-bold"><i class="fa-solid fa-rotate mr-1.5"></i>${savedBusy ? 'Syncing...' : (pending ? 'Sync ' + pending + ' new card' + (pending === 1 ? '' : 's') + ' to Anki' : 'Everything is in Anki')}</button>
         </div>
