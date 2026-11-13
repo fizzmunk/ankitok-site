@@ -128,9 +128,14 @@
     .vt-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; pointer-events: none; background: #000; }
     .vtile > .absolute { z-index: 2; }
     .vtile > img.absolute, .vtile > video.absolute:not(.vt-video) { z-index: 0; }
+    .vtile.vt-on .ex-likes, .vtile.vt-on > .absolute.inset-x-0.bottom-0 { visibility: hidden; }
     .vt-snd { position: absolute; right: 8px; bottom: 8px; z-index: 3; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; cursor: pointer; transition: opacity .15s, background .15s; }
-    .vt-snd:hover { background: rgba(0,0,0,.75); }
-    .vt-snd.off { opacity: .5; }
+    .vt-snd:hover, .vt-cc:hover { background: rgba(0,0,0,.75); }
+    .vt-snd.off, .vt-cc.off { opacity: .5; }
+    .vt-cc { position: absolute; left: 8px; bottom: 8px; z-index: 3; height: 24px; padding: 0 8px; border-radius: 6px; background: rgba(0,0,0,.55); color: #fff; display: flex; align-items: center; font-size: 11px; font-weight: 800; letter-spacing: .02em; cursor: pointer; transition: opacity .15s, background .15s; }
+    .vt-sub { position: absolute; left: 5px; right: 5px; bottom: 40px; z-index: 3; text-align: center; pointer-events: none; color: #fff; text-shadow: 0 1px 2px #000, 0 0 4px #000; line-height: 1.2; }
+    .vt-sub b { display: block; font-size: 10px; font-weight: 700; }
+    .vt-sub i { display: block; font-style: normal; font-size: 8px; opacity: .85; margin-top: 1px; }
     .web-side, .web-side-block, .d-only { display: none; }
     .ex-wrap { padding: 14px 24px 60px; max-width: 1560px; margin: 0 auto; }
     .ex-bar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; background: #000; z-index: 5; padding: 8px 0 16px; }
@@ -4461,7 +4466,7 @@
       const pid = escapeHTML(String(p.id));
       const openCall = p.isPrivateCard ? `openLocalPostReel('${pid}')` : `openPostsReel('${showRating ? 'own' : 'creator'}', '${pid}')`;
       return `
-        <button type="button" onclick="${openCall}" data-video="${escapeHTML(p.video_url || '')}" class="vtile relative block w-full overflow-hidden rounded-lg bg-slate-900" style="aspect-ratio:3/4">
+        <button type="button" onclick="${openCall}" data-video="${escapeHTML(p.video_url || '')}" data-pid="${pid}" class="vtile relative block w-full overflow-hidden rounded-lg bg-slate-900" style="aspect-ratio:3/4">
           ${picture}${tag}
           <div class="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/80 to-transparent text-white text-[11px] font-bold text-left"><i class="fa-solid fa-heart mr-1"></i>${likeCount(p)}</div>
         </button>`;
@@ -10106,7 +10111,7 @@
       const pic = (p.thumbnail_url || p.thumb) ? `<img src="${escapeHTML(p.thumbnail_url || p.thumb)}" loading="lazy" alt="">` : `<video src="${escapeHTML(p.video_url)}#t=0.5" preload="metadata" muted playsinline></video>`;
       const pr = p.profiles || {}, name = pr.display_name || pr.username || 'creator';
       const av = pr.avatar_url ? `<img class="ex-av" src="${escapeHTML(pr.avatar_url)}" alt="">` : `<span class="ex-av">${escapeHTML(name.charAt(0).toUpperCase())}</span>`;
-      return `<button type="button" class="ex-tile vtile" data-video="${escapeHTML(p.video_url || '')}" onclick="openExploreReel('${escapeHTML(String(p.id))}')"><div class="ex-thumb">${pic}<div class="ex-likes"><i class="fa-regular fa-heart"></i>${exploreCompact(likeCount(p))}</div></div><div class="ex-auth">${av}<span>${escapeHTML(name)}${tickHTML(p.author_id)}</span></div></button>`;
+      return `<button type="button" class="ex-tile vtile" data-video="${escapeHTML(p.video_url || '')}" data-pid="${escapeHTML(String(p.id))}" onclick="openExploreReel('${escapeHTML(String(p.id))}')"><div class="ex-thumb">${pic}<div class="ex-likes"><i class="fa-regular fa-heart"></i>${exploreCompact(likeCount(p))}</div></div><div class="ex-auth">${av}<span>${escapeHTML(name)}${tickHTML(p.author_id)}</span></div></button>`;
     }).join('');
     try { repaintTicks(); } catch (e) {}
   }
@@ -10127,32 +10132,64 @@
     renderFeed();
   }
 
-  // ---- hover a tile: its video plays, with a sound button at the bottom right (website) ----
+  // ---- hover a tile: its video plays, with a CC button (bottom left) and a sound button (bottom right) ----
   (function () {
-    if (!window.WEB_MODE || !window.matchMedia('(hover: hover)').matches) return;
-    let cur = null, timer = null, soundOn = true;
-    try { soundOn = localStorage.getItem('ankitok_tile_sound') !== '0'; } catch (e) {}
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    let cur = null, timer = null, soundOn = true, ccOn = true;
+    try { soundOn = localStorage.getItem('ankitok_tile_sound') !== '0'; ccOn = localStorage.getItem('ankitok_tile_cc') !== '0'; } catch (e) {}
+    function tileData(id) {
+      let p = null; try { p = findPostById(id); } catch (e) {}
+      if (p) return { timing: parseTiming(p.subtitle_timing), romaji: p.romaji, text: p.subtitles, trans: p.translation };
+      let c = null; try { c = browseCards[id] || (localPostList || []).find(x => String(x.id) === String(id)); } catch (e) {}
+      if (c) return { timing: parseTiming(c.timing), romaji: c.romaji, text: c.subtitles, trans: c.translation };
+      return null;
+    }
+    function esc(x) { return String(x == null ? '' : x).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
+    function subFor(d, t) {
+      if (d.timing.length) {
+        const line = d.timing.find(l => t >= l.start && t < l.end); if (!line) return null;
+        const rom = String(d.romaji || '').split('\n').map(x => x.trim()).filter(Boolean)[d.timing.indexOf(line)];
+        let main = line.translation || line.text, second = line.translation ? line.text : '';
+        const mode = (subMode === 'romaji' && !rom) || (subMode === 'translation' && !line.translation) ? 'both' : subMode;
+        if (mode === 'translation') second = ''; else if (mode === 'target') { main = line.text; second = ''; } else if (mode === 'romaji') { main = rom; second = line.text; }
+        return { main, second };
+      }
+      const main = d.trans || d.text; return main ? { main: String(main).split('\n')[0], second: d.trans ? String(d.text || '').split('\n')[0] : '' } : null;
+    }
+    function paintSub() {
+      if (!cur) return;
+      const s = ccOn ? subFor(cur.data, cur.video.currentTime) : null;
+      cur.sub.style.display = s && s.main ? '' : 'none';
+      if (s && s.main) cur.sub.innerHTML = '<b>' + esc(s.main) + '</b>' + (s.second ? '<i>' + esc(s.second) + '</i>' : '');
+    }
     function stop() {
       clearTimeout(timer);
       if (!cur) return;
-      const { tile, video, btn } = cur; cur = null;
-      try { video.pause(); } catch (e) {}
-      video.remove(); btn.remove();
+      const c = cur; cur = null;
+      try { c.video.pause(); } catch (e) {}
+      c.video.remove(); c.snd.remove(); if (c.cc) c.cc.remove(); c.sub.remove(); c.tile.classList.remove('vt-on');
     }
-    function paintBtn(btn, video) {
-      const off = !soundOn || video.muted;
-      btn.classList.toggle('off', off); btn.title = off ? 'Sound off. Click to turn on' : 'Sound on. Click to mute';
-      btn.innerHTML = '<i class="fa-solid ' + (off ? 'fa-volume-xmark' : 'fa-volume-high') + '"></i>';
+    function paintSnd() {
+      const off = !soundOn || cur.video.muted;
+      cur.snd.classList.toggle('off', off); cur.snd.title = off ? 'Sound off. Click to turn on' : 'Sound on. Click to mute';
+      cur.snd.innerHTML = '<i class="fa-solid ' + (off ? 'fa-volume-xmark' : 'fa-volume-high') + '"></i>';
     }
+    function paintCc() { if (!cur || !cur.cc) return; cur.cc.classList.toggle('off', !ccOn); cur.cc.title = ccOn ? 'Subtitles on. Click to hide' : 'Subtitles off. Click to show'; }
     function start(tile) {
       const url = tile.getAttribute('data-video'); if (!url) return;
-      const host = tile.querySelector('.ex-thumb') || tile;
+      const host = tile.querySelector('.ex-thumb') || tile, data = tileData(tile.getAttribute('data-pid')) || { timing: [], text: '', trans: '' };
       const video = document.createElement('video');
       video.className = 'vt-video'; video.src = url; video.loop = true; video.playsInline = true; video.preload = 'auto'; video.muted = !soundOn;
-      const btn = document.createElement('div'); btn.className = 'vt-snd'; btn.setAttribute('role', 'button');
-      host.appendChild(video); host.appendChild(btn); cur = { tile, video, btn }; paintBtn(btn, video);
+      const snd = document.createElement('div'); snd.className = 'vt-snd'; snd.setAttribute('role', 'button');
+      const sub = document.createElement('div'); sub.className = 'vt-sub'; sub.style.display = 'none';
+      let cc = null;
+      if (data.timing.length || data.trans || data.text) { cc = document.createElement('div'); cc.className = 'vt-cc'; cc.setAttribute('role', 'button'); cc.textContent = 'CC'; }
+      host.appendChild(video); host.appendChild(sub); host.appendChild(snd); if (cc) host.appendChild(cc);
+      tile.classList.add('vt-on');
+      cur = { tile, video, snd, cc, sub, data }; paintSnd(); paintCc();
+      video.addEventListener('timeupdate', paintSub); paintSub();
       const p = video.play();
-      if (p && p.catch) p.catch(() => { if (cur && cur.video === video) { video.muted = true; paintBtn(btn, video); video.play().catch(() => {}); } });   // the browser refused sound: play silently
+      if (p && p.catch) p.catch(() => { if (cur && cur.video === video) { video.muted = true; paintSnd(); video.play().catch(() => {}); } });   // the browser refused sound: play silently
     }
     document.addEventListener('mouseover', (e) => {
       const tile = e.target.closest && e.target.closest('.vtile'); if (!tile || (cur && cur.tile === tile)) return;
@@ -10165,11 +10202,17 @@
       clearTimeout(timer); if (cur && cur.tile === tile) stop();
     });
     document.addEventListener('click', (e) => {
-      const b = e.target.closest && e.target.closest('.vt-snd'); if (!b || !cur) return;
+      const snd = e.target.closest && e.target.closest('.vt-snd'), cc = e.target.closest && e.target.closest('.vt-cc');
+      if ((!snd && !cc) || !cur) return;
       e.stopPropagation(); e.preventDefault();
-      soundOn = cur.video.muted;   // it was off: turn on; it was on: mute
-      cur.video.muted = !soundOn; try { localStorage.setItem('ankitok_tile_sound', soundOn ? '1' : '0'); } catch (x) {}
-      paintBtn(b, cur.video);
+      if (snd) {
+        soundOn = cur.video.muted; cur.video.muted = !soundOn;
+        try { localStorage.setItem('ankitok_tile_sound', soundOn ? '1' : '0'); } catch (x) {}
+        paintSnd();
+      } else {
+        ccOn = !ccOn; try { localStorage.setItem('ankitok_tile_cc', ccOn ? '1' : '0'); } catch (x) {}
+        paintCc(); paintSub();
+      }
     }, true);
     window.addEventListener('blur', stop);
     document.addEventListener('scroll', () => { if (cur && !cur.tile.matches(':hover')) stop(); }, true);
