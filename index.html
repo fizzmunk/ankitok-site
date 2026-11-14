@@ -97,7 +97,7 @@
     .rc-cc { display:inline-flex; align-items:center; justify-content:center; border:1.5px solid #fff; border-radius:4px; font-size:9px; font-weight:900; padding:0 3px; line-height:13px; }
     .rc-cc.bg-indigo-600 { background:#4f46e5; border-color:#4f46e5; }
     .reel-ctl, .vsb { transition: opacity .22s ease; }
-    body.ctl-dim .reel-ctl, body.ctl-dim .vsb { opacity: 0; }
+    body.ctl-dim .reel-ctl, body.ctl-dim .vsb { opacity: .2; }
     body.ctl-dim .reel-ctl *, body.ctl-dim .vsb { pointer-events: none; }
     .has-ctl > .vsb { bottom:34px; }
     .has-ctl > .absolute.bottom-6 { margin-bottom:34px; }
@@ -168,6 +168,13 @@
     .msg-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; padding: 6px 16px; border-radius: 8px; background: #1e293b; color: #fff; font-weight: 800; font-size: 13px; border: 0; }
     .msg-btn:hover { background: #334155; }
 
+    /* Comments on a phone / in the add-on: the video shrinks into the top part and the comments take the bottom, like TikTok */
+    body.cmt-m #commentsSheet { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none; }
+    body.cmt-m #commentsSheet > div { pointer-events: auto; height: 64vh !important; max-width: none !important; border-radius: 20px 20px 0 0 !important; }
+    body.cmt-m #feedView .tiktok-frame > .absolute.right-3, body.cmt-m #feedView .tiktok-frame > .absolute.bottom-6, body.cmt-m #feedView .reel-ctl, body.cmt-m #feedView .vsb { display: none !important; }
+    #feedView { transition: height .2s ease; }
+    .cmt-av { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff; font-weight: 900; font-size: 13px; }
+    .cmt-av img { width: 100%; height: 100%; object-fit: cover; }
     .inbox-dot { position: absolute; top: -3px; right: -7px; min-width: 9px; height: 9px; border-radius: 99px; background: #fe2c55; box-shadow: 0 0 0 2px #020617; }
     .inbox-dot.hidden { display: none; }
 
@@ -352,7 +359,6 @@
       html.web-mode #feedView .reel-card .tiktok-frame > video, html.web-mode #feedView .reel-card .tiktok-frame > .absolute.inset-0 { border-radius: 14px; }
       html.web-mode /* the buttons sit beside the video, html.web-mode not on top of it */
       #feedView .reel-card .tiktok-frame > .absolute.right-3.bottom-6 { right: 12px; bottom: 8px; }
-      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.bottom-6.left-4 { max-width: 560px; }
       html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 button > span.rounded-full { background: rgba(255,255,255,.12) !important; }
       html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 button > span.rounded-full:hover { background: rgba(255,255,255,.2) !important; }
       html.web-mode /* comments: a panel on the right, html.web-mode the video moves over to make room */
@@ -1707,6 +1713,7 @@
         </div>
         <div id="commentsList" class="flex-1 min-h-0 overflow-y-auto px-5 space-y-3 pb-3"></div>
         <div class="px-4 py-3 border-t border-slate-800 flex items-center gap-2">
+          <span id="commentMyAv" class="cmt-av"></span>
           <input type="text" id="commentInput" maxlength="500" placeholder="Add a comment…" onkeydown="if(event.key==='Enter')sendComment()" class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-full px-4 py-2.5 text-sm text-white outline-none focus:border-indigo-500">
           <button onclick="sendComment()" id="commentSendBtn" class="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center"><i class="fa-solid fa-paper-plane text-sm"></i></button>
         </div>
@@ -2916,6 +2923,29 @@
       const desc = String(card.description || '').trim().slice(0, descLimit());
       return { description: desc || null, hashtags: composeTags(desc, levelFromChoice(card.levelChoice, card.subtitles, card.keywords, language)) };
     }
+    // A description that the database refused: say whether it was too long or the columns are missing
+    function descDbNote(err) {
+      const m = String((err && err.message) || '');
+      return /length|check constraint|too long/i.test(m) ? 'the description is longer than the online database allows (run SQL file 29 in Supabase)' : 'the description and tags were not saved (run SQL file 19 in Supabase)';
+    }
+    // Captions sit just above the top of the gold deck button (or the text block when there is none), whatever the video shape
+    function placeCaptionBox(card) {
+      try {
+        const frame = card.classList && card.classList.contains('tiktok-frame') ? card : card.querySelector('.tiktok-frame') || card;
+        const cap = frame.querySelector('.caption-box'), blk = frame.querySelector(':scope > .absolute.bottom-6.left-4'); if (!cap || !blk) return;
+        const fr = frame.getBoundingClientRect(); if (!fr.height) return;
+        const gb = blk.querySelector('.more-deck-btn');
+        const topY = gb ? gb.getBoundingClientRect().top : blk.getBoundingClientRect().top;
+        const mb = parseFloat(getComputedStyle(cap).marginBottom) || 0;
+        cap.style.bottom = Math.max(6, Math.round(fr.bottom - topY + 8 - mb)) + 'px';
+      } catch (e) {}
+    }
+    const capRO = (typeof ResizeObserver !== 'undefined') ? new ResizeObserver(es => es.forEach(e => placeCaptionBox(e.target.closest('.tiktok-frame') || e.target))) : null;
+    function watchCaptionBox(card) {
+      const frame = card.querySelector('.tiktok-frame') || card; if (frame._capw) return; frame._capw = 1;
+      if (capRO) { capRO.observe(frame); const blk = frame.querySelector(':scope > .absolute.bottom-6.left-4'); if (blk) capRO.observe(blk); }
+      placeCaptionBox(frame); setTimeout(() => placeCaptionBox(frame), 600);
+    }
     function updateDescCount() {
       const el = document.getElementById('creatorDescInput'); if (!el) return;
       let c = document.getElementById('creatorDescCount');
@@ -2927,9 +2957,12 @@
       if (!d && !tags.length) return '';
       const typed = new Set(parseHashtags(d));
       const link = t => `<button type="button" class="hashtag-link" onclick="event.stopPropagation();openHashtag('${t}')">#${t}</button>`;
-      const body = escapeHTML(d).replace(/#([\p{L}\p{N}_]{1,30})/gu, (m, t) => link(t.toLowerCase()));
-      const extra = tags.filter(t => !typed.has(t) && /^[\p{L}\p{N}_]{1,30}$/u.test(t)).map(link).join(' ');
-      return `<div class="post-wrap"><div class="post-desc" onclick="this.nextElementSibling.click()">${body}${body && extra ? ' ' : ''}${extra}</div><button type="button" class="desc-more" onclick="event.stopPropagation();descMore(this)">more</button></div>`;
+      // the JLPT level tag always comes first, even when it was typed in the middle of the text
+      const jl = [...new Set([...tags, ...typed].filter(t => /^jlpt[1-5]$/.test(t)))].map(link).join(' ');
+      const body = escapeHTML(d.replace(/#jlpt[1-5]\b/gi, '').replace(/[ \t]{2,}/g, ' ').trim()).replace(/#([\p{L}\p{N}_]{1,30})/gu, (m, t) => link(t.toLowerCase()));
+      const extra = tags.filter(t => !typed.has(t) && !/^jlpt[1-5]$/.test(t) && /^[\p{L}\p{N}_]{1,30}$/u.test(t)).map(link).join(' ');
+      const lead = jl && (body || extra) ? jl + ' ' : jl;
+      return `<div class="post-wrap"><div class="post-desc" onclick="this.nextElementSibling.click()">${lead}${body}${body && extra ? ' ' : ''}${extra}</div><button type="button" class="desc-more" onclick="event.stopPropagation();descMore(this)">more</button></div>`;
     }
     // ---------- Safety: reports and blocks ----------
     // Reported cards/comments and blocked creators are hidden for you straight away (kept on this computer too,
@@ -3475,7 +3508,7 @@
         }
         const row = { owner_id: currentUser.id, deck_name: c.deckName, video_path: videoPath, thumb_path: thumbPath, subtitles: c.subtitles, translation: c.translation || 'Translation',
                       romaji: c.romaji || null, rating: c.rating || null, language: c.language || creatorLanguage(), keywords: kws, timing: c.timing && c.timing.length ? c.timing : null };
-        if (c.description) row.description = String(c.description).slice(0, 300);
+        if (c.description) row.description = String(c.description).slice(0, 4000);
         if (c.levelChoice) row.level = c.levelChoice;
         let { error } = await window.supabase.from('private_cards').insert(row);
         if (error && /description|level/.test(error.message || '') && ('description' in row || 'level' in row)) {   // the database does not have the columns yet
@@ -4460,13 +4493,27 @@
       for (const [n, unit] of [[31536000, 'y'], [2592000, 'mo'], [604800, 'w'], [86400, 'd'], [3600, 'h'], [60, 'm']]) if (sec >= n) return Math.floor(sec / n) + unit;
       return 'now';
     }
+    function cmtMobile() { return !(document.documentElement.classList.contains('web-mode') && window.innerWidth >= 900); }
+    function cmtLayout(on) {
+      const fv = document.getElementById('feedView'), rc = document.getElementById('reelContainer'); if (!fv) return;
+      const idx = rc && rc.clientHeight ? Math.round(rc.scrollTop / rc.clientHeight) : 0;
+      document.body.classList.toggle('cmt-m', !!on);
+      if (on) { const top = fv.parentElement.getBoundingClientRect().top; fv.style.bottom = 'auto'; fv.style.height = Math.max(150, Math.round(window.innerHeight * 0.36 - top)) + 'px'; }
+      else { fv.style.bottom = ''; fv.style.height = ''; }
+      if (rc) { const prev = rc.style.scrollSnapType; rc.style.scrollSnapType = 'none'; setTimeout(() => { rc.scrollTop = idx * rc.clientHeight; rc.style.scrollSnapType = prev; }, 230); }
+    }
+    function cmtPaintMyAv() {
+      const el = document.getElementById('commentMyAv'); if (!el) return;
+      const p = (typeof userProfile !== 'undefined' && userProfile) || {}, nm = p.display_name || p.username || (currentUser && currentUser.email) || '?';
+      el.innerHTML = p.avatar_url ? `<img src="${escapeHTML(p.avatar_url)}" alt="">` : escapeHTML(String(nm).slice(0, 1).toUpperCase());
+    }
     async function openComments(postId) {
       commentsPostId = String(postId);
-      document.getElementById('commentsSheet').classList.remove('hidden'); document.body.classList.add('comments-open');
-      document.getElementById('commentInput').value = '';
+      document.getElementById('commentsSheet').classList.remove('hidden'); document.body.classList.add('comments-open'); if (cmtMobile()) cmtLayout(true);
+      cmtPaintMyAv(); document.getElementById('commentInput').value = '';
       await loadComments();
     }
-    function closeComments() { document.getElementById('commentsSheet').classList.add('hidden'); document.body.classList.remove('comments-open'); commentsPostId = null; }
+    function closeComments() { document.getElementById('commentsSheet').classList.add('hidden'); document.body.classList.remove('comments-open'); if (document.body.classList.contains('cmt-m')) cmtLayout(false); commentsPostId = null; }
     function paintCommentCount(postId, n) {
       const post = findPostById(postId);
       if (post) post.comments = [{ count: n }];
@@ -7019,11 +7066,12 @@
           }
           { const old = post.keywords || []; changes.keywords = kwOut.map(k => { const o = old.find(x => x.word === k.word) || {}; const it = Object.assign({}, o, { word: k.word, reading: k.reading, definition: k.definition }); if (k.romaji) it.romaji = k.romaji; else delete it.romaji; if (k.unsure) it.unsure = true; else delete it.unsure; it.examples = (k.examples || []); if (!(card.keywords.find(c => c.word === k.word) || {}).image) delete it.image; return it; }); for (let n = 0; n < kwOut.length; n++) { if (kwOut[n].image) { try { const ib = await (await fetch(kwOut[n].image)).blob(); const kn = `${currentUser.id}/${Date.now()}_kwe${n}.jpg`; const ku = await window.supabase.storage.from('videos').upload(kn, ib, { contentType: 'image/jpeg', cacheControl: '3600' }); if (!ku.error) changes.keywords[n].image = window.supabase.storage.from('videos').getPublicUrl(kn).data.publicUrl; } catch (e) {} } } }
           if (newTiming !== null) changes.subtitle_timing = newTiming.length ? newTiming : null;
+          peTagPost = post;   // a card edit starts without a post, so tell the helper which post to compare against
           { const tg = peTagChanges(fields.subtitle, changes.keywords); if (tg) Object.assign(changes, tg); }
           let { error } = await postUpdateChecked(changes, post.id);
           if (error && /subtitle_timing/.test(error.message || '')) { delete changes.subtitle_timing; ({ error } = await postUpdateChecked(changes, post.id)); }
           if (error && /romaji/.test(error.message || '')) { delete changes.romaji; ({ error } = await postUpdateChecked(changes, post.id)); }
-          if (error && /description|hashtags/.test(error.message || '')) { delete changes.description; delete changes.hashtags; visMsg += ' BUT the description and tags were not saved (SQL file 19).'; ({ error } = await postUpdateChecked(changes, post.id)); }
+          if (error && /description|hashtags/.test(error.message || '')) { delete changes.description; delete changes.hashtags; visMsg += ' BUT ' + descDbNote(error) + '.'; ({ error } = await postUpdateChecked(changes, post.id)); }
           if (error && /deck_name/.test(error.message || '')) { delete changes.deck_name; ({ error } = await postUpdateChecked(changes, post.id)); }
           if (!error) Object.assign(post, changes);
           else { postFailed = true; visMsg += ' BUT the online post was not updated: ' + error.message; }
@@ -7164,7 +7212,7 @@
         }
         if (error && /description|hashtags/.test(error.message || '') && ('hashtags' in changes || 'description' in changes)) {
           delete changes.description; delete changes.hashtags;
-          showToast("Description and tags not saved (run SQL file 19 in Supabase)");
+          showToast("Not saved: " + descDbNote(error), 7000);
           ({ error } = await postUpdateChecked(changes, post.id));
         }
         if (error && /deck_name/.test(error.message || '') && 'deck_name' in changes) {
@@ -7233,7 +7281,7 @@
         }
         let { error } = await window.supabase.from('private_cards').update(row).eq('id', card.cloudId).eq('owner_id', uid);
         if (error && /description|level/.test(error.message || '')) {
-          delete row.description; delete row.level; showToast('Description and level not saved (run SQL file 20 in Supabase)', 6000);
+          delete row.description; delete row.level; showToast(/length|check constraint/i.test(String(error.message || '')) ? 'The description is longer than the online database allows (run SQL file 29 in Supabase)' : 'Description and level not saved (run SQL file 20 in Supabase)', 7000);
           ({ error } = await window.supabase.from('private_cards').update(row).eq('id', card.cloudId).eq('owner_id', uid));
         }
         if (error) throw new Error(error.message);
@@ -8819,7 +8867,7 @@
       const video = cardEl.querySelector('video');
       const box = cardEl.querySelector('.caption-box');
       if (!video || !box || !timing || timing.length === 0) return;
-      cardEl.dataset.hasTiming = '1';
+      cardEl.dataset.hasTiming = '1'; watchCaptionBox(cardEl);
       cardEl._timing = timing;
       cardEl.querySelectorAll('.sent').forEach(x => x.classList.add('seekable'));
       if (ccWanted) { cardEl.dataset.cc = '1'; paintCcButton(cardEl); }   // captions were left on: keep them on
@@ -10207,7 +10255,7 @@
           }
           if (postError && /description|hashtags/.test(postError.message || '')) {
             delete postRow.description; delete postRow.hashtags;
-            publishNotes.push("the description and tags were not shared (the online database needs SQL file 19)");
+            publishNotes.push("the description and tags were not shared (" + descDbNote(postError) + ")");
             ({ data: newPost, error: postError } = await window.supabase.from('posts').insert(postRow).select().single());
           }
           if (postError && /deck_name/.test(postError.message || '')) {
