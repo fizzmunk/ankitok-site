@@ -386,6 +386,9 @@
     .post-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35;color:#f1f5f9;text-shadow:0 1px 3px rgba(0,0,0,.9);pointer-events:auto}
     .post-desc.open{display:block;max-height:34vh;overflow-y:auto;white-space:pre-wrap;overflow-wrap:anywhere}
     .post-desc{white-space:pre-line;overflow-wrap:anywhere}
+    /* description text: white with a black outline so it stays readable on any video */
+    .post-desc, .post-desc .hashtag-link, .desc-more { text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 -1px 0 #000, 0 1px 0 #000, -1px 0 0 #000, 1px 0 0 #000, 0 1px 4px rgba(0,0,0,.9); }
+    .post-desc { color: #fff; font-weight: 600; }
     .hashtag-link{color:#fda4af;font-weight:700;background:none;border:0;padding:0;cursor:pointer}
       @keyframes awPop { 0%{transform:scale(.2) rotate(-12deg);opacity:0} 60%{transform:scale(1.2) rotate(6deg);opacity:1} 100%{transform:scale(1) rotate(0)} }
     @keyframes awFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
@@ -2959,7 +2962,7 @@
       const link = t => `<button type="button" class="hashtag-link" onclick="event.stopPropagation();openHashtag('${t}')">#${t}</button>`;
       // the JLPT level tag always comes first, even when it was typed in the middle of the text
       const jl = [...new Set([...tags, ...typed].filter(t => /^jlpt[1-5]$/.test(t)))].map(link).join(' ');
-      const body = escapeHTML(d.replace(/#jlpt[1-5]\b/gi, '').replace(/[ \t]{2,}/g, ' ').trim()).replace(/#([\p{L}\p{N}_]{1,30})/gu, (m, t) => link(t.toLowerCase()));
+      const body = d.replace(/#jlpt[1-5]\b/gi, '').replace(/[ \t]{2,}/g, ' ').trim().split(/(#[\p{L}\p{N}_]{1,30})/u).map(part => /^#[\p{L}\p{N}_]{1,30}$/u.test(part) ? link(part.slice(1).toLowerCase()) : escapeHTML(part)).join('');   // escape the text pieces only, so an apostrophe's &#39; is never read as a #tag
       const extra = tags.filter(t => !typed.has(t) && !/^jlpt[1-5]$/.test(t) && /^[\p{L}\p{N}_]{1,30}$/u.test(t)).map(link).join(' ');
       const lead = jl && (body || extra) ? jl + ' ' : jl;
       return `<div class="post-wrap"><div class="post-desc" onclick="this.nextElementSibling.click()">${lead}${body}${body && extra ? ' ' : ''}${extra}</div><button type="button" class="desc-more" onclick="event.stopPropagation();descMore(this)">more</button></div>`;
