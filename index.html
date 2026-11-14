@@ -175,6 +175,64 @@
     #feedView { transition: height .2s ease; }
     .cmt-av { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #6366f1, #ec4899); color: #fff; font-weight: 900; font-size: 13px; }
     .cmt-av img { width: 100%; height: 100%; object-fit: cover; }
+    /* ===== Phone app + Anki add-on: TikTok-style top bar (no logo header; language left, tabs middle, search top-right) ===== */
+    html:not(.web-mode), html:not(.web-mode) body, html.is-app, html.is-app body { background: #000 !important; }
+    html:not(.web-mode) body > header, html.is-app body > header { display: none !important; }
+    html:not(.web-mode) nav, html.is-app nav { background: #000 !important; border-top: 1px solid rgba(255,255,255,.1) !important; }
+    html:not(.web-mode) #languageFilterBar, html.is-app #languageFilterBar { display: flex; align-items: flex-start; position: fixed !important; top: 0; left: 0; right: 0; z-index: 40; min-height: 54px; padding: 8px 8px 14px !important; background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0)) !important; border: 0 !important; pointer-events: none; }
+    html:not(.web-mode) #languageFilterBar.hidden, html.is-app #languageFilterBar.hidden { display: none !important; }
+    html:not(.web-mode) #languageFilterBar > *, html.is-app #languageFilterBar > * { pointer-events: auto; }
+    html:not(.web-mode) #currentFeedFilterBtn, html.is-app #currentFeedFilterBtn { background: rgba(0,0,0,.35) !important; border-color: rgba(255,255,255,.2) !important; backdrop-filter: blur(6px); }
+    html:not(.web-mode) #homeTabs, html.is-app #homeTabs { display: flex !important; position: absolute; left: 50%; top: 9px; transform: translateX(-50%); gap: 20px; margin: 0 !important; }
+    html:not(.web-mode) #homeTabs button, html.is-app #homeTabs button { background: none !important; border: 0 !important; border-bottom: 2px solid transparent !important; padding: 6px 2px !important; font-size: 16px !important; font-weight: 800 !important; color: rgba(255,255,255,.6) !important; text-shadow: 0 1px 4px rgba(0,0,0,.8); white-space: nowrap; }
+    html:not(.web-mode) #homeTabs button.ht-on, html.is-app #homeTabs button.ht-on { color: #fff !important; border-bottom-color: #fff !important; }
+    html:not(.web-mode) #bellBtn, html.is-app #bellBtn { display: none !important; }
+    html:not(.web-mode) #languageFilterBar > button.top-ico, html.is-app #languageFilterBar > button.top-ico { margin: 0 !important; width: 38px !important; height: 38px !important; border-radius: 0 !important; background: none !important; color: #fff !important; font-size: 23px !important; filter: drop-shadow(0 1px 3px rgba(0,0,0,.85)); display: flex; align-items: center; justify-content: center; }
+    html:not(.web-mode) #languageFilterBar > #topSearchBtn, html.is-app #languageFilterBar > #topSearchBtn { margin-left: auto !important; }
+    #appDecksBtn { display: none !important; }
+    html.is-app #appDecksBtn { display: flex !important; }
+    html.is-app #languageFilterBar > #appDecksBtn { margin-left: auto !important; }
+    html.is-app #languageFilterBar > #appDecksBtn + #topSearchBtn { margin-left: 0 !important; }
+    html.is-app .nav-arrows { display: none !important; }
+    /* like / comment / save: no dark circle, solid white icons like TikTok */
+    html:not(.web-mode) .ab-ico, html.is-app .ab-ico { background: transparent !important; width: 46px !important; height: 40px !important; border-radius: 0 !important; filter: drop-shadow(0 1px 3px rgba(0,0,0,.75)); }
+    html:not(.web-mode) .ab-ico > i, html.is-app .ab-ico > i { font-size: 34px !important; font-weight: 900 !important; }
+    html:not(.web-mode) .ab-ico.text-pink-500, html.is-app .ab-ico.text-pink-500 { color: #ffc107 !important; }
+    html:not(.web-mode) .like-count, html:not(.web-mode) [class^="comment-count-"], html:not(.web-mode) .btn-label, html.is-app .like-count, html.is-app [class^="comment-count-"], html.is-app .btn-label { font-size: 12px !important; font-weight: 700 !important; }
+    .menu-rating { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 12px; font-size: 12px; font-weight: 600; color: #94a3b8; border: 0; background: none; text-align: left; }
+    .menu-rating b { color: #fff; margin-left: auto; font-weight: 800; }
+    button.menu-rating:hover { background: #1e293b; border-radius: 12px; }
+    /* ===== comments: GIFs and @mentions ===== */
+    #commentsSheet > div { position: relative; }
+    #commentInput { min-width: 0; flex: 1 1 0%; }
+    .cmt-tool { flex: none; height: 36px; min-width: 34px; padding: 0 7px; border-radius: 18px; background: #1e293b; color: #cbd5e1; font-weight: 900; font-size: 13px; border: 0; }
+    .cmt-tool:hover { background: #334155; color: #fff; }
+    .cmt-gif { max-width: 200px; max-height: 220px; border-radius: 12px; margin-top: 4px; display: block; background: #0f172a; }
+    .mention { color: #38bdf8; font-weight: 700; background: none; border: 0; padding: 0; cursor: pointer; font-size: inherit; }
+    .mention-box { position: absolute; left: 12px; right: 12px; bottom: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 14px; box-shadow: 0 -8px 24px rgba(0,0,0,.5); overflow: hidden; z-index: 6; }
+    .mention-box.hidden, .gif-panel.hidden { display: none; }
+    .mention-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; background: none; border: 0; text-align: left; color: #fff; font-size: 13px; }
+    .mention-row:hover { background: #1e293b; }
+    .mention-row .msg-av { width: 30px; height: 30px; font-size: 12px; }
+    .mention-row small { color: #94a3b8; display: block; font-size: 11px; }
+    .gif-panel { position: absolute; inset: 0; z-index: 8; background: #0f172a; display: flex; flex-direction: column; border-radius: inherit; }
+    .gif-head { display: flex; gap: 8px; align-items: center; padding: 12px 12px 8px; }
+    .gif-head input { flex: 1; min-width: 0; background: #020617; border: 1px solid #1e293b; border-radius: 18px; padding: 9px 14px; color: #fff; font-size: 14px; outline: none; }
+    .gif-grid { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 10px 10px; columns: 2; column-gap: 6px; }
+    .gif-grid button { display: block; width: 100%; margin: 0 0 6px; padding: 0; border: 0; background: #1e293b; border-radius: 10px; overflow: hidden; break-inside: avoid; }
+    .gif-grid img { width: 100%; display: block; }
+    .gif-msg { column-span: all; text-align: center; color: #94a3b8; font-size: 13px; padding: 28px 18px; line-height: 1.5; }
+    .gif-msg input { width: 100%; margin-top: 10px; background: #020617; border: 1px solid #334155; border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 13px; outline: none; }
+    .gif-msg button { margin-top: 10px; padding: 8px 18px; border-radius: 10px; background: #6366f1; color: #fff; font-weight: 800; border: 0; }
+    .gif-foot { text-align: center; font-size: 10px; color: #64748b; padding: 4px 0 8px; }
+    /* pictures inside a description */
+    .desc-img { display: block; max-width: 100%; max-height: 240px; border-radius: 10px; margin-top: 6px; cursor: zoom-in; }
+    .desc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+    .desc-img-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; background: #1e293b; color: #e2e8f0; font-size: 12px; font-weight: 700; border: 0; }
+    .desc-img-btn:hover { background: #334155; }
+    .desc-thumb { position: relative; display: inline-block; margin: 4px 6px 0 0; }
+    .desc-thumb img { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; display: block; }
+    .desc-thumb button { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; background: #ef4444; color: #fff; border: 0; font-size: 13px; line-height: 1; }
     .inbox-dot { position: absolute; top: -3px; right: -7px; min-width: 9px; height: 9px; border-radius: 99px; background: #fe2c55; box-shadow: 0 0 0 2px #020617; }
     .inbox-dot.hidden { display: none; }
 
@@ -776,10 +834,10 @@
     <div id="homeTabs">
       <button type="button" id="htForYou" onclick="openForYou()">For You</button>
       <button type="button" id="htFollowing" onclick="openFollowingFeed()">Following</button>
-      <button type="button" id="htDecks" onclick="switchTab('deck')">Decks</button>
     </div>
     <button id="bellBtn" onclick="openNotifications()" title="Notifications" class="relative ml-2 w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs shrink-0"><i class="fa-regular fa-bell"></i><span id="bellBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none"></span></button>
-    <button onclick="openSearch()" title="Search cards" class="ml-2 w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-magnifying-glass"></i></button>
+    <button type="button" id="appDecksBtn" class="top-ico" onclick="switchTab('deck')" title="My decks"><i class="fa-solid fa-layer-group"></i></button>
+    <button onclick="openSearch()" id="topSearchBtn" title="Search cards" class="top-ico ml-2 w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-magnifying-glass"></i></button>
   </div>
 
   <!-- YOUR ANKI DECKS BAR (Deck tab) -->
@@ -1078,6 +1136,7 @@
             <label class="block text-xs text-slate-400">Description (optional, long ones are fine). Start a word with # to make a hashtag. It is saved with the card and shows once the card is public.
               <textarea id="creatorDescInput" rows="5" maxlength="2200" oninput="updateDescCount()" placeholder="Learning with anime #anime #n5" class="mt-1 block w-full rounded-xl bg-slate-900 border border-slate-800 p-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></textarea>
             </label>
+            <div class="desc-tools"><button type="button" class="desc-img-btn" onclick="descPickImage('creatorDescInput')"><i class="fa-regular fa-image"></i> Add picture</button><span id="creatorDescImgs"></span></div>
             <div id="creatorLevelRow" class="flex items-center gap-2 text-[11px] text-slate-400">
               <span>Level tag</span>
               <select id="creatorLevelSelect" class="rounded-lg bg-slate-900 border border-slate-800 text-slate-200 text-xs px-2 py-1"><option value="auto">Automatic</option><option value="5">#jlpt5</option><option value="4">#jlpt4</option><option value="3">#jlpt3</option><option value="2">#jlpt2</option><option value="1">#jlpt1</option><option value="none">No level</option></select>
@@ -1271,8 +1330,9 @@
         <label id="peRomajiWrap" class="block text-[11px] font-bold text-slate-400"><span id="peReadingLabel">Reading</span> (optional: romaji, pinyin...)<textarea id="peRomaji" rows="2" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white resize-none"></textarea></label>
         <div id="peTagWrap" class="hidden space-y-2">
           <label class="block text-[11px] font-bold text-slate-400">Description (long ones are fine, # makes a hashtag)
-            <textarea id="peDescription" rows="5" maxlength="2200" class="mt-1 block w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></textarea>
+            <textarea id="peDescription" rows="5" maxlength="2200" oninput="descThumbs('peDescription')" class="mt-1 block w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></textarea>
           </label>
+          <div class="desc-tools"><button type="button" class="desc-img-btn" onclick="descPickImage('peDescription')"><i class="fa-regular fa-image"></i> Add picture</button><span id="peDescImgs"></span></div>
           <div id="peLevelRow" class="flex items-center gap-2 text-[11px] text-slate-400">
             <span class="font-bold">Level tag</span>
             <select id="peLevel" class="rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs px-2 py-1"><option value="auto">Automatic (estimated)</option><option value="5">#jlpt5</option><option value="4">#jlpt4</option><option value="3">#jlpt3</option><option value="2">#jlpt2</option><option value="1">#jlpt1</option><option value="none">No level</option></select>
@@ -1715,10 +1775,21 @@
           <button onclick="closeComments()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div id="commentsList" class="flex-1 min-h-0 overflow-y-auto px-5 space-y-3 pb-3"></div>
-        <div class="px-4 py-3 border-t border-slate-800 flex items-center gap-2">
+        <div class="px-4 py-3 border-t border-slate-800 flex items-center gap-2 relative">
           <span id="commentMyAv" class="cmt-av"></span>
-          <input type="text" id="commentInput" maxlength="500" placeholder="Add a comment…" onkeydown="if(event.key==='Enter')sendComment()" class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-full px-4 py-2.5 text-sm text-white outline-none focus:border-indigo-500">
+          <div id="mentionBox" class="mention-box hidden"></div>
+          <input type="text" id="commentInput" maxlength="500" placeholder="Add a comment…" autocomplete="off" oninput="cmtInputChanged(this)" onkeydown="if(event.key==='Enter')sendComment()" class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-full px-4 py-2.5 text-sm text-white outline-none focus:border-indigo-500">
+          <button type="button" onclick="cmtInsertAt()" title="Mention someone" class="cmt-tool">@</button>
+          <button type="button" onclick="openGifPicker()" title="Send a GIF" class="cmt-tool">GIF</button>
           <button onclick="sendComment()" id="commentSendBtn" class="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center"><i class="fa-solid fa-paper-plane text-sm"></i></button>
+        </div>
+        <div id="gifPanel" class="gif-panel hidden">
+          <div class="gif-head">
+            <input type="text" id="gifSearch" placeholder="Search GIPHY…" autocomplete="off" oninput="gifSearchChanged()">
+            <button type="button" onclick="closeGifPicker()" class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div id="gifGrid" class="gif-grid"></div>
+          <div class="gif-foot">Powered by GIPHY</div>
         </div>
       </div>
     </div>
@@ -2949,15 +3020,71 @@
       if (capRO) { capRO.observe(frame); const blk = frame.querySelector(':scope > .absolute.bottom-6.left-4'); if (blk) capRO.observe(blk); }
       placeCaptionBox(frame); setTimeout(() => placeCaptionBox(frame), 600);
     }
+    // ---------- Pictures in a description (saved as a "[img]link" line, shown under the text) ----------
+    const DESC_IMG_RE = /^\[img\](https:\/\/[A-Za-z0-9.-]+\.supabase\.co\/storage\/v1\/object\/public\/videos\/[^\s"'<>]+)$/;
+    function splitDescImages(d) {
+      const imgs = [], lines = String(d || '').split('\n').filter(l => { const m = DESC_IMG_RE.exec(l.trim()); if (m) { imgs.push(m[1]); return false; } return true; });
+      return { text: lines.join('\n').trim(), imgs };
+    }
+    let descTargetId = null;
+    function descPickImage(id) {
+      if (!currentUser) { showToast('Log in first'); return; }
+      descTargetId = id;
+      let f = document.getElementById('descFile');
+      if (!f) { f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.id = 'descFile'; f.style.display = 'none'; f.onchange = () => descImageChosen(f); document.body.appendChild(f); }
+      f.value = ''; f.click();
+    }
+    function descCompress(file) {
+      return new Promise((res, rej) => {
+        const img = new Image(), u = URL.createObjectURL(file);
+        img.onload = () => {
+          const s = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(u); c.toBlob(b => b ? res(b) : rej(new Error('could not shrink the picture')), 'image/jpeg', 0.82);
+        };
+        img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('that picture could not be read')); };
+        img.src = u;
+      });
+    }
+    async function descImageChosen(f) {
+      const file = f.files && f.files[0]; if (!file) return;
+      const ta = document.getElementById(descTargetId); if (!ta) return;
+      if (!/^image\//.test(file.type)) { showToast('Please pick a picture'); return; }
+      showToast('Uploading the picture...');
+      try {
+        const blob = await descCompress(file), path = `${currentUser.id}/desc_${Date.now()}.jpg`;
+        const up = await window.supabase.storage.from('videos').upload(path, blob, { contentType: 'image/jpeg', cacheControl: '3600' });
+        if (up.error) throw up.error;
+        const url = window.supabase.storage.from('videos').getPublicUrl(path).data.publicUrl;
+        ta.value = ta.value.replace(/\s+$/, '') + (ta.value.trim() ? '\n' : '') + '[img]' + url;
+        descThumbs(descTargetId); ta.dispatchEvent(new Event('input')); showToast('Picture added');
+      } catch (e) { showToast('Could not add the picture: ' + ((e && e.message) || e), 5000); }
+    }
+    function descThumbs(id) {
+      const ta = document.getElementById(id), box = document.getElementById(id === 'creatorDescInput' ? 'creatorDescImgs' : 'peDescImgs'); if (!ta || !box) return;
+      box.innerHTML = splitDescImages(ta.value).imgs.map((u, i) => `<span class="desc-thumb"><img src="${escapeHTML(u)}" alt=""><button type="button" onclick="descRemoveImage('${id}', ${i})" title="Remove">&times;</button></span>`).join('');
+    }
+    function descRemoveImage(id, i) {
+      const ta = document.getElementById(id); let n = -1;
+      ta.value = ta.value.split('\n').filter(l => { if (DESC_IMG_RE.test(l.trim())) { n++; return n !== i; } return true; }).join('\n');
+      descThumbs(id); ta.dispatchEvent(new Event('input'));
+    }
+    function descImgOpen(url) {
+      const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:12px;cursor:zoom-out';
+      o.onclick = () => o.remove(); o.innerHTML = `<img src="${escapeHTML(url)}" style="max-width:100%;max-height:100%;border-radius:8px">`; document.body.appendChild(o);
+    }
     function updateDescCount() {
       const el = document.getElementById('creatorDescInput'); if (!el) return;
       let c = document.getElementById('creatorDescCount');
       if (!c) { c = document.createElement('div'); c.id = 'creatorDescCount'; c.className = 'text-right text-[10px] text-slate-500 mt-0.5'; el.parentElement.appendChild(c); }
       c.textContent = el.value.length + ' / ' + descLimit();
+      try { descThumbs('creatorDescInput'); } catch (e) {}
     }
     function descriptionHTML(video) {
-      const d = String(video.description || '').trim(), tags = Array.isArray(video.hashtags) ? video.hashtags : [];
-      if (!d && !tags.length) return '';
+      const sp = splitDescImages(video.description), d = sp.text, tags = Array.isArray(video.hashtags) ? video.hashtags : [];
+      if (!d && !tags.length && !sp.imgs.length) return '';
+      const imgsHTML = sp.imgs.map(u => `<img src="${escapeHTML(u)}" class="desc-img" loading="lazy" alt="" onclick="event.stopPropagation();descImgOpen(this.src)">`).join('');
       const typed = new Set(parseHashtags(d));
       const link = t => `<button type="button" class="hashtag-link" onclick="event.stopPropagation();openHashtag('${t}')">#${t}</button>`;
       // the JLPT level tag always comes first, even when it was typed in the middle of the text
@@ -2965,7 +3092,7 @@
       const body = d.replace(/#jlpt[1-5]\b/gi, '').replace(/[ \t]{2,}/g, ' ').trim().split(/(#[\p{L}\p{N}_]{1,30})/u).map(part => /^#[\p{L}\p{N}_]{1,30}$/u.test(part) ? link(part.slice(1).toLowerCase()) : escapeHTML(part)).join('');   // escape the text pieces only, so an apostrophe's &#39; is never read as a #tag
       const extra = tags.filter(t => !typed.has(t) && !/^jlpt[1-5]$/.test(t) && /^[\p{L}\p{N}_]{1,30}$/u.test(t)).map(link).join(' ');
       const lead = jl && (body || extra) ? jl + ' ' : jl;
-      return `<div class="post-wrap"><div class="post-desc" onclick="this.nextElementSibling.click()">${lead}${body}${body && extra ? ' ' : ''}${extra}</div><button type="button" class="desc-more" onclick="event.stopPropagation();descMore(this)">more</button></div>`;
+      return `<div class="post-wrap"><div class="post-desc" onclick="this.nextElementSibling.click()">${lead}${body}${body && extra ? ' ' : ''}${extra}${imgsHTML}</div><button type="button" class="desc-more" onclick="event.stopPropagation();descMore(this)">more</button></div>`;
     }
     // ---------- Safety: reports and blocks ----------
     // Reported cards/comments and blocked creators are hidden for you straight away (kept on this computer too,
@@ -3344,7 +3471,7 @@
     function peTagsHide() { peTagPost = null; document.getElementById('peTagWrap').classList.add('hidden'); }
     function peTagsFill(description, choice, language) {
       document.getElementById('peTagWrap').classList.remove('hidden');
-      document.getElementById('peDescription').value = description || '';
+      document.getElementById('peDescription').value = description || ''; try { descThumbs('peDescription'); } catch (e) {}
       document.getElementById('peLevel').value = choice === 'none' || /^[1-5]$/.test(choice) ? choice : 'auto';
       document.getElementById('peLevelRow').classList.toggle('hidden', !!language && language !== 'Japanese');
     }
@@ -4545,23 +4672,122 @@
           <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-indigo-500 to-pink-500 shrink-0 overflow-hidden flex items-center justify-center text-white text-xs font-bold">${av ? `<img src="${escapeHTML(av)}" class="w-full h-full object-cover">` : escapeHTML(name.slice(0, 1).toUpperCase())}</div>
           <div class="min-w-0 flex-1">
             <div class="text-[11px] text-slate-400"><span class="font-bold text-slate-200">${escapeHTML(name)}${tickHTML(c.author_id)}</span> · ${timeAgo(c.created_at)}</div>
-            <div class="text-sm text-slate-100 break-words whitespace-pre-wrap">${escapeHTML(c.body)}</div>
+            <div class="text-sm text-slate-100 break-words whitespace-pre-wrap">${commentBodyHTML(c.body)}</div>
           </div>
           ${canDelete ? `<button onclick="deleteComment('${c.id}')" title="Delete" class="text-slate-600 hover:text-red-400 text-xs shrink-0"><i class="fa-solid fa-trash"></i></button>` : ''}
           ${mine && String(c.author_id) !== mine ? `<button onclick="openReport('comment','${c.id}')" title="Report" class="text-slate-600 hover:text-red-400 text-xs shrink-0"><i class="fa-solid fa-flag"></i></button>` : ''}
         </div>`;
       }).join('');
     }
-    async function sendComment() {
+    // ---------- Comments: GIFs (GIPHY) and @mentions ----------
+    const GIPHY_KEY_DEFAULT = '';   // a free GIPHY key can be pasted here to build it into the app; otherwise each device asks for it once
+    function giphyKey() { try { return localStorage.getItem('ankitokGiphyKey') || GIPHY_KEY_DEFAULT; } catch (e) { return GIPHY_KEY_DEFAULT; } }
+    let gifTimer = null, gifSeq = 0;
+    function gifEl(id) { return document.getElementById(id); }
+    function openGifPicker() {
       if (!currentUser) { showToast('Log in to comment'); return; }
-      const input = document.getElementById('commentInput'), body = input.value.trim();
-      if (!body || !commentsPostId) return;
+      gifEl('gifPanel').classList.remove('hidden'); gifEl('gifSearch').value = '';
+      if (!giphyKey()) { gifKeySetup(); return; }
+      gifLoad('');
+    }
+    function closeGifPicker() { gifEl('gifPanel').classList.add('hidden'); }
+    function gifKeySetup(msg) {
+      gifEl('gifGrid').innerHTML = `<div class="gif-msg">${msg ? escapeHTML(msg) + '<br><br>' : ''}To turn GIFs on, make a free key at <b>developers.giphy.com</b> (Create an API key, choose "API"), then paste it here:<input id="gifKeyInput" placeholder="Paste your GIPHY key" autocomplete="off"><button type="button" onclick="saveGifKey()">Save</button></div>`;
+    }
+    function saveGifKey() {
+      const v = (gifEl('gifKeyInput').value || '').trim();
+      if (!/^[A-Za-z0-9]{16,64}$/.test(v)) { showToast('That does not look like a GIPHY key'); return; }
+      try { localStorage.setItem('ankitokGiphyKey', v); } catch (e) {}
+      gifLoad(gifEl('gifSearch').value.trim());
+    }
+    function gifSearchChanged() { clearTimeout(gifTimer); gifTimer = setTimeout(() => { if (giphyKey()) gifLoad(gifEl('gifSearch').value.trim()); }, 350); }
+    async function gifLoad(q) {
+      const seq = ++gifSeq, grid = gifEl('gifGrid'), key = giphyKey();
+      grid.innerHTML = '<div class="gif-msg">Loading…</div>';
+      const url = 'https://api.giphy.com/v1/gifs/' + (q ? 'search' : 'trending') + '?api_key=' + encodeURIComponent(key) + '&limit=30&rating=pg-13' + (q ? '&q=' + encodeURIComponent(q) : '');
+      try {
+        const r = await fetch(url); const j = await r.json().catch(() => ({}));
+        if (seq !== gifSeq) return;
+        if (r.status === 401 || r.status === 403) { try { localStorage.removeItem('ankitokGiphyKey'); } catch (e) {} gifKeySetup('GIPHY did not accept that key.'); return; }
+        if (!r.ok) { grid.innerHTML = '<div class="gif-msg">GIPHY is busy right now. Try again in a moment.</div>'; return; }
+        const items = (j.data || []).map(g => ({ prev: g.images && ((g.images.fixed_width_small || g.images.fixed_width || {}).url), url: g.images && ((g.images.fixed_width || g.images.original || {}).url) })).filter(g => g.prev && g.url);
+        if (!items.length) { grid.innerHTML = '<div class="gif-msg">No GIFs found.</div>'; return; }
+        grid.innerHTML = items.map(g => `<button type="button" onclick="sendGif('${escapeHTML(g.url.split('?')[0])}')"><img src="${escapeHTML(g.prev)}" loading="lazy" alt="GIF"></button>`).join('');
+      } catch (e) { if (seq === gifSeq) grid.innerHTML = '<div class="gif-msg">Could not reach GIPHY. Check your internet connection.</div>'; }
+    }
+    function sendGif(url) {
+      if (!/^https:\/\/[A-Za-z0-9.-]*giphy\.com\/[^\s"'<>]+$/.test(url)) return;
+      closeGifPicker(); postCommentBody('[gif]' + url);
+    }
+    function commentBodyHTML(body) {
+      const text = String(body || ''), g = /^\[gif\](https:\/\/[A-Za-z0-9.-]*giphy\.com\/[^\s"'<>]+)$/.exec(text.trim());
+      if (g) return `<img src="${escapeHTML(g[1])}" class="cmt-gif" loading="lazy" alt="GIF">`;
+      let out = '', last = 0, m; const re = /@([A-Za-z0-9_.]{3,20})/g;
+      while ((m = re.exec(text))) {
+        if (m.index > 0 && /[A-Za-z0-9_.]/.test(text[m.index - 1])) continue;   // an e-mail address, not a mention
+        const name = m[1].replace(/\.+$/, ''); if (name.length < 3) continue;
+        out += escapeHTML(text.slice(last, m.index)) + `<button type="button" class="mention" onclick="openMention('${escapeHTML(name)}')">@${escapeHTML(name)}</button>`;
+        last = m.index + 1 + name.length;
+      }
+      return out + escapeHTML(text.slice(last));
+    }
+    function mentionPreview(body) { return /^\[gif\]/.test(String(body || '')) ? 'sent a GIF' : String(body || '').slice(0, 120); }
+    async function openMention(name) {
+      try {
+        const r = await window.supabase.from('profiles').select('id').ilike('username', String(name).replace(/[%_]/g, '')).limit(1);
+        const p = r.data && r.data[0]; if (!p) { showToast('@' + name + ' was not found'); return; }
+        closeComments(); openCreatorProfile(String(p.id));
+      } catch (e) { showToast('Could not open that profile'); }
+    }
+    let mentionAt = null, mentionTimer = null, mentionSeq = 0;
+    function hideMention() { const b = gifEl('mentionBox'); if (b) { b.classList.add('hidden'); b.innerHTML = ''; } mentionAt = null; }
+    function cmtInputChanged(el) {
+      const pos = el.selectionStart == null ? el.value.length : el.selectionStart, before = el.value.slice(0, pos);
+      const m = /(^|\s)@([A-Za-z0-9_.]{0,20})$/.exec(before);
+      if (!m) { hideMention(); return; }
+      mentionAt = { start: pos - m[2].length - 1, end: pos };
+      clearTimeout(mentionTimer); mentionTimer = setTimeout(() => searchMention(m[2]), 160);
+    }
+    async function searchMention(q) {
+      const seq = ++mentionSeq; let people = [];
+      try {
+        let r;
+        if (q) r = await window.supabase.from('profiles').select('id, username, display_name, avatar_url').ilike('username', q.replace(/[%_]/g, '') + '%').limit(6);
+        else { const ids = [...myFollows].slice(0, 6); r = ids.length ? await window.supabase.from('profiles').select('id, username, display_name, avatar_url').in('id', ids) : { data: [] }; }
+        people = (r.data || []).filter(p => p.username && !(typeof safety !== 'undefined' && safety.blocks && safety.blocks[String(p.id)]));
+      } catch (e) {}
+      if (seq !== mentionSeq || !mentionAt) return;
+      const box = gifEl('mentionBox');
+      if (!people.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+      box.innerHTML = people.map(p => `<button type="button" class="mention-row" onmousedown="event.preventDefault()" onclick="pickMention('${escapeHTML(p.username)}')"><span class="msg-av">${p.avatar_url ? `<img src="${escapeHTML(p.avatar_url)}" alt="">` : escapeHTML(String(p.display_name || p.username).slice(0, 1).toUpperCase())}</span><span><b>${escapeHTML(p.display_name || p.username)}</b><small>@${escapeHTML(p.username)}</small></span></button>`).join('');
+      box.classList.remove('hidden');
+    }
+    function pickMention(username) {
+      const el = gifEl('commentInput'); if (!el || !mentionAt) return;
+      const v = el.value, add = '@' + username + ' ';
+      el.value = v.slice(0, mentionAt.start) + add + v.slice(mentionAt.end);
+      const c = mentionAt.start + add.length; hideMention(); el.focus(); try { el.setSelectionRange(c, c); } catch (e) {}
+    }
+    function cmtInsertAt() {
+      const el = gifEl('commentInput'); if (!el) return;
+      const pos = el.selectionStart == null ? el.value.length : el.selectionStart, v = el.value, sp = pos > 0 && !/\s/.test(v[pos - 1]) ? ' ' : '';
+      el.value = v.slice(0, pos) + sp + '@' + v.slice(pos); const c = pos + sp.length + 1; el.focus(); try { el.setSelectionRange(c, c); } catch (e) {}
+      cmtInputChanged(el);
+    }
+    async function sendComment() {
+      const input = document.getElementById('commentInput'); if (!input) return;
+      const body = input.value.trim(); if (!body) return;
+      if (await postCommentBody(body)) { input.value = ''; hideMention(); }
+    }
+    async function postCommentBody(body) {
+      if (!currentUser) { showToast('Log in to comment'); return false; }
+      if (!body || !commentsPostId) return false;
       const btn = document.getElementById('commentSendBtn'); btn.disabled = true;
       const { error } = await window.supabase.from('comments').insert({ post_id: commentsPostId, author_id: currentUser.id, body: body });
       btn.disabled = false;
-      if (error) { showToast(/comments/.test(error.message || '') && /not find|does not exist|relation/.test(error.message || '') ? 'Comments are not switched on yet: run SQL file 17 in Supabase.' : 'Could not post: ' + error.message, 6000); return; }
-      input.value = '';
+      if (error) { showToast(/comments/.test(error.message || '') && /not find|does not exist|relation/.test(error.message || '') ? 'Comments are not switched on yet: run SQL file 17 in Supabase.' : 'Could not post: ' + error.message, 6000); return false; }
       await loadComments();
+      return true;
     }
     async function deleteComment(id) {
       const { error } = await window.supabase.from('comments').delete().eq('id', id);
@@ -5416,6 +5642,11 @@
           jobs.push(window.supabase.from('comments').select('author_id, post_id, body, created_at').in('post_id', ids).order('created_at', { ascending: false }).limit(60).then(r => { (r.data || []).forEach(x => { if (String(x.author_id) !== String(me)) out.push({ kind: 'comment', who: String(x.author_id), post: String(x.post_id), body: x.body, t: Date.parse(x.created_at) || 0 }); }); }, () => {}));
         }
         jobs.push(window.supabase.from('follows').select('follower_id, created_at').eq('following_id', me).order('created_at', { ascending: false }).limit(60).then(r => { (r.data || []).forEach(x => { out.push({ kind: 'follow', who: String(x.follower_id), t: Date.parse(x.created_at) || 0 }); }); }, () => {}));
+        const myName = (typeof userProfile !== 'undefined' && userProfile && userProfile.username) ? String(userProfile.username) : '';
+        if (myName) jobs.push(window.supabase.from('comments').select('author_id, post_id, body, created_at').ilike('body', '%@' + myName.replace(/[%_]/g, '') + '%').neq('author_id', me).order('created_at', { ascending: false }).limit(40).then(r => {
+          const re = new RegExp('(^|[^A-Za-z0-9_.])@' + myName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z0-9_]|\\.[A-Za-z0-9_])', 'i');
+          (r.data || []).forEach(x => { if (!re.test(String(x.body || ''))) return; const t = Date.parse(x.created_at) || 0, i = out.findIndex(o => o.kind === 'comment' && o.who === String(x.author_id) && o.post === String(x.post_id) && o.t === t); if (i >= 0) out.splice(i, 1); out.push({ kind: 'mention', who: String(x.author_id), post: String(x.post_id), body: x.body, t }); });
+        }, () => {}));
         await Promise.all(jobs);
         const people = {}, whoIds = [...new Set(out.map(o => o.who))];
         if (whoIds.length) { try { const pr = await window.supabase.from('profiles').select('id, username, display_name, avatar_url').in('id', whoIds); (pr.data || []).forEach(x => { people[String(x.id)] = x; }); } catch (e) {} }
@@ -5606,12 +5837,12 @@
       if (!notifItems.length) { box.innerHTML = '<div class="text-center text-sm text-slate-500 py-16 px-6 leading-relaxed"><i class="fa-regular fa-bell text-3xl mb-3 block text-slate-600"></i>Nothing yet. Likes, comments and new followers on your cards will show up here.</div>'; return; }
       const row = (i, idx) => {
         const av = i.person && i.person.avatar_url ? `<img src="${escapeHTML(i.person.avatar_url)}" class="w-full h-full object-cover" alt="">` : `<span class="text-xs font-black">${escapeHTML(notifWho(i).charAt(0).toUpperCase())}</span>`;
-        const icon = i.kind === 'like' ? '<i class="fa-solid fa-heart text-pink-500"></i>' : i.kind === 'comment' ? '<i class="fa-solid fa-comment text-sky-400"></i>' : '<i class="fa-solid fa-user-plus text-emerald-400"></i>';
-        const what = i.kind === 'like' ? 'liked your card' : i.kind === 'comment' ? 'commented: ' : 'started following you';
+        const icon = i.kind === 'like' ? '<i class="fa-solid fa-heart text-pink-500"></i>' : i.kind === 'mention' ? '<i class="fa-solid fa-at text-amber-400"></i>' : i.kind === 'comment' ? '<i class="fa-solid fa-comment text-sky-400"></i>' : '<i class="fa-solid fa-user-plus text-emerald-400"></i>';
+        const what = i.kind === 'like' ? 'liked your card' : i.kind === 'mention' ? 'mentioned you: ' : i.kind === 'comment' ? 'commented: ' : 'started following you';
         const card = i.card && i.card.subtitles ? `<div class="text-[11px] text-slate-500 truncate" dir="auto">${escapeHTML(String(i.card.subtitles).split('\n')[0])}</div>` : '';
         return `<button type="button" onclick="openNotification(${idx})" class="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-slate-900 ${i.t > cut ? 'bg-indigo-950/40' : ''}">
           <span class="relative shrink-0 w-11 h-11 rounded-full bg-gradient-to-br from-indigo-500 to-pink-500 text-white flex items-center justify-center overflow-hidden">${av}</span>
-          <span class="min-w-0 flex-1"><span class="block text-[13px] text-slate-200 leading-snug"><b class="text-white">${escapeHTML(notifWho(i))}${tickHTML(i.who)}</b> ${what}${i.kind === 'comment' ? '<span class="text-slate-300">' + escapeHTML(String(i.body || '').slice(0, 120)) + '</span>' : ''} <span class="text-slate-500">${escapeHTML(timeAgo(new Date(i.t).toISOString()))}</span></span>${card}</span>
+          <span class="min-w-0 flex-1"><span class="block text-[13px] text-slate-200 leading-snug"><b class="text-white">${escapeHTML(notifWho(i))}${tickHTML(i.who)}</b> ${what}${i.kind === 'comment' || i.kind === 'mention' ? '<span class="text-slate-300">' + escapeHTML(mentionPreview(i.body)) + '</span>' : ''} <span class="text-slate-500">${escapeHTML(timeAgo(new Date(i.t).toISOString()))}</span></span>${card}</span>
           <span class="shrink-0 text-base">${icon}</span>${i.t > cut ? '<span class="shrink-0 w-2 h-2 rounded-full bg-indigo-400"></span>' : ''}</button>`;
       };
       const fresh = notifItems.map((i, idx) => [i, idx]).filter(x => x[0].t > cut), older = notifItems.map((i, idx) => [i, idx]).filter(x => x[0].t <= cut);
@@ -5627,7 +5858,7 @@
       if (!post || !post.video_url) { showToast('That card is no longer available'); return; }
       feedOverride = { posts: [post], startId: String(post.id), onBack: () => { switchTab('feed'); openNotifications(); } };
       deckOverride = null; reelOpening = true; switchTab('feed'); reelOpening = false; renderFeed();
-      if (i.kind === 'comment') setTimeout(() => { try { openComments(String(post.id)); } catch (e) {} }, 400);
+      if (i.kind === 'comment' || i.kind === 'mention') setTimeout(() => { try { openComments(String(post.id)); } catch (e) {} }, 400);
     }
 
     // ---------- Website only: pointing people to the Anki add-on ----------
@@ -5690,13 +5921,13 @@
       const id = escapeHTML(String(video.id));
       if (ownAnkiCard) return `
               <div class="flex flex-col items-center space-y-0.5">
-                <span class="relative w-11 h-11 rounded-full bg-black/50 text-emerald-400 flex items-center justify-center text-lg"><i class="fa-solid fa-check"></i><span data-award="saves">${awardBadgeHTML(video.id, 'saves')}</span></span>
+                <span class="relative ab-ico w-11 h-11 rounded-full bg-black/50 text-emerald-400 flex items-center justify-center text-lg"><i class="fa-solid fa-check"></i><span data-award="saves">${awardBadgeHTML(video.id, 'saves')}</span></span>
                 <span class="text-[10px] text-white font-semibold drop-shadow">Saved</span>
               </div>`;
       const saved = savedPostIds.has(String(video.id));
       return `
               <button id="feedAddBtn_${id}" onclick="toggleSaveCard('${id}')" class="flex flex-col items-center space-y-0.5">
-                <span class="relative w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 ${saved ? 'text-pink-500' : 'text-white'} flex items-center justify-center text-lg transition"><i class="fa-${saved ? 'solid' : 'regular'} fa-bookmark"></i><span data-award="saves">${awardBadgeHTML(video.id, 'saves')}</span></span>
+                <span class="relative ab-ico w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 ${saved ? 'text-pink-500' : 'text-white'} flex items-center justify-center text-lg transition"><i class="fa-${saved ? 'solid' : 'regular'} fa-bookmark"></i><span data-award="saves">${awardBadgeHTML(video.id, 'saves')}</span></span>
                 <span class="btn-label text-[10px] text-white font-semibold drop-shadow">${saved ? 'Saved' : 'Save'}</span>
               </button>`;
     }
@@ -5865,7 +6096,7 @@
         ankiAddedPostIds.add(String(post.id));
         if (button) button.outerHTML = `
           <div class="flex flex-col items-center space-y-0.5">
-            <span class="w-11 h-11 rounded-full bg-black/50 text-emerald-400 flex items-center justify-center text-lg"><i class="fa-solid fa-check"></i></span>
+            <span class="ab-ico w-11 h-11 rounded-full bg-black/50 text-emerald-400 flex items-center justify-center text-lg"><i class="fa-solid fa-check"></i></span>
             <span class="text-[10px] text-white font-semibold drop-shadow">Saved</span>
           </div>`;
         if (outcome && outcome.status === "exists") {
@@ -6083,7 +6314,6 @@
             <span>${escapeHTML(card.ankiDeck || 'Anki')}</span>
           </div>
 
-          <button onclick="openRatingSheet(${Number(card.ankiNoteId)}, 'deck')" class="absolute top-16 left-4 z-20 ${ratingBadgeClass(card.rating)}">${ratingBadgeText(card.rating)}</button>
 
 
           <div class="caption-box absolute left-4 right-20 bottom-44 z-20 text-center pointer-events-none"></div>
@@ -6128,6 +6358,7 @@
                 <div class="relative">
                   <button onclick="toggleFeedMenu('deck_${card.id}', event)" title="More" class="rc-btn"><i class="fa-solid fa-ellipsis"></i></button>
                   <div id="feedMenu_deck_${card.id}" class="hidden absolute bottom-full right-0 mb-2 w-52 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-1.5 z-30">
+                    ${card.ankiNoteId != null ? `<button type="button" onclick="openRatingSheet(${Number(card.ankiNoteId)}, 'deck')" class="menu-rating"><i class="fa-solid fa-shield-halved"></i><span>Rating</span><b>${escapeHTML(ratingBadgeText(card.rating))}</b><i class="fa-solid fa-chevron-right" style="font-size:9px"></i></button>` : ''}
                     ${subOptionsHTML(card.timing, card.romaji, card.language)}
                     <button onclick="downloadCardVideo('${card.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-download mr-2 text-slate-400"></i>Download video</button>
                     ${card.isCloud ? `<button onclick="openCardEdit('${card.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-pen mr-2 text-slate-400"></i>Edit card</button>
@@ -6167,7 +6398,7 @@
           const video = entry.target.querySelector('video');
           if (!video) return;
           if (entry.isIntersecting) {
-            video.play().catch(() => {});
+            playWithSound(video);
           } else {
             video.pause();
           }
@@ -6326,18 +6557,9 @@
             
             <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/90 pointer-events-none"></div>
 
-            <div class="absolute top-3 left-3 z-20 flex items-center space-x-1.5">
-              <div class="px-2 py-0.5 rounded-full glass-panel text-white text-[10px] font-bold flex items-center space-x-1 shadow-lg">
-                <span>${subjectInfo(currentFeedFilter).flag}</span>
-                <span>${escapeHTML(subjectInfo(currentFeedFilter).code)}</span>
-              </div>
-              ${video.rating === 'mature' || video.rating === 'explicit' ? `<div class="px-2 py-0.5 rounded-full text-[10px] font-bold shadow-lg ${video.rating === 'explicit' ? 'bg-red-600/90 text-white' : 'bg-amber-500/90 text-black'}">${RATING_LABELS[video.rating]}</div>` : ''}
-              ${!video.rating ? `<div class="px-2 py-0.5 rounded-full text-[10px] font-bold shadow-lg bg-amber-500/90 text-black">⚠ No rating</div>` : ''}
-            </div>
-
             <!-- TikTok-style action column on the right -->
             <div class="absolute right-3 bottom-6 z-30 flex flex-col items-center space-y-4">
-              <div class="flex flex-col items-center space-y-2">
+              <div class="nav-arrows flex flex-col items-center space-y-2">
                 <button type="button" onclick="feedStep(-1)" title="Previous video (Up arrow)" class="nav-arrow"><i class="fa-solid fa-chevron-up"></i></button>
                 <button type="button" onclick="feedStep(1)" title="Next video (Down arrow)" class="nav-arrow"><i class="fa-solid fa-chevron-down"></i></button>
               </div>
@@ -6346,12 +6568,12 @@
               </button>
 
               <button id="likeBtn_${video.id}" onclick="toggleLike('${video.id}')" title="Like" class="flex flex-col items-center space-y-0.5">
-                <span class="relative w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center text-lg transition"><i class="fa-solid fa-heart ${myLikes.has(String(video.id)) ? 'text-red-500' : 'text-white'}"></i><span data-award="likes">${awardBadgeHTML(video.id, 'likes')}</span></span>
+                <span class="relative ab-ico w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center text-lg transition"><i class="fa-solid fa-heart ${myLikes.has(String(video.id)) ? 'text-red-500' : 'text-white'}"></i><span data-award="likes">${awardBadgeHTML(video.id, 'likes')}</span></span>
                 <span class="like-count text-[10px] text-white font-semibold drop-shadow">${likeCount(video)}</span>
               </button>
 
               ${priv ? '' : `<button onclick="openComments('${video.id}')" title="Comments" class="flex flex-col items-center space-y-0.5">
-                <span class="relative w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center text-lg transition"><i class="fa-solid fa-comment-dots"></i><span data-award="comments">${awardBadgeHTML(video.id, 'comments')}</span></span>
+                <span class="relative ab-ico w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center text-lg transition"><i class="fa-solid fa-comment-dots"></i><span data-award="comments">${awardBadgeHTML(video.id, 'comments')}</span></span>
                 <span class="comment-count-${escapeHTML(String(video.id))} text-[10px] text-white font-semibold drop-shadow">${commentCount(video)}</span>
               </button>`}
 
@@ -6394,6 +6616,7 @@
               <div class="relative">
                 <button onclick="toggleFeedMenu('${video.id}', event)" title="More" class="rc-btn"><i class="fa-solid fa-ellipsis"></i></button>
                 <div id="feedMenu_${video.id}" class="hidden absolute bottom-full right-0 mb-2 w-52 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-1.5 z-30">
+                  <div class="menu-rating"><i class="fa-solid fa-shield-halved"></i><span>Rating</span><b>${escapeHTML(ratingBadgeText(video.rating))}</b></div>
                   ${subOptionsHTML(parseTiming(video.subtitle_timing), video.romaji, video.language)}
                   <button onclick="${priv ? `downloadCardVideo('${video.id}')` : `downloadFeedVideo('${video.id}')`}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-download mr-2 text-slate-400"></i>Download video</button>
                   ${currentUser && String(video.author_id) === String(currentUser.id) ? `
@@ -6428,7 +6651,7 @@
         entries.forEach((entry) => {
           const video = entry.target.querySelector('video.tiktok-video');
           if (!video) return;
-          if (entry.isIntersecting) video.play().catch(() => {});
+          if (entry.isIntersecting) playWithSound(video);
           else video.pause();
           // a community card counts as watched once you stay on it for a moment
           const wid = String(entry.target.id || '').replace(/^feedCard_/, '');
@@ -7520,6 +7743,11 @@
       showToast(`Rated ${ratingName}!`);
     }
 
+    // Home tabs (For You / Following): show which one is on
+    function homeBarAfterSwitch(tab) {
+      const on = feedFollowingOnly ? 'htFollowing' : 'htForYou';
+      ['htForYou', 'htFollowing'].forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle('ht-on', tab === 'feed' && id === on); });
+    }
     function switchTab(tab) {
       if (!reelOpening) { feedOverride = null; deckOverride = null; }
       document.getElementById('feedBackBtn').classList.toggle('hidden', !feedOverride);
@@ -7720,6 +7948,30 @@
       });
     }, 250);
 
+    // ---------- Sound: stays on once you turn it on (browsers only allow sound after your first tap or click) ----------
+    let soundWanted = true;
+    try { soundWanted = localStorage.getItem('ankitok_sound') !== '0'; } catch (e) {}
+    function soundPaint(video) {
+      const card = video.closest('.tiktok-frame, .reel-card'); if (!card) return;
+      card.querySelectorAll('[onclick^="toggleAudio"]').forEach(b => { b.innerHTML = video.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high text-indigo-400"></i>'; });
+    }
+    function armSoundUnlock() {
+      if (window.__soundArmed) return; window.__soundArmed = true;
+      const evs = ['pointerup', 'click', 'keydown', 'touchend'];
+      const go = () => {
+        window.__soundArmed = false; evs.forEach(e => document.removeEventListener(e, go, true));
+        if (!soundWanted) return;
+        document.querySelectorAll('video.tiktok-video').forEach(v => { if (!v.paused) { v.muted = false; soundPaint(v); } });
+      };
+      evs.forEach(e => document.addEventListener(e, go, true));
+    }
+    function playWithSound(video) {
+      const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+      if (soundWanted && !active) { video.muted = true; armSoundUnlock(); } else video.muted = !soundWanted;
+      const pr = video.play();
+      if (pr && pr.catch) pr.catch(() => { if (!video.muted) { video.muted = true; soundPaint(video); armSoundUnlock(); video.play().catch(() => {}); } });
+      soundPaint(video);
+    }
     function togglePlayPause(video) {
       if (video.paused) video.play(); else video.pause();
     }
@@ -7728,7 +7980,8 @@
       const cardElem = btn.closest('.tiktok-frame, .reel-card');
       const video = cardElem.querySelector('video');
       video.muted = !video.muted;
-      btn.innerHTML = video.muted ? `<i class="fa-solid fa-volume-xmark"></i>` : `<i class="fa-solid fa-volume-high text-indigo-400"></i>`;
+      soundWanted = !video.muted; try { localStorage.setItem('ankitok_sound', soundWanted ? '1' : '0'); } catch (e) {}
+      document.querySelectorAll('video.tiktok-video').forEach(v => { v.muted = !soundWanted; soundPaint(v); });   // every video follows your choice
     }
 
     function tagSelectedText() {
@@ -10528,6 +10781,7 @@
     }
     if (tab === 'profile') { try { paintWebStats(); } catch (e) {} }
     paintNavAvatar();
+    try { homeBarAfterSwitch(tab); } catch (e) {}
     try { window.appAfterSwitch && window.appAfterSwitch(tab); } catch (e) {}
   }
 
@@ -10780,7 +11034,7 @@
   window.appAfterSwitch = function (tab) {
     if (!document.documentElement.classList.contains('is-app')) return;
     const over = !!(feedOverride || deckOverride), home = (tab === 'feed' || tab === 'deck') && !over;
-    const fb = document.getElementById('languageFilterBar'); if (fb) fb.classList.toggle('hidden', !home);
+    const fb = document.getElementById('languageFilterBar'); if (fb) fb.classList.toggle('hidden', !(tab === 'feed' && !over));
     const chip = document.getElementById('currentFeedFilterBtn'); if (chip && chip.parentElement) chip.parentElement.style.visibility = tab === 'deck' ? 'hidden' : 'visible';
     const on = tab === 'deck' ? 'htDecks' : (feedFollowingOnly ? 'htFollowing' : 'htForYou');
     ['htForYou', 'htFollowing', 'htDecks'].forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle('ht-on', id === on); });
@@ -10788,6 +11042,8 @@
     if (f) f.className = 'flex flex-col items-center space-y-1 ' + (home ? 'text-indigo-400' : 'text-slate-400 hover:text-white') + ' transition focus:outline-none';
   };
   try { window.appAfterSwitch('feed'); } catch (e) {}
+  // phone app: black status bar at the top
+  try { if (document.documentElement.classList.contains('is-app')) { const sb = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar; if (sb) { sb.setBackgroundColor({ color: '#000000' }); sb.setStyle({ style: 'DARK' }); } } } catch (e) {}
 
   // ---------- Phone app: study your AnkiTok cards without Anki (progress saved in your account) ----------
   (function () {
