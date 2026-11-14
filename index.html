@@ -2,7 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#020617">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AnkiTok">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <title>AnkiTok - Language Reels & Spaced Repetition</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>if (window.tailwind) tailwind.config={theme:{extend:{colors:{indigo:{50:'#fff1f3',100:'#ffe0e6',200:'#ffc2cd',300:'#ff93a6',400:'#ff6b87',500:'#ff5473',600:'#fe2c55',700:'#d91c45',800:'#a8143a',900:'#7a0f2c',950:'#4a0719'},purple:{50:'#fff1f3',100:'#ffe0e6',200:'#ffc2cd',300:'#ff93a6',400:'#ff6b87',500:'#ff5473',600:'#fe2c55',700:'#d91c45',800:'#a8143a',900:'#7a0f2c',950:'#4a0719'},violet:{50:'#fff1f3',100:'#ffe0e6',200:'#ffc2cd',300:'#ff93a6',400:'#ff6b87',500:'#ff5473',600:'#fe2c55',700:'#d91c45',800:'#a8143a',900:'#7a0f2c',950:'#4a0719'},fuchsia:{50:'#fff1f3',100:'#ffe0e6',200:'#ffc2cd',300:'#ff93a6',400:'#ff6b87',500:'#ff5473',600:'#fe2c55',700:'#d91c45',800:'#a8143a',900:'#7a0f2c',950:'#4a0719'},pink:{50:'#fff1f3',100:'#ffe0e6',200:'#ffc2cd',300:'#ff93a6',400:'#ff6b87',500:'#ff5473',600:'#fe2c55',700:'#d91c45',800:'#a8143a',900:'#7a0f2c',950:'#4a0719'}}}}}</script>
@@ -71,6 +78,34 @@
     .vsb:hover .vsb-dot, .vsb.drag .vsb-dot { opacity:1; }
     .vsb-time { position:absolute; bottom:14px; transform:translateX(-50%); padding:2px 7px; border-radius:6px; background:rgba(0,0,0,.75); color:#fff; font-size:11px; font-weight:700; white-space:nowrap; display:none; pointer-events:none; }
     .vsb.drag .vsb-time { display:block; }
+
+    /* ===== Control row under the timeline (play, time, auto scroll, speed, CC, sound, menu) ===== */
+    .reel-ctl { position:absolute; left:0; right:0; bottom:0; height:34px; z-index:31; display:flex; align-items:center; gap:8px; padding:0 10px; background:linear-gradient(to top, rgba(0,0,0,.78), rgba(0,0,0,0)); color:#fff; font-size:11px; font-weight:600; }
+    .rc-sp { flex:1; min-width:2px; }
+    .rc-btn { background:none; border:0; color:#fff; min-width:24px; height:26px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; cursor:pointer; padding:0 3px; border-radius:6px; font-weight:700; }
+    .rc-btn:hover { background:rgba(255,255,255,.16); }
+    .rc-time { font-size:11px; white-space:nowrap; opacity:.95; }
+    .rc-auto { display:flex; align-items:center; gap:6px; font-size:10px; white-space:nowrap; cursor:pointer; }
+    .rc-sw { position:relative; width:34px; height:18px; border-radius:99px; background:rgba(255,255,255,.35); flex:none; transition:background .15s; }
+    .rc-sw i { position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; transition:left .15s; }
+    .rc-sw.on { background:#25f4ee; } .rc-sw.on i { left:18px; }
+    .rc-rate { position:relative; }
+    .rc-ratemenu { position:absolute; bottom:100%; right:0; margin-bottom:6px; background:#1e293b; border:1px solid #334155; border-radius:12px; padding:4px; z-index:40; min-width:70px; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+    .rc-ratemenu.hidden { display:none; }
+    .rc-ratemenu button { display:block; width:100%; text-align:left; padding:6px 10px; border-radius:8px; background:none; border:0; color:#e2e8f0; font-size:12px; font-weight:700; }
+    .rc-ratemenu button:hover { background:#334155; } .rc-ratemenu button.on { background:#4f46e5; color:#fff; }
+    .rc-cc { display:inline-flex; align-items:center; justify-content:center; border:1.5px solid #fff; border-radius:4px; font-size:9px; font-weight:900; padding:0 3px; line-height:13px; }
+    .rc-cc.bg-indigo-600 { background:#4f46e5; border-color:#4f46e5; }
+    .has-ctl > .vsb { bottom:34px; }
+    .has-ctl > .absolute.bottom-6 { margin-bottom:34px; }
+    .has-ctl > .caption-box { margin-bottom:34px; }
+    .has-ctl > .space-y-3 > * ~ * { margin-top:7px !important; }
+    .post-wrap { display:flex; align-items:flex-start; gap:8px; }
+    .post-wrap .post-desc { flex:1; min-width:0; -webkit-line-clamp:1; }
+    .post-wrap .post-desc.open { -webkit-line-clamp:unset; }
+    .desc-more { flex:none; font-size:12px; font-weight:800; color:#fff; background:none; border:0; padding:0; line-height:1.35; text-shadow:0 1px 3px rgba(0,0,0,.9); cursor:pointer; }
+    @media (max-width: 420px) { .rc-auto > span:first-child { display:none; } .reel-ctl { gap:6px; padding:0 6px; } }
+
     .tiktok-video {
       width: 100%;
       height: 100%;
@@ -97,6 +132,12 @@
       border: 1px solid rgba(129, 140, 248, 0.6);
       box-shadow: 0 0 8px rgba(254, 44, 85, 0.3);
     }
+
+    .inbox-dot { position: absolute; top: -3px; right: -7px; min-width: 9px; height: 9px; border-radius: 99px; background: #fe2c55; box-shadow: 0 0 0 2px #020617; }
+    .inbox-dot.hidden { display: none; }
+
+    .word-tag.unsure { background: rgba(245, 158, 11, 0.3); border-color: rgba(251, 191, 36, 0.7); box-shadow: 0 0 8px rgba(245, 158, 11, 0.3); }
+    .word-tag.unsure:hover { background: rgba(245, 158, 11, 0.6); }
 
     .word-tag:hover {
       background: rgba(254, 44, 85, 0.7);
@@ -143,6 +184,14 @@
     .web-mode .deck-page-head span { font-size: 13px; color: #8a8b91; }
     .web-mode #profileDecksList { justify-content: start; }
     .web-mode #profileDecksList > .col-span-2 { grid-column: 1 / -1; }
+    html.is-app #authAddonLink, html.is-app #installAppRow { display: none !important; }   /* inside the store app there is nothing to install or download */
+    /* ===== Installed on a phone: full-height page, notch and home-bar room, no pull-to-refresh ===== */
+    html.web-mode, html.web-mode body { overscroll-behavior-y: none; }
+    html.web-mode body { height: 100vh; height: 100dvh; }
+    @media (max-width: 899px) {
+      html.web-mode body > header { height: calc(56px + env(safe-area-inset-top, 0px)) !important; padding-top: env(safe-area-inset-top, 0px); }
+      html.web-mode body > nav { height: calc(64px + env(safe-area-inset-bottom, 0px)) !important; padding-bottom: env(safe-area-inset-bottom, 0px); }
+    }
     .web-side, .web-side-block, .d-only { display: none; }
     .ex-wrap { padding: 14px 24px 60px; max-width: 1560px; margin: 0 auto; }
     .ex-bar { display: flex; align-items: center; gap: 12px; position: sticky; top: 0; background: #000; z-index: 5; padding: 8px 0 16px; }
@@ -326,6 +375,29 @@
     <div style="margin-top:6px;font-size:12px;color:#94a3b8;animation:splashPop .9s .25s ease-out both">learn with short videos</div>
   </div>
   <style>@keyframes splashPop{0%{opacity:0;transform:scale(.85) translateY(8px)}100%{opacity:1;transform:none}}</style>
+  <style>
+    /* ===== Phone app (Capacitor) look, like TikTok ===== */
+    #homeTabs, #navFriendsBtn { display: none; }
+    html.web-mode:not(.is-app) #navActivityBtn { display: none !important; }
+    html.is-app #navDeckBtn, html.is-app #navStatsBtn, html.is-app #bellBtn { display: none !important; }
+    html.is-app #navFriendsBtn { display: flex; }
+    html.is-app #homeTabs { display: flex; gap: 18px; margin: 0 auto; align-items: center; }
+    html.is-app #homeTabs button { background: none; border: 0; padding: 4px 0; font-size: 15px; font-weight: 700; color: rgba(255,255,255,.62); border-bottom: 2px solid transparent; white-space: nowrap; }
+    html.is-app #homeTabs button.ht-on { color: #fff; border-bottom-color: #fff; }
+    html.is-app #languageFilterBar { background: #000; border-bottom: 0; }
+    html.is-app nav { background: #000 !important; border-top: 1px solid rgba(255,255,255,.12) !important; }
+    html.is-app nav > button { order: 9; }
+    html.is-app #navFeedBtn { order: 1; } html.is-app #navFriendsBtn { order: 2; } html.is-app #navCreateBtn { order: 3; }
+    html.is-app #navInboxBtn { order: 4; } html.is-app #navProfileBtn { order: 5; }
+    html.is-app nav > button .side-label, html.is-app nav > button span { font-size: 10px; }
+    html.is-app nav > button { color: rgba(255,255,255,.65) !important; }
+    html.is-app nav > button.text-indigo-400 { color: #fff !important; font-weight: 800; }
+    html.is-app nav > button.text-indigo-400 i { color: #fff; }
+    html.is-app #navCreateBtn > div { width: 46px; height: 30px; border-radius: 9px; background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55 !important; }
+    html.is-app #navCreateBtn > div i { color: #000; font-size: 16px; }
+    #friendsView { align-items: center; justify-content: center; text-align: center; color: #94a3b8; padding: 24px; }
+  </style>
+  <script>try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.documentElement.classList.add('is-app'); } catch (e) {}</script>
   <script>window.WEB_MODE = location.port !== '38421'; document.documentElement.classList.toggle('web-mode', window.WEB_MODE);</script>
   <style>.web-mode .anki-only,.web-mode #navDeckBtn,.web-mode #navStatsBtn,.web-mode #profileTabBtn_placeholder,.web-mode #webHide{display:none!important}.web-mode #trimBar,.web-mode div:has(>span>#trimStartLabel),.web-mode #shapesOpenBtn,.web-mode div:has(>#speedChips),.web-mode div:has(>#cropChips),.web-mode #cropBox,.web-mode #cropHint,.web-mode #cropPlayBtn{display:none!important}.web-only{display:none!important}.web-mode .web-only{display:flex!important}</style>
   <script>
@@ -558,7 +630,7 @@
   <div id="notifOverlay" class="fixed inset-0 z-40 bg-slate-950 hidden flex flex-col">
     <div class="px-3 py-2.5 border-b border-slate-800 flex items-center gap-2 shrink-0">
       <button onclick="closeNotifications()" title="Back" class="w-9 h-9 rounded-full bg-slate-900 hover:bg-slate-800 text-slate-300 flex items-center justify-center shrink-0"><i class="fa-solid fa-arrow-left"></i></button>
-      <h2 class="text-base font-black text-white flex-1">Notifications</h2>
+      <h2 class="text-base font-black text-white flex-1">Inbox</h2>
     </div>
     <div id="notifList" class="flex-1 overflow-y-auto"></div>
   </div>
@@ -639,6 +711,11 @@
         </div>
       </div>
     </div>
+    <div id="homeTabs">
+      <button type="button" id="htForYou" onclick="openForYou()">For You</button>
+      <button type="button" id="htFollowing" onclick="openFollowingFeed()">Following</button>
+      <button type="button" id="htDecks" onclick="switchTab('deck')">Decks</button>
+    </div>
     <button id="bellBtn" onclick="openNotifications()" title="Notifications" class="relative ml-2 w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs shrink-0"><i class="fa-regular fa-bell"></i><span id="bellBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center leading-none"></span></button>
     <button onclick="openSearch()" title="Search cards" class="ml-2 w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-magnifying-glass"></i></button>
   </div>
@@ -671,6 +748,15 @@
       <button id="feedBackBtn" onclick="closeReelOverride()" title="Back" class="hidden absolute top-3 left-3 z-30 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
       <div id="feedAmbient"></div>
       <div id="reelContainer" class="reel-container"></div>
+    </div>
+
+    <!-- FRIENDS (phone app, coming soon) -->
+    <div id="friendsView" class="absolute inset-0 bg-black hidden z-20" style="display:none">
+      <div style="margin:auto;text-align:center;padding:24px">
+        <i class="fa-solid fa-user-group" style="font-size:42px;color:#64748b"></i>
+        <h2 style="margin-top:14px;font-size:20px;font-weight:900;color:#fff">Friends</h2>
+        <p style="margin-top:6px;font-size:13px;color:#94a3b8">Coming soon</p>
+      </div>
     </div>
 
     <!-- EXPLORE (website) -->
@@ -1360,6 +1446,7 @@
             <button id="changeEmailBtn" onclick="changeEmail()" class="w-full py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Send confirmation link</button>
             <div id="changeEmailMsg" class="hidden text-[11px] text-slate-300 leading-relaxed"></div>
           </div>
+          <button id="installAppRow" onclick="closeSettingsSheet(); installApp()" class="web-only w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-sm font-semibold text-slate-200 items-center justify-between"><span><i class="fa-solid fa-mobile-screen mr-2 text-slate-400"></i> Install AnkiTok as an app</span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
           <button onclick="closeSettingsSheet(); openGetAddon()" class="web-only w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-sm font-semibold text-slate-200 items-center justify-between"><span><i class="fa-solid fa-puzzle-piece mr-2 text-slate-400"></i> Get the Anki add-on</span><i class="fa-solid fa-chevron-right text-xs text-slate-500"></i></button>
           <label class="anki-only px-4 py-3 rounded-xl bg-slate-950 flex items-center justify-between gap-3 cursor-pointer">
             <span><span class="block text-sm font-semibold text-slate-200"><i class="fa-solid fa-layer-group mr-2 text-slate-400"></i> Show my Anki decks in AnkiTok</span>
@@ -1605,6 +1692,7 @@
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Definition</span>
             <p id="modalDefinition" class="text-sm text-slate-200 mt-0.5 leading-relaxed">---</p>
+            <div id="modalUnsure" class="hidden mt-2 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs leading-snug"><i class="fa-solid fa-circle-question mr-1"></i>The creator is not sure this is the word being said.</div>
             <img id="modalImage" alt="" class="hidden mt-2 rounded-xl max-h-48 max-w-full object-contain border border-slate-800">
           </div>
           <div id="modalExamplesBox" class="hidden">
@@ -1666,6 +1754,11 @@
       <span class="text-[9px] font-bold side-label"><span class="m-only">Home</span><span class="d-only">For You</span></span>
     </button>
 
+    <button onclick="switchTab('friends')" id="navFriendsBtn" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none">
+      <i class="fa-solid fa-user-group text-base"></i>
+      <span class="text-[9px] font-medium side-label">Friends</span>
+    </button>
+
     <button onclick="openExplore()" id="navExploreBtn" class="web-side flex-col text-slate-400" title="Explore">
       <i class="fa-regular fa-compass"></i><span class="side-label">Explore</span>
     </button>
@@ -1687,6 +1780,11 @@
       <div class="w-9 h-9 rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
         <i class="fa-solid fa-plus text-sm"></i>
       </div>
+    </button>
+
+    <button onclick="openNotifications()" id="navInboxBtn" class="flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none">
+      <span class="relative inline-block"><i class="fa-regular fa-message text-base"></i><b id="navInboxDot" class="inbox-dot hidden"></b></span>
+      <span class="text-[9px] font-medium side-label">Inbox</span>
     </button>
 
     <button onclick="openAnkiStats()" id="navStatsBtn" class="anki-only flex flex-col items-center space-y-1 text-slate-400 hover:text-white transition focus:outline-none">
@@ -2783,7 +2881,7 @@
       const link = t => `<button type="button" class="hashtag-link" onclick="event.stopPropagation();openHashtag('${t}')">#${t}</button>`;
       const body = escapeHTML(d).replace(/#([\p{L}\p{N}_]{1,30})/gu, (m, t) => link(t.toLowerCase()));
       const extra = tags.filter(t => !typed.has(t) && /^[\p{L}\p{N}_]{1,30}$/u.test(t)).map(link).join(' ');
-      return `<div class="post-desc" onclick="this.classList.toggle('open')">${body}${body && extra ? ' ' : ''}${extra}</div>`;
+      return `<div class="post-wrap"><div class="post-desc" onclick="this.nextElementSibling.click()">${body}${body && extra ? ' ' : ''}${extra}</div><button type="button" class="desc-more" onclick="event.stopPropagation();descMore(this)">more</button></div>`;
     }
     // ---------- Safety: reports and blocks ----------
     // Reported cards/comments and blocked creators are hidden for you straight away (kept on this computer too,
@@ -3223,6 +3321,7 @@
       for (const k of (card.keywords || [])) {
         const item = { word: k.word, reading: k.reading, definition: k.definition };
         if (k.romaji) item.romaji = k.romaji;
+        if (k.unsure) item.unsure = true;
         if (k.examples && k.examples.length) item.examples = k.examples;
         if (k.image) { try { const ib = await fetchBlob(k.image); const kn = `${currentUser.id}/${stamp}_kw${row.keywords.length}.jpg`; const ku = await vid.upload(kn, ib, { contentType: 'image/jpeg', cacheControl: '3600' }); if (!ku.error) item.image = vid.getPublicUrl(kn).data.publicUrl; } catch (e) {} }
         row.keywords.push(item);
@@ -3319,6 +3418,7 @@
         const kws = [];
         for (const k of c.keywords) {
           const item = { word: k.word, reading: k.reading, romaji: k.romaji || '', definition: k.definition };
+          if (k.unsure) item.unsure = true;
           if (k.examples && k.examples.length) item.examples = k.examples;
           const local = u => u && (u.startsWith('data:') || u.startsWith('/anki-media/'));
           if (local(k.image)) { try { item.image_path = await cloudUpload(`${base}_kw${kws.length}.jpg`, await urlToBlob(k.image), 'image/jpeg'); uploaded.push(item.image_path); } catch (e) {} }
@@ -4634,7 +4734,7 @@
           const img = parts[3] || "", aud = parts[4] || "";
           const examples = (parts[5] || "").split("¶").map(x => x.trim()).filter(Boolean).map(x => { const [t, tr, r] = x.split("⟶").map(y => (y || "").trim()); return { t, tr: tr || "", r: r || "" }; });
           return { word: parts[0], reading: parts[1] || "", definition: parts[2] || "", romaji: parts[6] || "", image: /^_ankitok_kw_[A-Za-z0-9]+\.(jpg|png|webp)$/.test(img) ? '/anki-media/' + encodeURIComponent(img) : '',
-                   audio: /^_ankitok_kwa_[A-Za-z0-9]+\.mp3$/.test(aud) ? '/anki-media/' + encodeURIComponent(aud) : '', examples: examples };
+                   audio: /^_ankitok_kwa_[A-Za-z0-9]+\.mp3$/.test(aud) ? '/anki-media/' + encodeURIComponent(aud) : '', examples: examples, unsure: parts[7] === '1' };
         })
         .filter(k => k.word);
     }
@@ -5184,6 +5284,7 @@
     function paintBell() {
       const n = notifItems.filter(i => i.t > notifSeenAt).length, b = document.getElementById('bellBadge'); if (!b) return;
       b.textContent = n > 99 ? '99+' : String(n); b.classList.toggle('hidden', n === 0);
+      const nd = document.getElementById('navInboxDot'); if (nd) nd.classList.toggle('hidden', n === 0);
       const ic = document.querySelector('#bellBtn i'); if (ic) ic.className = n ? 'fa-solid fa-bell' : 'fa-regular fa-bell';
     }
     async function refreshNotifications() {
@@ -5679,7 +5780,7 @@
         container.innerHTML = `
           <div class="w-full h-full bg-slate-900/50 flex flex-col items-center justify-center p-6 text-center space-y-4">
             <i class="fa-solid fa-circle-check text-4xl text-emerald-500"></i>
-            <p class="text-lg font-bold text-white">All done in Anki!</p>
+            <p class="text-lg font-bold text-white">${document.documentElement.classList.contains('is-app') ? 'All done for now!' : 'All done in Anki!'}</p>
             <p class="text-xs text-slate-400">No more cards to study right now.</p>
             <button onclick="showAnkiDeck(true)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Check for more cards</button>
           </div>
@@ -5693,7 +5794,7 @@
 
       deckCards.forEach((card) => {
         const el = document.createElement('div');
-        el.className = 'reel-card';
+        el.className = 'reel-card has-ctl';
         el.dataset.cardId = card.id;
         el.innerHTML = `
           ${card.video_url
@@ -5709,9 +5810,6 @@
 
           <button onclick="openRatingSheet(${Number(card.ankiNoteId)}, 'deck')" class="absolute top-16 left-4 z-20 ${ratingBadgeClass(card.rating)}">${ratingBadgeText(card.rating)}</button>
 
-          <button onclick="toggleAudio(this)" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center text-sm shadow-lg">
-            <i class="fa-solid fa-volume-xmark"></i>
-          </button>
 
           <div class="caption-box absolute left-4 right-20 bottom-44 z-20 text-center pointer-events-none"></div>
 
@@ -5743,11 +5841,17 @@
                 <span class="text-[10px] text-slate-400 bg-slate-900/80 px-2 py-0.5 rounded-md border border-slate-800">${STATE_NAMES[card.fsrs.state] || 'New'}</span>
                 <span class="text-[10px] text-slate-400" title="Drag or use the up and down arrows for the next card">${deckCards.indexOf(card) + 1} / ${deckCards.length}</span>
               </div>
-              <div class="flex items-center gap-2">
+            </div>
+          </div>
+
+          <div class="reel-ctl" data-nds onclick="event.stopPropagation()">
+            ${rcLeftHTML()}
+            ${rcAutoRateHTML(false)}
                 ${card.timing && card.timing.length ? `
-                <button onclick="toggleCaptions(this.closest('.reel-card'), this)" title="Subtitles" class="w-10 h-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center text-[11px] font-black transition"><span class="cc-circle w-full h-full rounded-full flex items-center justify-center">CC</span></button>` : ''}
+                <button onclick="toggleCaptions(this.closest('.reel-card'), this)" title="Subtitles" class="rc-btn"><span class="rc-cc cc-circle">CC</span></button>` : ''}
+            ${rcSoundHTML()}
                 <div class="relative">
-                  <button onclick="toggleFeedMenu('deck_${card.id}', event)" title="More" class="w-10 h-10 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center text-base transition"><i class="fa-solid fa-ellipsis"></i></button>
+                  <button onclick="toggleFeedMenu('deck_${card.id}', event)" title="More" class="rc-btn"><i class="fa-solid fa-ellipsis"></i></button>
                   <div id="feedMenu_deck_${card.id}" class="hidden absolute bottom-full right-0 mb-2 w-52 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-1.5 z-30">
                     ${subOptionsHTML(card.timing, card.romaji, card.language)}
                     <button onclick="downloadCardVideo('${card.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-download mr-2 text-slate-400"></i>Download video</button>
@@ -5761,8 +5865,6 @@
                     <button onclick="confirmDeleteCard('${card.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-red-950/60 text-xs font-semibold text-red-400"><i class="fa-solid fa-trash mr-2"></i>Delete card</button>`}
                   </div>
                 </div>
-              </div>
-            </div>
           </div>
         `;
         attachCaptions(el, card.timing, card.romaji);
@@ -5905,7 +6007,8 @@
       let last = 0;
       for (const m of text.matchAll(pattern)) {
         html += escapeHTML(text.slice(last, m.index));
-        html += `<span class="word-tag cursor-pointer px-2 py-0.5 rounded-lg text-indigo-200 font-bold underline decoration-indigo-400" data-word="${escapeHTML(m[0])}">${escapeHTML(m[0])}</span>`;
+        const unsure = (card.keywords || []).some(k => k.word === m[0] && k.unsure);
+        html += `<span class="word-tag${unsure ? ' unsure' : ''} cursor-pointer px-2 py-0.5 rounded-lg ${unsure ? 'text-amber-200 decoration-amber-400' : 'text-indigo-200 decoration-indigo-400'} font-bold underline" data-word="${escapeHTML(m[0])}">${escapeHTML(m[0])}</span>`;
         last = m.index + m[0].length;
       }
       html += escapeHTML(text.slice(last));
@@ -5943,7 +6046,7 @@
         const priv = !!video.isPrivateCard;
 
         cardElem.innerHTML = `
-          <div class="tiktok-frame">
+          <div class="tiktok-frame has-ctl">
             <video src="${escapeHTML(video.video_url)}" ${window.WEB_MODE ? 'crossorigin="anonymous"' : ''} onloadedmetadata="frameRatio(this)" class="tiktok-video absolute inset-0" loop playsinline autoplay muted onclick="togglePlayPause(this)" onerror="videoFailed(this)"></video>
             
             <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/90 pointer-events-none"></div>
@@ -5979,33 +6082,7 @@
 
               ${saveBtnHTML(video, isInDeck && priv)}
 
-              <button onclick="toggleFeedAnswer('${video.id}', this)" title="Subtitles" class="flex flex-col items-center space-y-0.5">
-                <span class="w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center text-xs font-black transition">CC</span>
-              </button>
-
-              <div class="relative">
-                <button onclick="toggleFeedMenu('${video.id}', event)" title="More" class="flex flex-col items-center space-y-0.5">
-                  <span class="w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 text-white flex items-center justify-center text-lg transition"><i class="fa-solid fa-ellipsis"></i></span>
-                </button>
-                <div id="feedMenu_${video.id}" class="hidden absolute bottom-full right-0 mb-2 w-52 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-1.5 z-30">
-                  ${subOptionsHTML(parseTiming(video.subtitle_timing), video.romaji, video.language)}
-                  <button onclick="${priv ? `downloadCardVideo('${video.id}')` : `downloadFeedVideo('${video.id}')`}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-download mr-2 text-slate-400"></i>Download video</button>
-                  ${currentUser && String(video.author_id) === String(currentUser.id) ? `
-                  <button onclick="${priv ? `openCardEdit('${video.id}')` : `openPostEdit('${video.id}')`}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-pen mr-2 text-slate-400"></i>Edit post</button>
-                  ${priv ? '' : `<button onclick="editCardOfPost('${video.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-shapes mr-2 text-slate-400"></i>Edit card (video, shapes, words)</button>
-                  <button onclick="resendCardToPost('${video.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-cloud-arrow-up mr-2 text-slate-400"></i>Update online post from my card</button>`}
-                  ${priv ? `<button onclick="moveCardPrompt('${video.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-right-left mr-2 text-slate-400"></i>Move to another deck</button>` : ''}
-                  <button onclick="${priv ? `openRatingSheet(${Number(video._card.ankiNoteId)}, 'deck')` : `openPostEdit('${video.id}', 'rating')`}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-shield-halved mr-2 text-slate-400"></i>Change rating</button>
-                  <button onclick="${priv ? `confirmDeleteCard('${video.id}')` : `confirmDeletePost('${video.id}')`}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-red-950/60 text-xs font-semibold text-red-400"><i class="fa-solid fa-trash mr-2"></i>Delete post</button>` : ''}
-                  ${!priv && currentUser && video.author_id && String(video.author_id) !== String(currentUser.id) ? `<button onclick="openReport('post','${video.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-red-950/60 text-xs font-semibold text-red-400"><i class="fa-solid fa-flag mr-2"></i>Report this card</button>
-                  <button onclick="blockCreator('${escapeHTML(String(video.author_id))}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-300"><i class="fa-solid fa-ban mr-2 text-slate-400"></i>Block this creator</button>` : ''}
-                </div>
-              </div>
             </div>
-
-            <button onclick="toggleAudio(this)" class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full glass-panel text-white flex items-center justify-center text-sm shadow-lg">
-              <i class="fa-solid fa-volume-xmark"></i>
-            </button>
 
             <div class="caption-box absolute left-4 right-20 bottom-48 z-20 text-center pointer-events-none"></div>
 
@@ -6030,6 +6107,30 @@
                 <button onclick="showFeedAnswer('${video.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white text-xs shadow-lg transition">
                   Show Answer
                 </button>
+              </div>
+            </div>
+
+            <div class="reel-ctl" data-nds onclick="event.stopPropagation()">
+              ${rcLeftHTML()}
+              ${rcAutoRateHTML(true)}
+              <button onclick="toggleFeedAnswer('${video.id}', this)" title="Subtitles" class="rc-btn"><span class="rc-cc">CC</span></button>
+              ${rcSoundHTML()}
+
+              <div class="relative">
+                <button onclick="toggleFeedMenu('${video.id}', event)" title="More" class="rc-btn"><i class="fa-solid fa-ellipsis"></i></button>
+                <div id="feedMenu_${video.id}" class="hidden absolute bottom-full right-0 mb-2 w-52 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-1.5 z-30">
+                  ${subOptionsHTML(parseTiming(video.subtitle_timing), video.romaji, video.language)}
+                  <button onclick="${priv ? `downloadCardVideo('${video.id}')` : `downloadFeedVideo('${video.id}')`}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-download mr-2 text-slate-400"></i>Download video</button>
+                  ${currentUser && String(video.author_id) === String(currentUser.id) ? `
+                  <button onclick="${priv ? `openCardEdit('${video.id}')` : `openPostEdit('${video.id}')`}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-pen mr-2 text-slate-400"></i>Edit post</button>
+                  ${priv ? '' : `<button onclick="editCardOfPost('${video.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-shapes mr-2 text-slate-400"></i>Edit card (video, shapes, words)</button>
+                  <button onclick="resendCardToPost('${video.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-cloud-arrow-up mr-2 text-slate-400"></i>Update online post from my card</button>`}
+                  ${priv ? `<button onclick="moveCardPrompt('${video.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-right-left mr-2 text-slate-400"></i>Move to another deck</button>` : ''}
+                  <button onclick="${priv ? `openRatingSheet(${Number(video._card.ankiNoteId)}, 'deck')` : `openPostEdit('${video.id}', 'rating')`}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-shield-halved mr-2 text-slate-400"></i>Change rating</button>
+                  <button onclick="${priv ? `confirmDeleteCard('${video.id}')` : `confirmDeletePost('${video.id}')`}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-red-950/60 text-xs font-semibold text-red-400"><i class="fa-solid fa-trash mr-2"></i>Delete post</button>` : ''}
+                  ${!priv && currentUser && video.author_id && String(video.author_id) !== String(currentUser.id) ? `<button onclick="openReport('post','${video.id}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-red-950/60 text-xs font-semibold text-red-400"><i class="fa-solid fa-flag mr-2"></i>Report this card</button>
+                  <button onclick="blockCreator('${escapeHTML(String(video.author_id))}')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-300"><i class="fa-solid fa-ban mr-2 text-slate-400"></i>Block this creator</button>` : ''}
+                </div>
               </div>
             </div>
           </div>
@@ -6255,7 +6356,7 @@
     // ---------- Edit card: keyword breakdown ----------
     let peKw = [];
     function mediaFileOf(url) { const m = /\/anki-media\/([^?#]+)/.exec(url || ''); return m ? decodeURIComponent(m[1]) : ''; }
-    function peKwInit(card) { peKw = (card.keywords || []).map(k => ({ imagePath: k.image_path || '', audioPath: k.audio_path || '', word: k.word || '', reading: k.reading || '', romaji: k.romaji || '', definition: k.definition || '', image: k.image || '', audio: k.audio || '', examples: (k.examples || []).map(e => ({ t: e.t || '', tr: e.tr || '', r: e.r || '' })), newImage: '', newAudio: '' })); peKwRender(); }
+    function peKwInit(card) { peKw = (card.keywords || []).map(k => ({ unsure: !!k.unsure, imagePath: k.image_path || '', audioPath: k.audio_path || '', word: k.word || '', reading: k.reading || '', romaji: k.romaji || '', definition: k.definition || '', image: k.image || '', audio: k.audio || '', examples: (k.examples || []).map(e => ({ t: e.t || '', tr: e.tr || '', r: e.r || '' })), newImage: '', newAudio: '' })); peKwRender(); }
     function peKwRender() {
       const inp = 'min-w-0 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-white';
       document.getElementById('peKwList').innerHTML = peKw.map((k, i) => {
@@ -6266,6 +6367,7 @@
           <input type="text" value="${escapeHTML(k.reading)}" placeholder="Reading" data-kw="${i}" data-f="reading" oninput="peKwSet(this)" class="w-[29%] ${inp}">
           <input type="text" value="${escapeHTML(k.romaji || '')}" placeholder="Romaji" data-kw="${i}" data-f="romaji" oninput="peKwSet(this)" class="w-[29%] ${inp} !text-indigo-200">
           <input type="text" value="${escapeHTML(k.definition)}" placeholder="Meaning" data-kw="${i}" data-f="definition" oninput="peKwSet(this)" class="w-full order-last ${inp}">
+          <label title="Not sure this is the word being said" class="ml-auto flex items-center gap-1 text-[10px] text-amber-300 cursor-pointer"><input type="checkbox" ${k.unsure ? 'checked' : ''} onchange="peKw[${i}].unsure=this.checked">unsure</label>
           <button type="button" onclick="peKwMove(${i},-1)" title="Move up" class="text-slate-500 hover:text-white text-xs px-0.5"><i class="fa-solid fa-chevron-up"></i></button>
           <button type="button" onclick="peKwMove(${i},1)" title="Move down" class="text-slate-500 hover:text-white text-xs px-0.5"><i class="fa-solid fa-chevron-down"></i></button>
           <button type="button" onclick="peKwLookup(${i})" id="peKwLook${i}" title="Look up the word in the first box again" class="text-slate-400 hover:text-indigo-300 text-xs px-1"><i class="fa-solid fa-magnifying-glass"></i></button>
@@ -6326,7 +6428,7 @@
     function peKwDel(i) { peKw.splice(i, 1); peKwRender(); }
     function peKwAdd() { peKw.push({ word: '', reading: '', romaji: '', definition: '', image: '', audio: '', examples: [], newImage: '', newAudio: '' }); peKwRender(); }
     function peKwResult() {
-      return peKw.filter(k => k.word.trim()).map(k => ({ word: k.word.trim(), reading: k.reading.trim(), romaji: (k.romaji || '').trim(), definition: k.definition.trim(),
+      return peKw.filter(k => k.word.trim()).map(k => ({ unsure: !!k.unsure, word: k.word.trim(), reading: k.reading.trim(), romaji: (k.romaji || '').trim(), definition: k.definition.trim(),
         image: k.newImage || '', imageFile: k.newImage ? '' : mediaFileOf(k.image), audio: k.newAudio || '', audioFile: k.newAudio ? '' : mediaFileOf(k.audio),
         examples: (k.examples || []).filter(e => (e.t || '').trim()).slice(0, 3).map(e => ({ t: e.t.trim(), tr: (e.tr || '').trim(), r: (e.r || '').trim() })) }));
     }
@@ -6578,6 +6680,7 @@
       for (const k of (card.keywords || [])) {
         const item = { word: k.word, reading: k.reading, definition: k.definition };
         if (k.romaji) item.romaji = k.romaji;
+        if (k.unsure) item.unsure = true;
         if (k.examples && k.examples.length && !item.examples) item.examples = k.examples;
         if (k.image) {
           try {
@@ -6642,7 +6745,7 @@
       try {
         const saved = await ankiRequest("updateCardFields", Object.assign({ noteId: card.ankiNoteId, keywords: kwOut }, fields));
         const files = (saved && saved.files) || [];
-        card.keywords = kwOut.map((k, i) => { const f = files[i] || [k.imageFile, k.audioFile]; return ({ word: k.word, reading: k.reading, romaji: k.romaji, definition: k.definition, image: f[0] ? '/anki-media/' + encodeURIComponent(f[0]) : '', audio: f[1] ? '/anki-media/' + encodeURIComponent(f[1]) : '', examples: k.examples || [] }); });
+        card.keywords = kwOut.map((k, i) => { const f = files[i] || [k.imageFile, k.audioFile]; return ({ word: k.word, reading: k.reading, romaji: k.romaji, definition: k.definition, unsure: !!k.unsure, image: f[0] ? '/anki-media/' + encodeURIComponent(f[0]) : '', audio: f[1] ? '/anki-media/' + encodeURIComponent(f[1]) : '', examples: k.examples || [] }); });
         card.subtitles = fields.subtitle; card.translation = fields.translation; card.romaji = fields.romaji; card.rating = fields.rating; card.description = fields.description; card.levelChoice = fields.level;
         if (newTiming !== null) card.timing = newTiming;
         if (peThumbBlob !== undefined) {
@@ -6689,7 +6792,7 @@
               if (nu.error) visMsg += ' BUT the online video was not replaced: ' + nu.error.message; else changes.video_url = window.supabase.storage.from('videos').getPublicUrl(np).data.publicUrl;
             } catch (e) { visMsg += ' BUT the online video was not replaced.'; }
           }
-          { const old = post.keywords || []; changes.keywords = kwOut.map(k => { const o = old.find(x => x.word === k.word) || {}; const it = Object.assign({}, o, { word: k.word, reading: k.reading, definition: k.definition }); if (k.romaji) it.romaji = k.romaji; else delete it.romaji; it.examples = (k.examples || []); if (!(card.keywords.find(c => c.word === k.word) || {}).image) delete it.image; return it; }); for (let n = 0; n < kwOut.length; n++) { if (kwOut[n].image) { try { const ib = await (await fetch(kwOut[n].image)).blob(); const kn = `${currentUser.id}/${Date.now()}_kwe${n}.jpg`; const ku = await window.supabase.storage.from('videos').upload(kn, ib, { contentType: 'image/jpeg', cacheControl: '3600' }); if (!ku.error) changes.keywords[n].image = window.supabase.storage.from('videos').getPublicUrl(kn).data.publicUrl; } catch (e) {} } } }
+          { const old = post.keywords || []; changes.keywords = kwOut.map(k => { const o = old.find(x => x.word === k.word) || {}; const it = Object.assign({}, o, { word: k.word, reading: k.reading, definition: k.definition }); if (k.romaji) it.romaji = k.romaji; else delete it.romaji; if (k.unsure) it.unsure = true; else delete it.unsure; it.examples = (k.examples || []); if (!(card.keywords.find(c => c.word === k.word) || {}).image) delete it.image; return it; }); for (let n = 0; n < kwOut.length; n++) { if (kwOut[n].image) { try { const ib = await (await fetch(kwOut[n].image)).blob(); const kn = `${currentUser.id}/${Date.now()}_kwe${n}.jpg`; const ku = await window.supabase.storage.from('videos').upload(kn, ib, { contentType: 'image/jpeg', cacheControl: '3600' }); if (!ku.error) changes.keywords[n].image = window.supabase.storage.from('videos').getPublicUrl(kn).data.publicUrl; } catch (e) {} } } }
           if (newTiming !== null) changes.subtitle_timing = newTiming.length ? newTiming : null;
           { const tg = peTagChanges(fields.subtitle, changes.keywords); if (tg) Object.assign(changes, tg); }
           let { error } = await postUpdateChecked(changes, post.id);
@@ -6879,6 +6982,7 @@
         for (let n = 0; n < peKw.length; n++) {
           const k = peKw[n]; if (!k.word.trim()) continue;
           const item = { word: k.word.trim(), reading: k.reading.trim(), romaji: (k.romaji || '').trim(), definition: k.definition.trim() };
+          if (k.unsure) item.unsure = true;
           const ex = (k.examples || []).filter(e => (e.t || '').trim()).slice(0, 3).map(e => ({ t: e.t.trim(), tr: (e.tr || '').trim(), r: (e.r || '').trim() }));
           if (ex.length) item.examples = ex;
           if (k.newImage) { const pth = `${uid}/${stamp}_kwe${n}.jpg`; const r = await bucket.upload(pth, await (await fetch(k.newImage)).blob(), { contentType: 'image/jpeg' }); if (!r.error) item.image_path = pth; if (k.imagePath) drop.push(k.imagePath); }
@@ -7156,9 +7260,9 @@
       const deckBar = document.getElementById('deckFilterBar');
       deckBar.classList.add('hidden');
 
-      [feedView, deckView, creatorView, profileView].forEach(v => v.classList.add('hidden')); { const ex = document.getElementById('exploreView'); if (ex) ex.classList.add('hidden'); }
+      [feedView, deckView, creatorView, profileView].forEach(v => v.classList.add('hidden')); { const ex = document.getElementById('exploreView'); if (ex) ex.classList.add('hidden'); } { const fr = document.getElementById('friendsView'); if (fr) { fr.classList.add('hidden'); fr.style.display = 'none'; } }
       if (tab === 'feed' && !feedOverride && !window.__keepFollowing) feedFollowingOnly = false;
-      ['navFeedBtn', 'navDeckBtn', 'navCreateBtn', 'navProfileBtn', 'navExploreBtn', 'navFollowingBtn'].forEach(b => {
+      ['navFeedBtn', 'navDeckBtn', 'navCreateBtn', 'navProfileBtn', 'navExploreBtn', 'navFollowingBtn', 'navFriendsBtn'].forEach(b => {
         const el = document.getElementById(b);
         if (el) {
           el.className = (/Explore|Following/.test(b) ? "web-side flex-col " : "flex flex-col items-center space-y-1 ") + "text-slate-400 hover:text-white transition focus:outline-none";
@@ -7175,6 +7279,10 @@
         filterBar.classList.add('hidden');
         document.getElementById('navExploreBtn').className = "web-side flex-col text-indigo-400 focus:outline-none";
         renderExplore();
+      } else if (tab === 'friends') {
+        { const fr = document.getElementById('friendsView'); fr.classList.remove('hidden'); fr.style.display = 'flex'; }
+        filterBar.classList.add('hidden');
+        document.getElementById('navFriendsBtn').className = "flex flex-col items-center space-y-1 text-indigo-400 focus:outline-none";
       } else if (tab === 'deck') {
         deckView.classList.remove('hidden');
         filterBar.classList.add('hidden');
@@ -7221,6 +7329,15 @@
     function attachScrubBar(video) {
       if (video.dataset.sb) return;
       video.dataset.sb = '1';
+      try { video.defaultPlaybackRate = reelRate; video.playbackRate = reelRate; video.addEventListener('loadstart', () => { video.playbackRate = reelRate; }); } catch (e) {}
+      if (video.closest('#feedView')) {
+        video.loop = !autoScroll;
+        video.addEventListener('ended', () => {
+          if (!autoScroll) return;
+          const card = video.closest('.reel-card'), cards = card ? Array.from(card.parentElement.querySelectorAll('.reel-card')) : [];
+          if (!card || cards[cards.length - 1] === card) { video.currentTime = 0; video.play().catch(() => {}); } else feedStep(1);
+        });
+      }
       const host = video.parentElement; if (!host) return;
       const bar = document.createElement('div');
       bar.className = 'vsb'; bar.setAttribute('data-nds', '');
@@ -7256,6 +7373,62 @@
     }
     new MutationObserver(scrubBarSweep).observe(document.body, { childList: true, subtree: true });
     scrubBarSweep(); requestAnimationFrame(scrubBarTick);
+
+
+    // ---------- Control row under the timeline ----------
+    let reelRate = 1, autoScroll = false;
+    try { reelRate = parseFloat(localStorage.getItem('ankitok_rate')) || 1; autoScroll = localStorage.getItem('ankitok_autoscroll') === '1'; } catch (e) {}
+    const REEL_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2];
+    function rateLabel(r) { return (Number.isInteger(r) ? r.toFixed(1) : String(r)) + 'x'; }
+    function rcLeftHTML() {
+      return '<button type="button" class="rc-btn rc-play" onclick="rcPlay(this)" title="Play or pause"><i class="fa-solid fa-pause"></i></button><span class="rc-time">0:00 / 0:00</span><span class="rc-sp"></span>';
+    }
+    function rcAutoRateHTML(auto) {
+      return (auto ? `<label class="rc-auto" title="When a video ends, go to the next one" onclick="toggleAutoScroll(event)"><span>Auto scroll</span><span class="rc-sw ${autoScroll ? 'on' : ''}"><i></i></span></label>` : '')
+        + `<div class="rc-rate"><button type="button" class="rc-btn rc-ratebtn" onclick="toggleRateMenu(this, event)" title="Playback speed">${rateLabel(reelRate)}</button><div class="rc-ratemenu hidden">${REEL_RATES.slice().reverse().map(r => `<button type="button" class="${r === reelRate ? 'on' : ''}" data-r="${r}" onclick="setReelRate(${r}, event)">${rateLabel(r)}</button>`).join('')}</div></div>`;
+    }
+    function rcSoundHTML() { return '<button type="button" class="rc-btn" onclick="toggleAudio(this)" title="Sound"><i class="fa-solid fa-volume-xmark"></i></button>'; }
+    function rcVideo(el) { const c = el.closest('.reel-ctl'); return c && c.parentElement ? c.parentElement.querySelector('video.tiktok-video') : null; }
+    function rcPlay(btn) { const v = rcVideo(btn); if (v) togglePlayPause(v); }
+    function toggleAutoScroll(e) {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      autoScroll = !autoScroll;
+      try { localStorage.setItem('ankitok_autoscroll', autoScroll ? '1' : '0'); } catch (x) {}
+      document.querySelectorAll('.rc-sw').forEach(s => s.classList.toggle('on', autoScroll));
+      applyAutoScroll();
+    }
+    function applyAutoScroll() { document.querySelectorAll('#feedView video.tiktok-video').forEach(v => { v.loop = !autoScroll; }); }
+    function toggleRateMenu(btn, e) {
+      if (e) e.stopPropagation();
+      const m = btn.nextElementSibling;
+      document.querySelectorAll('.rc-ratemenu').forEach(x => { if (x !== m) x.classList.add('hidden'); });
+      document.querySelectorAll('[id^="feedMenu_"]').forEach(x => x.classList.add('hidden'));
+      m.classList.toggle('hidden');
+    }
+    function setReelRate(r, e) {
+      if (e) e.stopPropagation();
+      reelRate = r; try { localStorage.setItem('ankitok_rate', String(r)); } catch (x) {}
+      document.querySelectorAll('video.tiktok-video').forEach(v => { v.defaultPlaybackRate = r; v.playbackRate = r; });
+      document.querySelectorAll('.rc-ratebtn').forEach(b => { b.textContent = rateLabel(r); });
+      document.querySelectorAll('.rc-ratemenu button').forEach(b => b.classList.toggle('on', Number(b.dataset.r) === r));
+      document.querySelectorAll('.rc-ratemenu').forEach(m => m.classList.add('hidden'));
+    }
+    window.addEventListener('click', () => document.querySelectorAll('.rc-ratemenu').forEach(m => m.classList.add('hidden')));
+    function descMore(btn) {
+      const d = btn.previousElementSibling; if (!d) return;
+      d.classList.toggle('open'); btn.textContent = d.classList.contains('open') ? 'less' : 'more';
+    }
+    setInterval(() => {
+      document.querySelectorAll('.reel-ctl').forEach(c => {
+        const v = c.parentElement && c.parentElement.querySelector('video.tiktok-video'); if (!v) return;
+        const ic = c.querySelector('.rc-play i'); if (ic) ic.className = 'fa-solid ' + (v.paused ? 'fa-play' : 'fa-pause');
+        const t = c.querySelector('.rc-time'); if (t) { const s = fmtVsb(v.currentTime) + ' / ' + fmtVsb(v.duration || 0); if (t.textContent !== s) t.textContent = s; }
+      });
+      document.querySelectorAll('.post-wrap:not([data-chk])').forEach(w => {
+        const d = w.querySelector('.post-desc'), b = w.querySelector('.desc-more'); if (!d || !b || !d.clientWidth) return;
+        w.dataset.chk = '1'; if (d.scrollHeight <= d.clientHeight + 1) b.style.display = 'none';
+      });
+    }, 250);
 
     function togglePlayPause(video) {
       if (video.paused) video.play(); else video.pause();
@@ -7358,6 +7531,7 @@
           <input type="text" value="${escapeHTML(kw.reading || '')}" placeholder="Reading (e.g. たべる)" oninput="{const k=taggedKeywords.find(k=>k.id===${kw.id}); k.reading=this.value; k.readingEdited=true}" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-slate-200">
           <input type="text" value="${escapeHTML(kw.romaji || '')}" placeholder="Romaji (e.g. taberu)" onchange="taggedKeywords.find(k=>k.id===${kw.id}).romaji=this.value" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-slate-200">
           <input type="text" value="${escapeHTML(kw.definition)}" placeholder="Definition, e.g. to study" onchange="taggedKeywords.find(k=>k.id===${kw.id}).definition=this.value" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-slate-200">
+          <label class="flex items-center gap-2 text-[11px] text-amber-300 cursor-pointer"><input type="checkbox" ${kw.unsure ? 'checked' : ''} onchange="taggedKeywords.find(k=>k.id===${kw.id}).unsure=this.checked"> Not sure this is the word being said</label>
           ${(kw.meanings || []).length > 1 ? `<div class="flex flex-wrap gap-1">${kw.meanings.map((m, j) => `<button type="button" onclick="pickKeywordMeaning(${kw.id}, ${j})" class="px-2 py-0.5 rounded-full text-[10px] border ${kw.definition === m ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">${escapeHTML(m)}</button>`).join('')}</div>` : ''}
           ${(kw.examples || []).length ? `<div class="space-y-1"><div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Examples (tick the ones to keep)</div>${kw.examples.map((e, j) => `<label class="flex items-start gap-2 text-[11px] text-slate-300 cursor-pointer"><input type="checkbox" ${e.on ? 'checked' : ''} onchange="toggleKeywordExample(${kw.id}, ${j})" class="mt-0.5"><span><span class="text-slate-100">${escapeHTML(e.t)}</span>${e.r ? `<br><span class="text-indigo-300">${escapeHTML(e.r)}</span>` : ''}<br><span class="text-slate-500">${escapeHTML(e.tr)}</span></span></label>`).join('')}</div>` : ''}
           <div class="flex items-center gap-2 flex-wrap">
@@ -9676,7 +9850,7 @@
       button.textContent = 'Working...';
 
       try {
-        const keywordList = taggedKeywords.map(k => ({ word: k.word, reading: k.reading || k.word, romaji: k.romaji || '', definition: k.definition, image: k.image || '', audio: k.audio || '',
+        const keywordList = taggedKeywords.map(k => ({ unsure: !!k.unsure, word: k.word, reading: k.reading || k.word, romaji: k.romaji || '', definition: k.definition, image: k.image || '', audio: k.audio || '',
           examples: (k.examples || []).filter(e => e.on).map(e => ({ t: e.t, tr: e.tr, r: e.r || '' })) }));   // data: images; the Anki card keeps them in its media folder
         let token = null;
         let converted = true;
@@ -9727,6 +9901,7 @@
           for (const k of keywordList) {
             const item = { word: k.word, reading: k.reading, definition: k.definition };
         if (k.romaji) item.romaji = k.romaji;
+        if (k.unsure) item.unsure = true;
         if (k.examples && k.examples.length && !item.examples) item.examples = k.examples;
             if (k.examples && k.examples.length) item.examples = k.examples;
             if (k.audio && k.audio.startsWith('data:audio')) {
@@ -9880,6 +10055,7 @@
       document.getElementById('modalWord').textContent = wordStr;
       document.getElementById('modalReading').textContent = (kw ? kw.reading || wordStr : wordStr) + (kw && kw.romaji ? '  ·  ' + kw.romaji : '');
       document.getElementById('modalDefinition').textContent = kw ? kw.definition : 'Vocabulary breakdown';
+      document.getElementById('modalUnsure').classList.toggle('hidden', !(kw && kw.unsure));
       const mi = document.getElementById('modalImage');
       const imgSrc = kw && kw.image && (/^https?:\/\//.test(kw.image) || kw.image.startsWith('/anki-media/')) ? kw.image : '';
       if (imgSrc) { mi.src = imgSrc; mi.classList.remove('hidden'); } else { mi.removeAttribute('src'); mi.classList.add('hidden'); }
@@ -10049,6 +10225,7 @@
     }
     if (tab === 'profile') { try { paintWebStats(); } catch (e) {} }
     paintNavAvatar();
+    try { window.appAfterSwitch && window.appAfterSwitch(tab); } catch (e) {}
   }
 
   // ---- your picture on the Profile button ----
@@ -10269,6 +10446,107 @@
       f.style.setProperty('--vr', Math.max(0.43, Math.min(2.33, v.videoWidth / v.videoHeight)).toFixed(4));
     } catch (e) {}
   }
+
+  // ---- website: install AnkiTok on the phone's home screen like an app ----
+  let deferredInstall = null;
+  function isStandalone() { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }
+  function hideInstallRow() { const r = document.getElementById('installAppRow'); if (r) r.style.setProperty('display', 'none', 'important'); }
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstall = e; });
+  window.addEventListener('appinstalled', () => { deferredInstall = null; hideInstallRow(); });
+  async function installApp() {
+    if (deferredInstall) { const d = deferredInstall; deferredInstall = null; try { d.prompt(); await d.userChoice; } catch (e) {} return; }
+    const ua = navigator.userAgent || '', ios = /iphone|ipad|ipod/i.test(ua), phone = /android|iphone|ipad|ipod/i.test(ua);
+    const how = ios ? 'Open this page in <b>Safari</b>, tap the <b>Share</b> button (the square with an arrow), then choose <b>Add to Home Screen</b>.'
+      : phone ? 'Open the browser menu (the three dots) and choose <b>Install app</b> or <b>Add to Home screen</b>.'
+      : 'Click the <b>install</b> icon at the right end of the address bar, or open the browser menu and choose <b>Install AnkiTok</b>.';
+    let box = document.getElementById('installHelp');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'installHelp';
+      box.style.cssText = 'position:fixed;inset:0;z-index:90;background:rgba(2,6,23,.8);display:flex;align-items:center;justify-content:center;padding:20px';
+      box.onclick = (e) => { if (e.target === box) box.remove(); };
+      document.body.appendChild(box);
+    }
+    box.innerHTML = '<div style="max-width:340px;width:100%;background:#0f172a;border:1px solid #1e293b;border-radius:20px;padding:20px;color:#e2e8f0;font-size:14px;line-height:1.5"><div style="font-weight:800;font-size:16px;color:#fff;margin-bottom:8px">Install AnkiTok</div><div>' + how + '</div><button type="button" onclick="document.getElementById(\'installHelp\').remove()" style="margin-top:16px;width:100%;padding:11px;border-radius:12px;background:#db2777;color:#fff;font-weight:800;border:0;cursor:pointer">Got it</button></div>';
+  }
+  (function () {
+    if (!window.WEB_MODE) return;
+    if (isStandalone()) hideInstallRow();
+    if (!document.documentElement.classList.contains('is-app') && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  })();
+
+
+  // ---------- Phone app: TikTok-style Home tabs + Friends ----------
+  window.appAfterSwitch = function (tab) {
+    if (!document.documentElement.classList.contains('is-app')) return;
+    const over = !!(feedOverride || deckOverride), home = (tab === 'feed' || tab === 'deck') && !over;
+    const fb = document.getElementById('languageFilterBar'); if (fb) fb.classList.toggle('hidden', !home);
+    const chip = document.getElementById('currentFeedFilterBtn'); if (chip && chip.parentElement) chip.parentElement.style.visibility = tab === 'deck' ? 'hidden' : 'visible';
+    const on = tab === 'deck' ? 'htDecks' : (feedFollowingOnly ? 'htFollowing' : 'htForYou');
+    ['htForYou', 'htFollowing', 'htDecks'].forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle('ht-on', id === on); });
+    const f = document.getElementById('navFeedBtn');
+    if (f) f.className = 'flex flex-col items-center space-y-1 ' + (home ? 'text-indigo-400' : 'text-slate-400 hover:text-white') + ' transition focus:outline-none';
+  };
+  try { window.appAfterSwitch('feed'); } catch (e) {}
+
+  // ---------- Phone app: study your AnkiTok cards without Anki (progress saved in your account) ----------
+  (function () {
+    if (!document.documentElement.classList.contains('is-app')) return;
+    function revive(f) {
+      if (!f || f.due == null) return null;
+      const c = Object.assign({}, f);
+      c.due = new Date(f.due);
+      if (f.last_review) c.last_review = new Date(f.last_review);
+      return c;
+    }
+    ankiViewOn = function () { return true; };   // in the app your AnkiTok decks are always shown
+    function isDue(c) { const f = c._study; return !f || new Date(f.due) <= new Date(); }
+    function mine(c) { return c.isCloud && c.ankiDeck === ankiSelectedDeck; }
+    loadAnkiDecks = async function () {
+      await loadCloudCards();
+      ankiDecks = cloudDeckNames();
+      if (!ankiSelectedDeck) { try { ankiSelectedDeck = localStorage.getItem('ankitok_last_deck') || ''; } catch (e) {} }
+      if (!ankiDecks.includes(ankiSelectedDeck)) ankiSelectedDeck = ankiDecks[0] || '';
+      renderDeckDropdown();
+    };
+    loadAnkiDeck = async function () {
+      const all = await loadCloudCards();
+      deckCards = all.filter(mine).map(c => {
+        const f = revive(c._row && c._row.fsrs);
+        const fs = f || window.FSRS.createEmptyCard();
+        return Object.assign({}, c, { _study: f, fsrs: Object.assign({}, fs, { state: fs.state || 0 }) });
+      }).filter(isDue).slice(0, 20);
+    };
+    refreshAnkiBadge = async function () {
+      try {
+        const all = await loadCloudCards();
+        const deckAll = all.filter(mine), due = deckAll.filter(c => isDue({ _study: revive(c._row && c._row.fsrs) }));
+        document.getElementById('cardCountBadge').textContent = due.length + ' to study · ' + deckAll.length + ' in deck';
+        const t = document.getElementById('statTotalCards'), d = document.getElementById('statDueCards');
+        if (t) t.textContent = all.length;
+        if (d) d.textContent = all.filter(c => isDue({ _study: revive(c._row && c._row.fsrs) })).length;
+      } catch (e) { document.getElementById('cardCountBadge').textContent = 'Could not load your cards'; }
+    };
+    const baseRate = rateDeckCard;
+    rateDeckCard = async function (cardId, ratingName) {
+      const card = deckCards.find(c => c.id === cardId);
+      if (!card || !card.isCloud || deckOverride) return baseRate(cardId, ratingName);
+      try {
+        const now = new Date();
+        const start = card._study || window.FSRS.createEmptyCard();
+        const out = window.FSRS.scheduler.next(start, now, window.FSRS.Rating[ratingName]).card;
+        const { error } = await window.supabase.from('private_cards')
+          .update({ fsrs: out, due: out.due }).eq('id', card.cloudId).eq('owner_id', currentUser.id);
+        if (error) { showToast('Could not save: ' + error.message); return; }
+        if (card._row) { card._row.fsrs = out; card._row.due = out.due; }
+        const orig = (cloudCards || []).find(c => c.cloudId === card.cloudId);
+        if (orig && orig._row) { orig._row.fsrs = out; orig._row.due = out.due; }
+        deckCards = deckCards.filter(c => c.id !== card.id);
+        updateBadge();
+        removeAnkiReelCard(card.id);
+        showToast('Rated ' + ratingName + ' · next in ' + formatInterval(new Date(out.due), now));
+      } catch (e) { showToast('Could not rate: ' + e.message); }
+    };
+  })();
   </script>
   </body>
 </html>
