@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AnkiTok: learn a language from short clips</title>
+<meta name="description" content="Short video cards with subtitles you can tap, and spaced repetition built in. Get AnkiTok for Android, add it to Anki, or use it in your browser.">
+<meta name="theme-color" content="#0170C8">
+<link rel="icon" href="favicon-logo.png" type="image/png">
+<link rel="apple-touch-icon" href="logo-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #0170C8;       /* the logo's blue, deepened slightly so white text stays readable */
+    --blue-dark: #005AA3;
+    --ink: #05070A;
+    --ink-2: #11151B;
+    --paper: #FFFFFF;
+    --mist: #EAF3FB;
+    --hot: #FE2C55;        /* the colour AnkiTok highlights words with */
+    --line: rgba(255,255,255,.16);
+    --display: "Unbounded", "Zen Kaku Gothic New", system-ui, sans-serif;
+    --body: "Zen Kaku Gothic New", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: var(--body); font-size: 17px; line-height: 1.6; color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--hot); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+
+  /* ---------- top bar ---------- */
+  .top { position: absolute; inset: 0 0 auto 0; z-index: 5; }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; padding-block: 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-family: var(--display); font-weight: 800; font-size: 19px; letter-spacing: -.01em; }
+  .brand img { width: 38px; height: 38px; border-radius: 50%; }
+  .top nav { display: flex; gap: 22px; align-items: center; }
+  .top nav a { color: #fff; text-decoration: none; font-weight: 500; font-size: 15px; opacity: .92; }
+  .top nav a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+  .welcome { display: none; background: var(--ink); color: #fff; text-align: center; font-size: 14px; padding: 9px 16px; }
+  .welcome.on { display: block; }
+  .welcome a { font-weight: 700; margin-left: 8px; }
+
+  /* ---------- hero ---------- */
+  .hero { background: var(--blue); color: #fff; position: relative; overflow: hidden; }
+  .hero > .wrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; padding-top: 156px; padding-bottom: 96px; }
+  h1 { font-family: var(--display); font-weight: 800; font-size: clamp(34px, 5.4vw, 68px); line-height: 1.12; letter-spacing: -.035em; margin: 0 0 26px; }
+  /* the headline is a subtitle: its words light up one after another, like AnkiTok does in a clip */
+  h1 .w { display: inline-block; padding: .02em .16em .06em; margin: 0 -.08em; border-radius: .22em; animation: lit 7s infinite; animation-delay: calc(var(--i) * .62s); }
+  @keyframes lit { 0%, 10% { background: var(--hot); } 11%, 100% { background: transparent; } }
+  .lead { font-size: clamp(18px, 2vw, 21px); max-width: 33em; margin: 0 0 32px; color: #E9F4FF; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 24px; border-radius: 999px; font-weight: 700; font-size: 17px; text-decoration: none; border: 2px solid transparent; cursor: pointer; font-family: var(--body); transition: transform .15s ease, background .15s ease; }
+  .btn:active { transform: scale(.97); }
+  .btn-main { background: #fff; color: var(--ink); }
+  .btn-main:hover { background: var(--mist); }
+  .btn-ghost { border-color: rgba(255,255,255,.7); color: #fff; }
+  .btn-ghost:hover { background: rgba(255,255,255,.12); }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+  .hero small { display: block; margin-top: 16px; color: #CFE6FA; font-size: 14px; }
+
+  /* phone */
+  .stage { display: grid; place-items: center; }
+  .phone { width: min(300px, 78vw); aspect-ratio: 9 / 18.6; background: #000; border-radius: 40px; padding: 9px; box-shadow: 0 40px 70px -28px rgba(0,20,60,.65), 0 0 0 2px #1d2430; transform: rotate(3deg); }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 32px; overflow: hidden; background: #000; color: #fff; font-family: var(--body); }
+  .scene { position: absolute; inset: 0; background:
+      radial-gradient(60% 34% at 70% 22%, #ffd9a8 0 28%, transparent 29%),
+      linear-gradient(180deg, #2b2257 0%, #8a3f6b 46%, #f08b5b 78%, #1b1230 78.2%, #0c0816 100%); }
+  .scene i { position: absolute; bottom: 0; background: #0c0816; width: 16%; }
+  .scene i:nth-child(1) { left: 4%; height: 30%; } .scene i:nth-child(2) { left: 22%; height: 38%; width: 12%; }
+  .scene i:nth-child(3) { left: 62%; height: 26%; width: 14%; } .scene i:nth-child(4) { left: 80%; height: 34%; width: 15%; }
+  .s-top { position: absolute; top: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 16px; font-size: 13px; font-weight: 700; text-shadow: 0 1px 4px #000; }
+  .s-top span:first-child { opacity: .6; } .s-top span:last-child { border-bottom: 2px solid #fff; padding-bottom: 2px; }
+  .s-side { position: absolute; right: 10px; bottom: 120px; display: grid; gap: 14px; justify-items: center; font-size: 10px; font-weight: 700; }
+  .s-side svg { width: 28px; height: 28px; fill: #fff; filter: drop-shadow(0 1px 3px #000); }
+  .s-sub { position: absolute; left: 14px; right: 54px; bottom: 74px; text-align: left; text-shadow: 0 0 3px #000, 0 0 6px #000, 0 1px 8px #000; }
+  .s-sub .jp { font-size: 22px; font-weight: 700; line-height: 1.5; }
+  .s-sub .jp b { font-weight: 700; padding: 0 2px; border-radius: 4px; animation: tok 8s infinite; animation-delay: calc(var(--i) * .8s); }
+  @keyframes tok { 0%, 9% { color: var(--hot); } 10%, 100% { color: #fff; } }
+  .s-sub .en { font-size: 12.5px; opacity: .92; margin-top: 2px; }
+  .s-pop { position: absolute; left: 12px; right: 52px; bottom: 138px; background: rgba(16,18,24,.94); border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 10px 12px; font-size: 12px; line-height: 1.4; opacity: 0; transform: translateY(8px); animation: pop 8s infinite; }
+  .s-pop strong { display: block; font-size: 17px; }
+  .s-pop em { font-style: normal; color: #9dd4ff; }
+  @keyframes pop { 0%, 38% { opacity: 0; transform: translateY(8px); } 42%, 82% { opacity: 1; transform: none; } 88%, 100% { opacity: 0; transform: translateY(8px); } }
+  .s-btn { position: absolute; left: 12px; right: 52px; bottom: 22px; padding: 9px; text-align: center; border-radius: 12px; background: #3d4cf2; font-weight: 700; font-size: 12.5px; }
+  .s-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,.25); }
+  .s-bar::after { content: ""; position: absolute; inset: 0 auto 0 0; background: var(--hot); animation: bar 8s linear infinite; }
+  @keyframes bar { from { width: 0; } to { width: 100%; } }
+
+  /* ---------- sections ---------- */
+  section { padding-block: clamp(64px, 9vw, 110px); }
+  h2 { font-family: var(--display); font-weight: 600; font-size: clamp(26px, 3.6vw, 42px); line-height: 1.15; letter-spacing: -.03em; margin: 0 0 18px; max-width: 18em; }
+  .intro { max-width: 36em; font-size: 19px; color: #35404c; margin: 0 0 48px; }
+
+  /* the three-step loop */
+  .loop { display: grid; gap: 0; border-top: 2px solid var(--ink); }
+  .step { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; padding: 34px 0; border-bottom: 1px solid #c9d6e3; }
+  .step h3 { font-family: var(--display); font-weight: 600; font-size: clamp(22px, 2.6vw, 30px); letter-spacing: -.025em; margin: 0 0 8px; line-height: 1.2; }
+  .step p { margin: 0; max-width: 30em; color: #35404c; }
+  .frag { background: var(--ink); color: #fff; border-radius: 18px; padding: 22px 24px; min-height: 120px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+  .frag .jp { font-size: 24px; font-weight: 700; }
+  .frag .jp .on { color: var(--hot); }
+  .frag small { color: #aeb9c6; font-size: 14px; }
+  .frag .rates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .frag .rates span { text-align: center; padding: 10px 4px; border-radius: 12px; font-size: 14px; font-weight: 700; border: 1.5px solid; }
+  .r1 { color: #ff8a8a; border-color: #ff5a5a; background: rgba(255,80,80,.14); } .r2 { color: #ffc46b; border-color: #ffb03a; background: rgba(255,176,58,.14); }
+  .r3 { color: #5fe3a1; border-color: #2fd283; background: rgba(47,210,131,.14); box-shadow: 0 0 22px rgba(47,210,131,.45); } .r4 { color: #79b8ff; border-color: #4a98ff; background: rgba(74,152,255,.14); }
+
+  /* features as a plain list, no cards */
+  .feat { background: var(--mist); }
+  .feat dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 56px; }
+  .feat dl div { padding: 22px 0; border-top: 1px solid #b7cde2; }
+  .feat dt { font-family: var(--display); font-weight: 600; font-size: 19px; letter-spacing: -.02em; margin-bottom: 6px; }
+  .feat dd { margin: 0; color: #35404c; max-width: 28em; }
+
+  /* ---------- download ---------- */
+  .dl { background: var(--ink); color: #fff; }
+  .dl h2 { color: #fff; }
+  .dl .intro { color: #b8c3d0; }
+  .dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .panel { border: 1.5px solid #2a3340; border-radius: 22px; padding: 30px; background: var(--ink-2); display: flex; flex-direction: column; gap: 14px; }
+  .panel.rec { border-color: var(--hot); box-shadow: 0 0 0 4px rgba(254,44,85,.18); }
+  .panel h3 { font-family: var(--display); font-weight: 600; font-size: 24px; letter-spacing: -.025em; margin: 0; }
+  .panel .ver { color: #9fb0c3; font-size: 14px; min-height: 1.4em; }
+  .panel .btn-main { align-self: flex-start; }
+  .panel .btn[aria-disabled="true"] { opacity: .55; pointer-events: none; }
+  .panel ol { margin: 6px 0 0; padding-left: 22px; color: #d3dce6; font-size: 16px; }
+  .panel ol li { margin-bottom: 8px; padding-left: 4px; }
+  .panel p { margin: 0; color: #b8c3d0; font-size: 15px; }
+  .web-row { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between; border-top: 1px solid #2a3340; padding-top: 26px; }
+  .web-row p { margin: 0; color: #b8c3d0; max-width: 40em; }
+  .btn-line { border-color: #4a586a; color: #fff; }
+  .btn-line:hover { background: #1a212b; }
+
+  /* faq */
+  .faq details { border-top: 1px solid #c9d6e3; padding: 18px 0; }
+  .faq details:last-of-type { border-bottom: 1px solid #c9d6e3; }
+  .faq summary { cursor: pointer; font-weight: 700; font-size: 18px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font-size: 24px; line-height: 1; flex: none; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq details p { margin: 12px 0 0; max-width: 40em; color: #35404c; }
+
+  footer { background: var(--ink); color: #9fb0c3; padding: 36px 0 48px; font-size: 15px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 14px 30px; justify-content: space-between; align-items: center; }
+  footer a { color: #fff; }
+
+  @media (max-width: 880px) {
+    .hero > .wrap { grid-template-columns: 1fr; padding-top: 110px; padding-bottom: 64px; }
+    .phone { transform: none; }
+    .step, .feat dl, .dl-grid { grid-template-columns: 1fr; }
+    .top nav a:not(.keep) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    h1 .w, .s-sub .jp b, .s-pop, .s-bar::after { animation: none; }
+    .s-pop { opacity: 1; transform: none; }
+    .s-bar::after { width: 40%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="welcome" id="welcome">Welcome back.<a href="/app">Open AnkiTok</a></div>
+
+<header class="hero">
+  <div class="top"><div class="wrap">
+    <a class="brand" href="#top" id="top"><img src="logo.png" alt="" width="38" height="38">AnkiTok</a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#faq">Questions</a>
+      <a class="keep" href="#download">Download</a>
+    </nav>
+  </div></div>
+
+  <div class="wrap">
+    <div>
+      <h1 aria-label="Learn the language you're watching.">
+        <span class="w" style="--i:0" aria-hidden="true">Learn</span>
+        <span class="w" style="--i:1" aria-hidden="true">the</span>
+        <span class="w" style="--i:2" aria-hidden="true">language</span>
+        <span class="w" style="--i:3" aria-hidden="true">you're</span>
+        <span class="w" style="--i:4" aria-hidden="true">watching.</span>
+      </h1>
+      <p class="lead">Scroll short clips with real subtitles. Tap any word to see what it means, then rate the card so it comes back right when you're about to forget it.</p>
+      <div class="cta-row">
+        <a class="btn btn-main" href="#download" id="heroCta">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19a1 1 0 1 1 0-2h14a1 1 0 1 1 0 2H5z"/></svg>
+          <span id="heroCtaText">Download AnkiTok</span>
+        </a>
+        <a class="btn btn-ghost" href="/app">Use it in your browser</a>
+      </div>
+      <small>Free to download. Works with Anki, and without it.</small>
+    </div>
+
+    <div class="stage" aria-hidden="true">
+      <div class="phone"><div class="screen">
+        <div class="scene"><i></i><i></i><i></i><i></i></div>
+        <div class="s-top"><span>Following</span><span>For You</span></div>
+        <div class="s-side">
+          <div style="text-align:center"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.9 5 6.2 5c2 0 3.2 1 3.8 2 .6-1 1.8-2 3.8-2 3.3 0 5.3 3.400 3.800 6.800C19.500 16.400 12 21 12 21z"/></svg>2.1k</div>
+          <div style="text-align:center"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>84</div>
+          <div style="text-align:center"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>Save</div>
+        </div>
+        <div class="s-pop"><strong>食べる</strong><em>taberu</em> · to eat<br>Everyday verb, JLPT N5</div>
+        <div class="s-sub">
+          <div class="jp"><b style="--i:0">今日は</b><b style="--i:1">何を</b><b style="--i:2">食べる？</b></div>
+          <div class="en">What shall we eat today?</div>
+        </div>
+        <div class="s-btn">Show Answer</div>
+        <div class="s-bar"></div>
+      </div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="how">
+    <div class="wrap">
+      <h2>Watch it, tap it, keep it.</h2>
+      <p class="intro">Every card is a short clip. You see it once the easy way, then AnkiTok brings it back on a schedule so it sticks.</p>
+      <div class="loop">
+        <div class="step">
+          <div><h3>Watch a clip</h3><p>Clips come from real shows and real conversations. Subtitles light up in time with the speech, so you hear and read the same words together.</p></div>
+          <div class="frag"><span class="jp">今日は<span class="on">何を</span>食べる？</span><small>What shall we eat today?</small></div>
+        </div>
+        <div class="step">
+          <div><h3>Tap what you don't know</h3><p>Tap a word to see its reading and meaning without leaving the clip. Words are marked by JLPT level, so you know what is worth learning first.</p></div>
+          <div class="frag"><span class="jp">食べる <small style="font-size:15px">taberu</small></span><small>to eat &middot; everyday verb &middot; JLPT N5</small></div>
+        </div>
+        <div class="step">
+          <div><h3>Rate it, and it comes back on time</h3><p>Choose Again, Hard, Good or Easy. AnkiTok uses the same FSRS scheduler as Anki to decide when you see the card next.</p></div>
+          <div class="frag"><div class="rates"><span class="r1">Again</span><span class="r2">Hard</span><span class="r3">Good</span><span class="r4">Easy</span></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="feat" id="features">
+    <div class="wrap">
+      <h2>Made for people who already study with Anki, and for people who don't.</h2>
+      <p class="intro">Use the phone app and the website on their own, or add the Anki add-on to watch your own decks in the same feed.</p>
+      <dl>
+        <div><dt>A feed built for learning</dt><dd>Scroll For You or Following, like any short-video app, except every clip teaches you something.</dd></div>
+        <div><dt>Tap any word</dt><dd>Readings, meanings and JLPT levels appear right over the video.</dd></div>
+        <div><dt>Your Anki decks, in a feed</dt><dd>The add-on shows your own cards as clips and sends your ratings back to Anki.</dd></div>
+        <div><dt>Make your own cards</dt><dd>Upload a clip, time the subtitles, add a description with pictures, and publish it or keep it private.</dd></div>
+        <div><dt>Follow, comment, message</dt><dd>Follow creators, reply with GIFs, mention people, and send direct messages.</dd></div>
+        <div><dt>Updates inside the app</dt><dd>The Android app checks for new versions and installs them without leaving the app.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="dl" id="download">
+    <div class="wrap">
+      <h2>Get AnkiTok</h2>
+      <p class="intro">Pick the one that fits how you study. You can use both with the same account.</p>
+      <div class="dl-grid">
+        <article class="panel" id="panelApp">
+          <h3>Android app</h3>
+          <div class="ver" id="appVer">Checking the latest version…</div>
+          <a class="btn btn-main" id="appBtn" href="#download" aria-disabled="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19a1 1 0 1 1 0-2h14a1 1 0 1 1 0 2H5z"/></svg>Download the APK
+          </a>
+          <ol>
+            <li>Download the file and open it.</li>
+            <li>If Android says it can't install apps from this source, tap <b>Settings</b> and switch on <b>Allow from this source</b>. You only do this once.</li>
+            <li>Tap <b>Install</b>, then open AnkiTok.</li>
+          </ol>
+          <p>Later updates download and install from inside the app.</p>
+        </article>
+
+        <article class="panel" id="panelAddon">
+          <h3>Anki add-on</h3>
+          <div class="ver" id="addVer">Checking the latest version…</div>
+          <a class="btn btn-main" id="addBtn" href="#download" aria-disabled="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19a1 1 0 1 1 0-2h14a1 1 0 1 1 0 2H5z"/></svg>Download the add-on
+          </a>
+          <ol>
+            <li>Download the file, then double-click it. Anki installs it.</li>
+            <li>If that doesn't work: in Anki choose <b>Tools</b>, <b>Add-ons</b>, <b>Install from file</b>, and pick the download.</li>
+            <li>Restart Anki, then open <b>AnkiTok</b> from the top bar or the Tools menu.</li>
+          </ol>
+          <p>Made and tested on Anki for Windows. The add-on offers to set up the video tools it needs the first time you use it.</p>
+        </article>
+      </div>
+
+      <div class="web-row">
+        <p><b>iPhone, or just curious?</b> Open AnkiTok in your browser. On iPhone, tap Share in Safari, then <b>Add to Home Screen</b> to get an icon like an app.</p>
+        <a class="btn btn-line" href="/app">Open AnkiTok in the browser</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <details><summary>Do I need Anki to use AnkiTok?</summary><p>No. The phone app and the website work on their own. The Anki add-on is for people who want their own Anki decks to appear in the feed and their ratings to go back into Anki.</p></details>
+      <details><summary>Is it free?</summary><p>Yes, downloading and using AnkiTok is free.</p></details>
+      <details><summary>Why does Android warn me about the APK?</summary><p>Android shows that message for every app that doesn't come from the Google Play Store. Only install AnkiTok from this page. Once it is installed, updates come through the app itself.</p></details>
+      <details><summary>Will it be on Google Play?</summary><p>That is planned for later. For now this page is the official place to get the app.</p></details>
+      <details><summary>Which languages can I learn?</summary><p>Any language a clip has subtitles for. Japanese and French were the first, and Japanese words show JLPT levels.</p></details>
+      <details><summary>Is there an iPhone app?</summary><p>Not yet. On iPhone you can add the website to your Home Screen, and it opens like an app.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>AnkiTok</span>
+    <span><a href="/app">Open in browser</a> &nbsp;&middot;&nbsp; <a href="#download">Download</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // 1. Sign-in emails and the installed home-screen app land on "/": send them straight into the web app.
+  var goApp = /access_token|refresh_token|type=recovery|type=signup|type=magiclink/.test(location.hash) || /[?&](code|token_hash)=/.test(location.search);
+  try { if (window.matchMedia && matchMedia('(display-mode: standalone)').matches) goApp = true; } catch (e) {}
+  if (goApp) { location.replace('/app' + location.search + location.hash); return; }
+  // 2. Returning users get a small "Open AnkiTok" strip
+  try { for (var i = 0; i < localStorage.length; i++) { if (/^sb-.*-auth-token$/.test(localStorage.key(i))) { document.getElementById('welcome').classList.add('on'); break; } } } catch (e) {}
+
+  // 3. Real download links, always the newest version
+  var BASE = 'https://oltqhflvczilymtxsuhe.supabase.co/storage/v1/object/public/updates/';
+  function load(name, cb) { fetch(BASE + name + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(cb).catch(function () { cb(null); }); }
+  function wire(btn, ver, j, label) {
+    if (j && j.file) { btn.href = BASE + j.file; btn.setAttribute('download', j.file); btn.removeAttribute('aria-disabled'); ver.textContent = 'Version ' + (j.version || j.build) + (j.notes ? ' · ' + j.notes : ''); }
+    else { ver.textContent = 'The download could not be reached. Refresh the page in a moment.'; }
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  load('app-latest.json', function (j) { wire($('appBtn'), $('appVer'), j); });
+  load('latest.json', function (j) { wire($('addBtn'), $('addVer'), j); });
+
+  // 4. Point the main button at the right download for this device
+  var ua = navigator.userAgent || '', android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
+  var cta = $('heroCtaText'), hero = $('heroCta');
+  if (android) { cta.textContent = 'Download for Android'; $('panelApp').classList.add('rec'); }
+  else if (ios) { cta.textContent = 'Open AnkiTok'; hero.setAttribute('href', '/app'); }
+  else { cta.textContent = 'Get the Anki add-on'; $('panelAddon').classList.add('rec'); }
+})();
+</script>
+</body>
+</html>

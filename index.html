@@ -153,6 +153,9 @@
     .chat-empty { margin: auto; text-align: center; color: #64748b; font-size: 13px; padding: 24px; }
     .chat-compose { display: flex; gap: 8px; align-items: flex-end; padding: 8px 12px; border-top: 1px solid #1e293b; flex: none; }
     .chat-compose textarea { flex: 1; background: #0f172a; border: 1px solid #1e293b; border-radius: 18px; color: #fff; padding: 9px 14px; font-size: 14px; resize: none; max-height: 120px; outline: none; font-family: inherit; }
+    .chat-b.gif { background: none !important; padding: 0; }
+    .chat-gif-img { max-width: 210px; max-height: 230px; border-radius: 14px; display: block; background: #0f172a; }
+    .chat-gifbtn { flex: none; height: 38px; min-width: 40px; padding: 0 8px; border-radius: 19px; background: #1e293b; color: #cbd5e1; font-weight: 900; font-size: 13px; border: 0; }
     .chat-send { width: 38px; height: 38px; border-radius: 50%; background: #fe2c55; color: #fff; border: 0; flex: none; }
     .msg-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 16px; text-align: left; background: none; border: 0; }
     .msg-row:hover { background: rgba(255,255,255,.05); }
@@ -215,10 +218,11 @@
     .mention-row:hover { background: #1e293b; }
     .mention-row .msg-av { width: 30px; height: 30px; font-size: 12px; }
     .mention-row small { color: #94a3b8; display: block; font-size: 11px; }
-    .gif-panel { position: absolute; inset: 0; z-index: 8; background: #0f172a; display: flex; flex-direction: column; border-radius: inherit; }
+    .gif-panel { position: relative; flex: none; height: min(46vh, 380px); background: #0f172a; display: flex; flex-direction: column; border-top: 1px solid #1e293b; }
+    #chatPane .gif-panel { height: min(44vh, 360px); }
     .gif-head { display: flex; gap: 8px; align-items: center; padding: 12px 12px 8px; }
     .gif-head input { flex: 1; min-width: 0; background: #020617; border: 1px solid #1e293b; border-radius: 18px; padding: 9px 14px; color: #fff; font-size: 14px; outline: none; }
-    .gif-grid { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 10px 10px; columns: 2; column-gap: 6px; }
+    .gif-grid { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 10px 10px; columns: 3; column-gap: 6px; }
     .gif-grid button { display: block; width: 100%; margin: 0 0 6px; padding: 0; border: 0; background: #1e293b; border-radius: 10px; overflow: hidden; break-inside: avoid; }
     .gif-grid img { width: 100%; display: block; }
     .gif-msg { column-span: all; text-align: center; color: #94a3b8; font-size: 13px; padding: 28px 18px; line-height: 1.5; }
@@ -777,7 +781,8 @@
     <div id="chatPane" class="chat-pane hidden">
       <div id="chatScroll" class="chat-scroll"></div>
       <div class="chat-compose">
-        <textarea id="chatInput" rows="1" maxlength="2000" placeholder="Send a message..." oninput="chatGrow(this)" onkeydown="chatKey(event)"></textarea>
+        <button type="button" onmousedown="event.preventDefault()" onclick="openGifPicker('chat')" title="Send a GIF" class="chat-gifbtn">GIF</button>
+        <textarea id="chatInput" onfocus="closeGifPicker()" rows="1" maxlength="2000" placeholder="Send a message..." oninput="chatGrow(this)" onkeydown="chatKey(event)"></textarea>
         <button type="button" onmousedown="event.preventDefault()" onclick="sendMessage()" title="Send" class="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
       </div>
     </div>
@@ -1810,7 +1815,7 @@
         <div class="px-4 py-3 border-t border-slate-800 flex items-center gap-2 relative">
           <span id="commentMyAv" class="cmt-av"></span>
           <div id="mentionBox" class="mention-box hidden"></div>
-          <input type="text" id="commentInput" maxlength="500" placeholder="Add a comment…" autocomplete="off" oninput="cmtInputChanged(this)" onkeydown="if(event.key==='Enter')sendComment()" class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-full px-4 py-2.5 text-sm text-white outline-none focus:border-indigo-500">
+          <input type="text" id="commentInput" onfocus="closeGifPicker()" maxlength="500" placeholder="Add a comment…" autocomplete="off" oninput="cmtInputChanged(this)" onkeydown="if(event.key==='Enter')sendComment()" class="flex-1 min-w-0 bg-slate-950 border border-slate-800 rounded-full px-4 py-2.5 text-sm text-white outline-none focus:border-indigo-500">
           <button type="button" onclick="cmtInsertAt()" title="Mention someone" class="cmt-tool">@</button>
           <button type="button" onclick="openGifPicker()" title="Send a GIF" class="cmt-tool">GIF</button>
           <button onclick="sendComment()" id="commentSendBtn" class="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center"><i class="fa-solid fa-paper-plane text-sm"></i></button>
@@ -4675,7 +4680,7 @@
       cmtPaintMyAv(); document.getElementById('commentInput').value = '';
       await loadComments();
     }
-    function closeComments() { document.getElementById('commentsSheet').classList.add('hidden'); document.body.classList.remove('comments-open'); if (document.body.classList.contains('cmt-m')) cmtLayout(false); commentsPostId = null; }
+    function closeComments() { try { closeGifPicker(); } catch (e) {} document.getElementById('commentsSheet').classList.add('hidden'); document.body.classList.remove('comments-open'); if (document.body.classList.contains('cmt-m')) cmtLayout(false); commentsPostId = null; }
     function paintCommentCount(postId, n) {
       const post = findPostById(postId);
       if (post) post.comments = [{ count: n }];
@@ -4716,9 +4721,15 @@
     function giphyKey() { try { return localStorage.getItem('ankitokGiphyKey') || GIPHY_KEY_DEFAULT; } catch (e) { return GIPHY_KEY_DEFAULT; } }
     let gifTimer = null, gifSeq = 0;
     function gifEl(id) { return document.getElementById(id); }
-    function openGifPicker() {
+    let gifTarget = 'comments';
+    function openGifPicker(target) {
       if (!currentUser) { showToast('Log in to comment'); return; }
+      gifTarget = target === 'chat' ? 'chat' : 'comments';
+      const host = gifTarget === 'chat' ? document.getElementById('chatPane') : document.querySelector('#commentsSheet > div');
+      if (host && gifEl('gifPanel').parentNode !== host) host.appendChild(gifEl('gifPanel'));
+      try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}   // the keyboard goes away, the GIFs take its place
       gifEl('gifPanel').classList.remove('hidden'); gifEl('gifSearch').value = '';
+      if (gifTarget === 'chat') { const sc = document.getElementById('chatScroll'); if (sc) setTimeout(() => { sc.scrollTop = sc.scrollHeight; }, 50); }
       if (!giphyKey()) { gifKeySetup(); return; }
       gifLoad('');
     }
@@ -4749,7 +4760,8 @@
     }
     function sendGif(url) {
       if (!/^https:\/\/[A-Za-z0-9.-]*giphy\.com\/[^\s"'<>]+$/.test(url)) return;
-      closeGifPicker(); postCommentBody('[gif]' + url);
+      closeGifPicker();
+      if (gifTarget === 'chat') sendMsgBody('[gif]' + url, document.getElementById('chatInput')); else postCommentBody('[gif]' + url);
     }
     function commentBodyHTML(body) {
       const text = String(body || ''), g = /^\[gif\](https:\/\/[A-Za-z0-9.-]*giphy\.com\/[^\s"'<>]+)$/.exec(text.trim());
@@ -5713,11 +5725,14 @@
       } catch (e) {}
       need.forEach(i => { if (!msgPeople[String(i)]) msgPeople[String(i)] = { id: i, username: 'someone' }; });
     }
+    let msgLoadingAt = 0, msgSendingAt = 0;
+    function msgTimeout(p, ms) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('The connection is slow. Try again.')), ms))]); }
+    function msgPreviewText(b) { return /^\[gif\]https:/.test(String(b || '')) ? 'GIF' : String(b || ''); }
     async function refreshMessages() {
-      if (!currentUser || msgLoading) return; msgLoading = true;
+      if (!currentUser || (msgLoading && Date.now() - msgLoadingAt < 12000)) return; msgLoading = true; msgLoadingAt = Date.now();
       try {
         const me = msgMe();
-        const r = await window.supabase.from('messages').select('*').or(`sender_id.eq.${me},recipient_id.eq.${me}`).order('created_at', { ascending: false }).limit(600);
+        const r = await msgTimeout(window.supabase.from('messages').select('*').or(`sender_id.eq.${me},recipient_id.eq.${me}`).order('created_at', { ascending: false }).limit(600), 12000);
         if (!r.error) {
           msgItems = (r.data || []).slice().reverse();   // oldest first
           await loadMsgPeople([...new Set(msgItems.map(msgOther))]);
@@ -5747,7 +5762,7 @@
       if (t === 'messages') { renderConversations(); refreshMessages(); }
     }
     function inboxBack() {
-      if (msgChatWith || msgPicker) { inboxTab('messages'); return; }
+      if (msgChatWith || msgPicker) { try { closeGifPicker(); } catch (e) {} inboxTab('messages'); return; }
       closeNotifications();
     }
     function renderConversations() {
@@ -5761,7 +5776,7 @@
       }
       box.innerHTML = ids.map(id => {
         const list = by[id], last = list[list.length - 1], unread = list.filter(m => String(m.recipient_id) === msgMe() && !m.read_at).length;
-        return `<button type="button" class="msg-row" onclick="openChat('${escapeHTML(id)}')">${msgAvatar(id)}<span class="msg-main"><span class="msg-name block">${escapeHTML(msgName(id))}${tickHTML(id)}</span><span class="msg-prev block ${unread ? 'unread' : ''}">${String(last.sender_id) === msgMe() ? 'You: ' : ''}${escapeHTML(String(last.body).replace(/\s+/g, ' '))}</span></span><span class="msg-meta">${escapeHTML(msgTime(last.created_at))}${unread ? '<br><span class="msg-dot"></span>' : ''}</span></button>`;
+        return `<button type="button" class="msg-row" onclick="openChat('${escapeHTML(id)}')">${msgAvatar(id)}<span class="msg-main"><span class="msg-name block">${escapeHTML(msgName(id))}${tickHTML(id)}</span><span class="msg-prev block ${unread ? 'unread' : ''}">${String(last.sender_id) === msgMe() ? 'You: ' : ''}${escapeHTML(msgPreviewText(last.body).replace(/\s+/g, ' '))}</span></span><span class="msg-meta">${escapeHTML(msgTime(last.created_at))}${unread ? '<br><span class="msg-dot"></span>' : ''}</span></button>`;
       }).join('');
     }
     function stopMsgFast() { if (msgFast) { clearInterval(msgFast); msgFast = null; } }
@@ -5783,6 +5798,8 @@
       sc.innerHTML = list.length ? list.map(m => {
         const mine = String(m.sender_id) === me, side = mine ? 'me' : 'them';
         const seen = mine && lastMine && m.id === lastMine.id && m.read_at ? ' · Seen' : '';
+        const gm = /^\[gif\](https:\/\/[A-Za-z0-9.-]*giphy\.com\/[^\s"'<>]+)$/.exec(String(m.body || '').trim());
+        if (gm) return `<div class="chat-b gif ${side}"><img src="${escapeHTML(gm[1])}" class="chat-gif-img" loading="lazy" alt="GIF"></div><div class="chat-t ${side}">${escapeHTML(msgTime(m.created_at))}${seen}</div>`;
         return `<div class="chat-b ${side}">${escapeHTML(m.body)}</div><div class="chat-t ${side}">${escapeHTML(msgTime(m.created_at))}${seen}</div>`;
       }).join('') : `<div class="chat-empty">Say hi to ${escapeHTML(msgName(msgChatWith))} 👋</div>`;
       if (stick) sc.scrollTop = sc.scrollHeight;
@@ -5799,24 +5816,29 @@
       if (e.key === 'Enter' && !e.shiftKey && !(window.matchMedia && matchMedia('(pointer: coarse)').matches)) { e.preventDefault(); sendMessage(); }
     }
     async function sendMessage() {
-      const ta = document.getElementById('chatInput'); if (!ta || !msgChatWith || msgSending) return;
+      const ta = document.getElementById('chatInput'); if (!ta) return;
       const body = ta.value.trim(); if (!body) return;
+      sendMsgBody(body, ta);
+    }
+    async function sendMsgBody(body, ta) {
+      if (!msgChatWith) return;
+      if (msgSending && Date.now() - msgSendingAt < 15000) return;
       if (body.length > MSG_MAX) { showToast('That message is too long (max ' + MSG_MAX + ' letters)'); return; }
-      msgSending = true;
+      msgSending = true; msgSendingAt = Date.now();
       // show it at once (grey until the server confirms), so nothing seems to freeze
       const tmpId = 'tmp' + Date.now(), mine = { id: tmpId, sender_id: msgMe(), recipient_id: msgChatWith, body, created_at: new Date().toISOString(), read_at: null };
-      msgItems.push(mine); ta.value = ''; chatGrow(ta); renderChat(true);
-      try { ta.focus(); } catch (e) {}
+      msgItems.push(mine); if (ta) { ta.value = ''; chatGrow(ta); } renderChat(true);
       let r;
-      try { r = await window.supabase.from('messages').insert({ sender_id: msgMe(), recipient_id: msgChatWith, body }).select(); }
+      try { r = await msgTimeout(window.supabase.from('messages').insert({ sender_id: msgMe(), recipient_id: msgChatWith, body }).select(), 12000); }
       catch (e) { r = { error: { message: String(e && e.message || e) } }; }
       msgSending = false;
       if (r.error) {
         msgItems = msgItems.filter(m => m.id !== tmpId);
-        if (document.getElementById('chatInput') && !ta.value) { ta.value = body; chatGrow(ta); }
+        if (ta && document.getElementById('chatInput') && !ta.value) { ta.value = body; chatGrow(ta); }
         renderChat(true);
         const m = String(r.error.message || ''), raw = ' [' + m.slice(0, 160) + ']';
-        showToast(/policy|permission|not allowed/i.test(m) && !/does not exist|schema cache/i.test(m) ? 'You can message people you follow, or who follow you' + raw
+        showToast(/slow/i.test(m) ? 'The connection is slow. Check your messages, then tap send again.'
+          : /policy|permission|not allowed/i.test(m) && !/does not exist|schema cache/i.test(m) ? 'You can message people you follow, or who follow you' + raw
           : /foreign key/i.test(m) ? 'Could not send: that account was not found' + raw
           : /schema cache|42P01|PGRST205|relation .* does not exist|table .* does not exist/i.test(m) ? 'The app cannot find the messages table. Run SQL file 30 in Supabase' + raw
           : 'Could not send: ' + m, 6000);
@@ -5858,7 +5880,13 @@
     function startMessages() {
       msgItems = []; msgChatWith = null; refreshMessages();
       if (window.__msgTimer) clearInterval(window.__msgTimer);
-      window.__msgTimer = setInterval(() => { if (!document.hidden && !msgFast) refreshMessages(); }, 30000);
+      let tick = 0;
+      window.__msgTimer = setInterval(() => { if (document.hidden || msgFast) return; tick++; const ov = document.getElementById('notifOverlay'); if ((ov && !ov.classList.contains('hidden')) || tick % 4 === 0) refreshMessages(); }, 5000);
+      if (!window.__msgWake) {
+        window.__msgWake = true;
+        const wake = () => { if (!document.hidden && currentUser) { refreshMessages(); try { refreshNotifications(); } catch (e) {} } };
+        document.addEventListener('visibilitychange', wake); window.addEventListener('focus', wake); window.addEventListener('online', wake);
+      }
     }
 
     function startNotifications() {
@@ -5874,7 +5902,7 @@
       notifSeenAt = Date.now(); try { localStorage.setItem(notifSeenKey(), String(notifSeenAt)); } catch (e) {}
       paintBell();
     }
-    function closeNotifications() { document.getElementById('notifOverlay').classList.add('hidden'); msgChatWith = null; msgPicker = false; stopMsgFast(); }
+    function closeNotifications() { try { closeGifPicker(); } catch (e) {} document.getElementById('notifOverlay').classList.add('hidden'); msgChatWith = null; msgPicker = false; stopMsgFast(); }
     function notifWho(i) { const p = i.person; return p ? (p.display_name || p.username || 'Someone') : 'Someone'; }
     function renderNotifications(seenAt) {
       const box = document.getElementById('notifList'); if (!box) return;
@@ -5920,7 +5948,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 7;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 8;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
@@ -8089,6 +8117,23 @@
       };
       evs.forEach(e => document.addEventListener(e, go, true));
     }
+
+    // ---------- feed videos stop while the Inbox, Search or a profile covers them ----------
+    function overlayCovering() { return ['notifOverlay', 'searchOverlay', 'creatorProfileView'].some(id => { const e = document.getElementById(id); return e && !e.classList.contains('hidden'); }); }
+    function overlayPause() { document.querySelectorAll('video').forEach(v => { if (!v.paused) { v.dataset.heldByOverlay = '1'; try { v.pause(); } catch (e) {} } }); }
+    function overlayResume() {
+      setTimeout(() => {
+        if (overlayCovering()) return;
+        document.querySelectorAll('video[data-held-by-overlay]').forEach(v => {
+          delete v.dataset.heldByOverlay;
+          const r = v.getBoundingClientRect(), mid = innerHeight / 2;
+          if (r.top < mid && r.bottom > mid && r.width > 0) { try { playWithSound(v); } catch (e) { v.play().catch(() => {}); } }
+        });
+      }, 120);
+    }
+    ['openNotifications', 'openSearch', 'openCreatorProfile'].forEach(n => { const f = window[n]; if (typeof f === 'function') window[n] = function () { overlayPause(); return f.apply(this, arguments); }; });
+    ['closeNotifications', 'closeSearch', 'closeCreatorProfile'].forEach(n => { const f = window[n]; if (typeof f === 'function') window[n] = function () { const r = f.apply(this, arguments); overlayResume(); return r; }; });
+
     function playWithSound(video) {
       const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
       if (soundWanted && !active) { video.muted = true; armSoundUnlock(); } else video.muted = !soundWanted;
