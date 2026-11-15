@@ -287,6 +287,7 @@
     .web-mode .deck-page-head span { font-size: 13px; color: #8a8b91; }
     .web-mode #profileDecksList { justify-content: start; }
     .web-mode #profileDecksList > .col-span-2 { grid-column: 1 / -1; }
+    html.is-app #appUpdateRow { display: flex !important; }
     html.is-app #authAddonLink, html.is-app #installAppRow { display: none !important; }   /* inside the store app there is nothing to install or download */
     /* ===== Installed on a phone: full-height page, notch and home-bar room, no pull-to-refresh ===== */
     html.web-mode, html.web-mode body { overscroll-behavior-y: none; }
@@ -484,6 +485,33 @@
   <style>@keyframes splashPop{0%{opacity:0;transform:scale(.85) translateY(8px)}100%{opacity:1;transform:none}}</style>
   <style>
     /* ===== Phone app (Capacitor) look, like TikTok ===== */
+    html:not(.web-mode) #notifOverlay, html:not(.web-mode) #searchOverlay, html.is-app #notifOverlay, html.is-app #searchOverlay { z-index: 45 !important; }
+    /* ===== Build 3: phone app feed - clean video, controls live in the long-press menu ===== */
+    html.is-app { --sat: max(env(safe-area-inset-top, 0px), 16px); --sab: max(env(safe-area-inset-bottom, 0px), 10px); }
+    html.is-app body { padding-top: var(--sat); padding-bottom: var(--sab); }
+    html.is-app #languageFilterBar { top: var(--sat) !important; }
+    html.is-app #notifOverlay, html.is-app #searchOverlay, html.is-app #adminOverlay, html.is-app #creatorProfileView, html.is-app #thumbEditor { box-sizing: border-box; padding-top: var(--sat); padding-bottom: var(--sab); }
+    html.is-app .fixed.inset-0.items-end { padding-bottom: var(--sab); }
+    html.is-app #feedView .reel-ctl { background: none; height: 0; padding: 0; pointer-events: none; }
+    html.is-app #feedView .reel-ctl > :not(.rc-menuwrap) { display: none !important; }
+    html.is-app #feedView .rc-menuwrap > button { display: none !important; }
+    html.is-app #feedView .rc-menuwrap { position: static; }
+    html.is-app #feedView [id^="feedMenu_"] { position: absolute; left: 12px; right: 12px; bottom: 56px; width: auto; margin: 0; max-height: calc(100vh - 220px); overflow-y: auto; pointer-events: auto; z-index: 60; }
+    html.is-app #feedView .has-ctl > .vsb { bottom: 0; }
+    html.is-app #feedView .has-ctl > .absolute.bottom-6, html.is-app #feedView .has-ctl > .caption-box { margin-bottom: 0; }
+    html.is-app #feedView .tiktok-frame { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    .menu-appctl { display: none; }
+    html.is-app .menu-appctl { display: block; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 4px; padding-bottom: 4px; }
+    .mi-app { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; background: none; border: 0; color: #e2e8f0; font-size: 12px; font-weight: 600; }
+    .mi-app:active { background: #1e293b; }
+    .mi-app > i:first-child, .mi-app > .rc-cc { width: 18px; text-align: center; color: #94a3b8; flex: none; }
+    .mi-app > .rc-cc { color: #fff; }
+    .mi-t { flex: 1; }
+    .mi-sound { color: #94a3b8; font-weight: 700; }
+    .mi-rates { flex-wrap: wrap; }
+    .mi-r { background: #1e293b; border: 0; color: #e2e8f0; border-radius: 8px; padding: 4px 7px; font-size: 11px; font-weight: 700; }
+    .mi-r.on { background: #fe2c55; color: #fff; }
+    #holdInd { position: fixed; top: 78px; left: 50%; transform: translateX(-50%); z-index: 90; background: rgba(0,0,0,.6); color: #fff; font-weight: 800; font-size: 14px; padding: 6px 14px; border-radius: 99px; pointer-events: none; display: none; }
     #homeTabs, #navFriendsBtn { display: none; }
     html.web-mode:not(.is-app) #navActivityBtn { display: none !important; }
     html.is-app #navDeckBtn, html.is-app #navStatsBtn, html.is-app #bellBtn { display: none !important; }
@@ -750,7 +778,7 @@
       <div id="chatScroll" class="chat-scroll"></div>
       <div class="chat-compose">
         <textarea id="chatInput" rows="1" maxlength="2000" placeholder="Send a message..." oninput="chatGrow(this)" onkeydown="chatKey(event)"></textarea>
-        <button type="button" onclick="sendMessage()" title="Send" class="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
+        <button type="button" onmousedown="event.preventDefault()" onclick="sendMessage()" title="Send" class="chat-send"><i class="fa-solid fa-paper-plane"></i></button>
       </div>
     </div>
   </div>
@@ -1548,6 +1576,10 @@
           </div>
           <button onclick="showSettingsPage()" class="w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-sm font-semibold text-slate-200 flex items-center justify-between">
             <span><i class="fa-solid fa-gear mr-2 text-slate-400"></i> Settings and privacy</span>
+            <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
+          </button>
+          <button id="appUpdateRow" onclick="appCheckUpdate(true)" class="w-full text-left px-4 py-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-sm font-semibold text-slate-200 items-center justify-between" style="display:none">
+            <span><i class="fa-solid fa-arrows-rotate mr-2 text-slate-400"></i> Check for app updates<span id="appUpdateStatus" class="block text-xs font-normal text-slate-500 mt-0.5"></span></span>
             <i class="fa-solid fa-chevron-right text-xs text-slate-500"></i>
           </button>
         </div>
@@ -4680,7 +4712,7 @@
       }).join('');
     }
     // ---------- Comments: GIFs (GIPHY) and @mentions ----------
-    const GIPHY_KEY_DEFAULT = '';   // a free GIPHY key can be pasted here to build it into the app; otherwise each device asks for it once
+    const GIPHY_KEY_DEFAULT = 'jlMGsFTgL0UzZbqLOgbkJ9FCMB2SFcrW';   // a free GIPHY key can be pasted here to build it into the app; otherwise each device asks for it once
     function giphyKey() { try { return localStorage.getItem('ankitokGiphyKey') || GIPHY_KEY_DEFAULT; } catch (e) { return GIPHY_KEY_DEFAULT; } }
     let gifTimer = null, gifSeq = 0;
     function gifEl(id) { return document.getElementById(id); }
@@ -5771,17 +5803,30 @@
       const body = ta.value.trim(); if (!body) return;
       if (body.length > MSG_MAX) { showToast('That message is too long (max ' + MSG_MAX + ' letters)'); return; }
       msgSending = true;
+      // show it at once (grey until the server confirms), so nothing seems to freeze
+      const tmpId = 'tmp' + Date.now(), mine = { id: tmpId, sender_id: msgMe(), recipient_id: msgChatWith, body, created_at: new Date().toISOString(), read_at: null };
+      msgItems.push(mine); ta.value = ''; chatGrow(ta); renderChat(true);
+      try { ta.focus(); } catch (e) {}
       let r;
       try { r = await window.supabase.from('messages').insert({ sender_id: msgMe(), recipient_id: msgChatWith, body }).select(); }
       catch (e) { r = { error: { message: String(e && e.message || e) } }; }
       msgSending = false;
       if (r.error) {
-        const m = String(r.error.message || '');
-        showToast(/does not exist|schema cache|42P01/i.test(m) ? 'Messages are not set up yet (run SQL file 28 in Supabase)' : /row-level|policy|permission|violates/i.test(m) ? 'You can message people you follow, or who follow you' : 'Could not send: ' + m, 3500);
+        msgItems = msgItems.filter(m => m.id !== tmpId);
+        if (document.getElementById('chatInput') && !ta.value) { ta.value = body; chatGrow(ta); }
+        renderChat(true);
+        const m = String(r.error.message || ''), raw = ' [' + m.slice(0, 160) + ']';
+        showToast(/policy|permission|not allowed/i.test(m) && !/does not exist|schema cache/i.test(m) ? 'You can message people you follow, or who follow you' + raw
+          : /foreign key/i.test(m) ? 'Could not send: that account was not found' + raw
+          : /schema cache|42P01|PGRST205|relation .* does not exist|table .* does not exist/i.test(m) ? 'The app cannot find the messages table. Run SQL file 30 in Supabase' + raw
+          : 'Could not send: ' + m, 6000);
         return;
       }
-      const row = (r.data && r.data[0]) || { id: 'tmp' + Date.now(), sender_id: msgMe(), recipient_id: msgChatWith, body, created_at: new Date().toISOString(), read_at: null };
-      msgItems.push(row); ta.value = ''; chatGrow(ta); renderChat(true); msgPaint();
+      const row = r.data && r.data[0];
+      if (msgItems.some(m => m.id === tmpId)) msgItems = msgItems.map(m => m.id === tmpId ? (row || m) : m);
+      else if (row && !msgItems.some(m => m.id === row.id)) msgItems.push(row);
+      const seen = new Set(); msgItems = msgItems.filter(m => { const k = String(m.id); if (seen.has(k)) return false; seen.add(k); return true; });
+      renderChat(true); msgPaint();
     }
     async function openNewMessage() {
       msgPicker = true; msgChatWith = null;
@@ -5873,6 +5918,77 @@
       } catch (e) {}
     }
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
+
+    // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
+    const APP_BUILD = 7;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    let appUpdateInfo = null;
+    async function appCheckUpdate(manual) {
+      const st = document.getElementById('appUpdateStatus');
+      if (manual && st) st.textContent = 'Checking...';
+      try {
+        const r = await fetch(ADDON_BASE + 'app-latest.json?t=' + Date.now(), { cache: 'no-store' });
+        const j = await r.json();
+        if (j && j.file && Number(j.build) > APP_BUILD) {
+          appUpdateInfo = j;
+          if (st) st.textContent = 'Update available: ' + (j.version || ('build ' + j.build));
+          appUpdateOpen(); return true;
+        }
+        if (st) st.textContent = 'You have the newest version (build ' + APP_BUILD + ')';
+        if (manual) showToast('AnkiTok is up to date', 2000);
+      } catch (e) {
+        if (st) st.textContent = 'Could not check. Are you online?';
+        if (manual) showToast('Could not check for updates', 2500);
+      }
+      return false;
+    }
+    function appUpdateOpen() {
+      const j = appUpdateInfo; if (!j) return;
+      let d = document.getElementById('appUpdateSheet');
+      if (!d) { d = document.createElement('div'); d.id = 'appUpdateSheet'; d.className = 'fixed inset-0 z-[70] bg-black/80 flex items-center justify-center p-5'; document.body.appendChild(d); }
+      const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      d.innerHTML = '<div class="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-2xl p-5 text-center space-y-3">'
+        + '<div class="text-lg font-black text-white">New AnkiTok update</div>'
+        + '<div class="text-xs text-slate-400">' + esc(j.version ? 'Version ' + j.version : 'Build ' + j.build) + '</div>'
+        + (j.notes ? '<div class="text-sm text-slate-300 text-left whitespace-pre-line">' + esc(j.notes) + '</div>' : '')
+        + '<div id="appUpdMsg" class="text-xs text-slate-500">Tap Download. When it finishes, Android shows an Install screen: tap Install. Your login and data stay.</div>'
+        + '<button id="appUpdBtn" onclick="appUpdateDownload()" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold">Download update</button>'
+        + '<button onclick="document.getElementById(\'appUpdateSheet\').remove()" class="w-full py-2 text-sm text-slate-400">Later</button></div>';
+    }
+    function appUpdater() {
+      try { const C = window.Capacitor; if (!C) return null; return (C.registerPlugin ? C.registerPlugin('AppUpdater') : C.Plugins && C.Plugins.AppUpdater) || null; } catch (e) { return null; }
+    }
+    function appUpdMsg(t, btnText, disabled) {
+      const m = document.getElementById('appUpdMsg'), b = document.getElementById('appUpdBtn');
+      if (m && t != null) m.textContent = t;
+      if (b) { if (btnText != null) b.textContent = btnText; b.disabled = !!disabled; b.style.opacity = disabled ? '.6' : '1'; }
+    }
+    async function appUpdateDownload() {
+      const j = appUpdateInfo; if (!j) return;
+      const url = ADDON_BASE + j.file, U = appUpdater();
+      const viaBrowser = () => { try { window.open(url, '_blank'); } catch (e) { location.href = url; } };
+      if (!U || !U.downloadAndInstall) { viaBrowser(); return; }   // an older build without the in-app installer
+      try {
+        const ok = await U.canInstall();
+        if (!ok || ok.allowed === false) {
+          appUpdMsg('Android needs your OK once. Tap the button, switch on "Allow from this source" for AnkiTok, then come back and tap Download again.', 'Open the Android setting', false);
+          document.getElementById('appUpdBtn').onclick = async () => { try { await U.openInstallSettings(); } catch (e) {} document.getElementById('appUpdBtn').onclick = appUpdateDownload; appUpdMsg(null, 'Download update', false); };
+          return;
+        }
+        appUpdMsg('Downloading...', 'Downloading 0%', true);
+        let h = null;
+        try { h = await U.addListener('progress', (e) => appUpdMsg(null, 'Downloading ' + (e && e.percent != null ? e.percent : 0) + '%', true)); } catch (e) {}
+        await U.downloadAndInstall({ url });
+        try { if (h && h.remove) h.remove(); } catch (e) {}
+        appUpdMsg('Now tap Install on the Android screen.', 'Download update', false);
+      } catch (e) {
+        appUpdMsg('Could not download here. Opening the browser instead.', 'Download update', false);
+        viaBrowser();
+      }
+    }
+    (function () {
+      if (!document.documentElement.classList.contains('is-app')) return;
+      setTimeout(() => { appCheckUpdate(false); }, 4000);
+    })();
 
     // ---------- Saved: cards and decks you keep, and the one Anki deck they sync into ----------
     let savedPostIds = new Set(), savedDecks = [], savedAnkiDeck = '', savedSub = 'cards', savedBusy = false, savedExtra = {};
@@ -6613,10 +6729,16 @@
               <button onclick="toggleFeedAnswer('${video.id}', this)" title="Subtitles" class="rc-btn"><span class="rc-cc">CC</span></button>
               ${rcSoundHTML()}
 
-              <div class="relative">
+              <div class="relative rc-menuwrap">
                 <button onclick="toggleFeedMenu('${video.id}', event)" title="More" class="rc-btn"><i class="fa-solid fa-ellipsis"></i></button>
                 <div id="feedMenu_${video.id}" class="hidden absolute bottom-full right-0 mb-2 w-52 bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-1.5 z-30">
                   <div class="menu-rating"><i class="fa-solid fa-shield-halved"></i><span>Rating</span><b>${escapeHTML(ratingBadgeText(video.rating))}</b></div>
+                  <div class="menu-appctl">
+                    <button type="button" onclick="toggleFeedAnswer('${video.id}', this)" class="mi-app"><span class="rc-cc">CC</span><span class="mi-t">Subtitles</span></button>
+                    <button type="button" onclick="menuSound(this)" class="mi-app"><i class="fa-solid fa-volume-high"></i><span class="mi-t">Sound</span><b class="mi-sound"></b></button>
+                    <div onclick="toggleAutoScroll(event)" class="mi-app"><i class="fa-solid fa-forward"></i><span class="mi-t">Auto scroll</span><span class="rc-sw ${autoScroll ? 'on' : ''}"><i></i></span></div>
+                    <div class="mi-app mi-rates"><i class="fa-solid fa-gauge-high"></i><span class="mi-t">Speed</span>${REEL_RATES.map(r => `<button type="button" class="mi-r ${r === reelRate ? 'on' : ''}" data-r="${r}" onclick="setReelRate(${r}, event)">${rateLabel(r)}</button>`).join('')}</div>
+                  </div>
                   ${subOptionsHTML(parseTiming(video.subtitle_timing), video.romaji, video.language)}
                   <button onclick="${priv ? `downloadCardVideo('${video.id}')` : `downloadFeedVideo('${video.id}')`}" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs font-semibold text-slate-200"><i class="fa-solid fa-download mr-2 text-slate-400"></i>Download video</button>
                   ${currentUser && String(video.author_id) === String(currentUser.id) ? `
@@ -6719,7 +6841,7 @@
     function paintFeedCc(id) {
       const card = document.getElementById('feedCard_' + id); if (!card) return;
       const on = card.dataset.hasTiming === '1' ? card.dataset.cc === '1' : !document.getElementById('feedAnswer_' + id).classList.contains('hidden');
-      const sp = card.querySelector('button[onclick^="toggleFeedAnswer"] span'); if (sp) sp.classList.toggle('bg-indigo-600', on);
+      card.querySelectorAll('button[onclick^="toggleFeedAnswer"] span.rc-cc').forEach(sp => sp.classList.toggle('bg-indigo-600', on));
     }
 
     function toggleFeedMenu(id, event) {
@@ -7914,6 +8036,7 @@
       reelRate = r; try { localStorage.setItem('ankitok_rate', String(r)); } catch (x) {}
       document.querySelectorAll('video.tiktok-video').forEach(v => { v.defaultPlaybackRate = r; v.playbackRate = r; });
       document.querySelectorAll('.rc-ratebtn').forEach(b => { b.textContent = rateLabel(r); });
+      document.querySelectorAll('.mi-r').forEach(b => b.classList.toggle('on', Number(b.dataset.r) === r));
       document.querySelectorAll('.rc-ratemenu button').forEach(b => b.classList.toggle('on', Number(b.dataset.r) === r));
       document.querySelectorAll('.rc-ratemenu').forEach(m => m.classList.add('hidden'));
     }
@@ -7953,6 +8076,7 @@
     try { soundWanted = localStorage.getItem('ankitok_sound') !== '0'; } catch (e) {}
     function soundPaint(video) {
       const card = video.closest('.tiktok-frame, .reel-card'); if (!card) return;
+      card.querySelectorAll('.mi-sound').forEach(b => { b.textContent = video.muted ? 'Off' : 'On'; });
       card.querySelectorAll('[onclick^="toggleAudio"]').forEach(b => { b.innerHTML = video.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high text-indigo-400"></i>'; });
     }
     function armSoundUnlock() {
@@ -7976,6 +8100,105 @@
       if (video.paused) video.play(); else video.pause();
     }
 
+
+    // ---------- Phone app: hold the video. Middle = menu, right edge = fast forward, left edge = rewind ----------
+    (function () {
+      if (!document.documentElement.classList.contains('is-app')) return;
+      let st = null, swallow = 0;
+      const ind = document.createElement('div'); ind.id = 'holdInd'; document.body.appendChild(ind);
+      function endHold() {
+        if (!st) return; clearTimeout(st.t); clearInterval(st.iv);
+        if (st.mode === 'ff') { try { st.v.playbackRate = reelRate; } catch (e) {} }
+        ind.style.display = 'none'; st = null;
+      }
+      function startHold() {
+        if (!st) return; const v = st.v, x = st.x;
+        if (x > 0.7 || x < 0.3) { st.mode = 'ff'; v.playbackRate = 2; if (v.paused) v.play().catch(() => {}); ind.textContent = '2x  \u25B6\u25B6'; ind.style.display = 'block'; }
+        else {
+          st.mode = 'menu';
+          const card = v.closest('.reel-card'); const id = card ? String(card.id).replace(/^feedCard_/, '') : '';
+          const m = id && document.getElementById('feedMenu_' + id);
+          if (m) { document.querySelectorAll('[id^="feedMenu_"]').forEach(o => { if (o !== m) o.classList.add('hidden'); }); m.classList.remove('hidden'); }
+        }
+        try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+      }
+      document.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const v = e.target && e.target.closest && e.target.closest('#feedView video.tiktok-video'); if (!v || document.body.classList.contains('cmt-m')) return;
+        const r = v.getBoundingClientRect();
+        endHold(); st = { v, x: (e.clientX - r.left) / r.width, x0: e.clientX, y0: e.clientY, mode: null, wasPlaying: !v.paused };
+        st.t = setTimeout(startHold, 450);
+      }, true);
+      document.addEventListener('pointermove', (e) => {
+        if (st && !st.mode && (Math.abs(e.clientX - st.x0) > 12 || Math.abs(e.clientY - st.y0) > 12)) endHold();
+      }, true);
+      const up = () => { if (st && st.mode) swallow = Date.now() + 300; endHold(); };
+      document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+      document.addEventListener('click', (e) => { if (Date.now() < swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
+      document.addEventListener('contextmenu', (e) => { if (e.target && e.target.closest && e.target.closest('#feedView .tiktok-frame')) e.preventDefault(); }, true);
+      // one-time hint
+      try { if (!localStorage.getItem('ankitok_holdhint')) { localStorage.setItem('ankitok_holdhint', '1'); setTimeout(() => showToast('Tip: hold the video for the menu. Hold the left or right edge to fast forward.', 5000), 6000); } } catch (e) {}
+    })();
+
+
+    // ---------- Home: swipe left / right to switch between For You and Following ----------
+    (function () {
+      let sx = 0, sy = 0, st = 0, on = false;
+      document.addEventListener('touchstart', (e) => {
+        on = false; if (e.touches.length !== 1) return;
+        const t = e.target; if (!t || !t.closest || !t.closest('#feedView') || t.closest('.vsb, input, textarea, button, a, [id^="feedMenu_"], .more-deck-btn, .word-tag')) return;
+        const ht = document.getElementById('homeTabs'); if (!ht || ht.offsetParent === null || feedOverride || document.body.classList.contains('cmt-m')) return;
+        sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); on = true;
+      }, { passive: true });
+      document.addEventListener('touchend', (e) => {
+        if (!on) return; on = false;
+        const t = e.changedTouches[0]; if (!t) return;
+        const dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - st > 900) return;
+        if (dx < 0 && !feedFollowingOnly) openFollowingFeed();
+        else if (dx > 0 && feedFollowingOnly) openForYou();
+      }, { passive: true });
+    })();
+
+
+    // ---------- Phone app: the Android Back button steps back inside the app instead of closing it ----------
+    (function () {
+      if (!document.documentElement.classList.contains('is-app')) return;
+      const isOpen = (id) => { const e = document.getElementById(id); return !!e && !e.classList.contains('hidden'); };
+      function appBack() {
+        const menu = document.querySelector('[id^="feedMenu_"]:not(.hidden)'); if (menu) { menu.classList.add('hidden'); return true; }
+        const upd = document.getElementById('appUpdateSheet'); if (upd) { upd.remove(); return true; }
+        for (const id of ['wordModal', 'postDeleteSheet', 'reportSheet', 'awardModal', 'savedNameSheet', 'verifySheet', 'getAddonSheet', 'avatarCropSheet', 'createDeckModal', 'deckPicker', 'ratingSheet', 'postEditSheet', 'handwritingSheet', 'deckGearSheet', 'cpViewer']) {
+          if (isOpen(id)) { if (id === 'getAddonSheet') closeGetAddon(); else document.getElementById(id).classList.add('hidden'); return true; }
+        }
+        if (isOpen('commentsSheet')) { closeComments(); return true; }
+        if (isOpen('settingsSheet')) { closeSettingsSheet(); return true; }
+        if (isOpen('thumbEditor')) { document.getElementById('thumbEditor').classList.add('hidden'); return true; }
+        if (isOpen('creatorProfileView')) { closeCreatorProfile(); return true; }
+        if (isOpen('searchOverlay')) { closeSearch(); return true; }
+        if (isOpen('notifOverlay')) { inboxBack(); return true; }
+        if (isOpen('adminOverlay')) { document.getElementById('adminOverlay').classList.add('hidden'); return true; }
+        if (feedOverride || deckOverride) { closeReelOverride(); return true; }
+        if (document.getElementById('feedView').classList.contains('hidden')) { switchTab('feed'); return true; }
+        if (feedFollowingOnly) { openForYou(); return true; }
+        return false;
+      }
+      let exitAt = 0;
+      const arm = () => { try { history.pushState({ ak: 'armed' }, ''); } catch (e) {} };
+      try { history.replaceState({ ak: 'base' }, ''); } catch (e) {}
+      arm();
+      window.addEventListener('popstate', () => {
+        let done = false; try { done = appBack(); } catch (e) {}
+        if (done) { arm(); return; }
+        if (Date.now() - exitAt < 2500) {
+          const U = appUpdater(); if (U && U.exitApp) { try { U.exitApp(); } catch (e) {} }
+          return;   // without the helper, the next Back press leaves the app on its own
+        }
+        exitAt = Date.now(); showToast('Press back again to exit', 2000); arm();
+      });
+    })();
+
+    function menuSound(btn) { toggleAudio(btn); }
     function toggleAudio(btn) {
       const cardElem = btn.closest('.tiktok-frame, .reel-card');
       const video = cardElem.querySelector('video');
