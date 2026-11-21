@@ -6415,7 +6415,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 52;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 54;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
@@ -7198,13 +7198,18 @@
 
     // ---------- Paid tiers: PayPal subscriptions (the server function "paypal" does the checking) ----------
     const PAYPAL_CLIENT_ID = 'AbGwiL1hvf8XnCcQ9Bi4d5I_O6vxi87l1betUPk2RbRip_mCElfRxcKf5-uySGVrhBqfh8GoN0_LxJap';
+    const WEB_SITE_URL = '';   // the public web address of AnkiTok, e.g. 'https://your-site.vercel.app'. When set, the app offers a button to open it
     let paypalSdk = null;
-    function loadPaypalSdk() {
-      if (window.paypal && window.paypal.Buttons) return Promise.resolve(window.paypal);
-      if (paypalSdk) return paypalSdk;
+    let paypalSdkId = '';
+    function loadPaypalSdk(clientId) {
+      clientId = clientId || PAYPAL_CLIENT_ID;   // the server tells us which Client ID (sandbox or live) matches its secret
+      if (window.paypal && window.paypal.Buttons && paypalSdkId === clientId) return Promise.resolve(window.paypal);
+      if (window.paypal && window.paypal.Buttons && !paypalSdkId) return Promise.resolve(window.paypal);
+      if (paypalSdk && paypalSdkId === clientId) return paypalSdk;
+      paypalSdkId = clientId;
       paypalSdk = new Promise((resolve, reject) => {
         const s = document.createElement('script');
-        s.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(PAYPAL_CLIENT_ID) + '&vault=true&intent=subscription&currency=USD';
+        s.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(clientId) + '&vault=true&intent=subscription&currency=USD';
         s.onload = () => resolve(window.paypal); s.onerror = () => { paypalSdk = null; reject(new Error('Could not load PayPal. Check your connection.')); };
         document.head.appendChild(s);
       });
@@ -7231,9 +7236,14 @@
         <div class="text-[11px] text-slate-400 mt-1">Billed monthly in US dollars. You can cancel any time from this sheet.</div>
         <div id="mjPayBox" class="mt-3 text-xs text-slate-400">Getting PayPal ready…</div>
         <button type="button" onclick="paintMjTiers()" class="mt-3 text-xs font-bold text-slate-400 underline">Back to tiers</button></div>`;
+      if (document.documentElement.classList.contains('is-app') || !window.WEB_MODE) {   // PayPal's pop-up does not work inside the Android app or the Anki add-on yet
+        document.getElementById('mjPayBox').innerHTML = '<div class="text-sm text-slate-200 font-bold">Subscribe on the AnkiTok website</div><div class="text-xs text-slate-400 mt-1">Payments open in a pop-up, which only works in a web browser. Open AnkiTok in your browser, log in with this same account and join this tier there. Your membership then shows up here too.</div>'
+          + (WEB_SITE_URL ? '<button type="button" onclick="window.open(\'' + WEB_SITE_URL + '\', \'_blank\')" class="mt-3 w-full py-2.5 rounded-xl text-sm font-bold bg-amber-500 text-slate-950">Open the website</button>' : '');
+        return;
+      }
       try {
         const plan = await paypalCall({ action: 'plan', tier_id: tierId });
-        const paypal = await loadPaypalSdk();
+        const paypal = await loadPaypalSdk(plan.client_id);
         const mount = document.getElementById('mjPayBox'); if (!mount) return;
         mount.textContent = ''; 
         paypal.Buttons({
