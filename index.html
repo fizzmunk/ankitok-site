@@ -2269,7 +2269,7 @@
         try { window.saveAccountSession && window.saveAccountSession(session); } catch (e) {}
         document.getElementById('authOverlay').classList.add('hidden');
         // Coming back to the tab makes the sign-in library say "signed in" again: that must not rebuild the feed (it restarted the videos)
-        if (window.__setupUserId === session.user.id && event !== 'USER_UPDATED') return;
+        if (window.__setupUserId === session.user.id) return;
         window.__setupUserId = session.user.id;
         setupUserSession(session.user);
         setTimeout(() => { try { overlayResume(); } catch (e) {} }, 400);
@@ -3976,13 +3976,26 @@
     }
     // Deck visibility for decks that live only in AnkiTok (Anki decks keep theirs in the add-on settings)
     function cloudVisKey() { return 'ankitok_cloud_vis_' + (currentUser ? currentUser.id : ''); }
-    function cloudVisMap() { try { return JSON.parse(localStorage.getItem(cloudVisKey()) || '{}'); } catch (e) { return {}; } }
-    function setCloudVis(name, v) { const m = cloudVisMap(); m[name] = v; try { localStorage.setItem(cloudVisKey(), JSON.stringify(m)); } catch (e) {} }
+    // The public/private setting of a deck is kept on this device AND on the account, so the website, the app and the add-on all show the same thing
+    function cloudVisLocal() { try { return JSON.parse(localStorage.getItem(cloudVisKey()) || '{}'); } catch (e) { return {}; } }
+    function cloudVisMeta() { try { return (currentUser && currentUser.user_metadata && currentUser.user_metadata.deck_vis) || {}; } catch (e) { return {}; } }
+    function cloudVisMap() { return Object.assign({}, cloudVisLocal(), cloudVisMeta()); }
+    let pushVisT = null;
+    function pushDeckVis(name, v) {
+      try {
+        if (!currentUser || !window.supabase || !name || (v !== 'public' && v !== 'private')) return;
+        const meta = cloudVisMeta(); if (meta[name] === v) return;
+        const next = Object.assign({}, meta); next[name] = v;
+        currentUser.user_metadata = Object.assign({}, currentUser.user_metadata || {}, { deck_vis: next });
+        clearTimeout(pushVisT); pushVisT = setTimeout(() => { try { window.supabase.auth.updateUser({ data: { deck_vis: cloudVisMeta() } }); } catch (e) {} }, 1500);
+      } catch (e) {}
+    }
+    function setCloudVis(name, v) { const m = cloudVisLocal(); m[name] = v; try { localStorage.setItem(cloudVisKey(), JSON.stringify(m)); } catch (e) {} pushDeckVis(name, v); }
     async function deckIsPublicByName(name, cloud) {
       try { const st = await loadDeckStats(); const hit = st.find(d => d.name === name && !!d.cloud === !!cloud) || st.find(d => d.name === name); return !!hit && hit.visibility === 'public'; } catch (e) { return false; }
     }
     async function setDeckVisibilityFor(d, next) {
-      if (d.cloud && !d.synced) setCloudVis(d.name, next); else await ankiRequest("setDeckVisibility", { name: d.name, visibility: next });
+      if (d.cloud && !d.synced) setCloudVis(d.name, next); else { await ankiRequest("setDeckVisibility", { name: d.name, visibility: next }); if (d.synced) pushDeckVis(d.name, next); }
     }
     async function fetchBlob(u) { const r = await fetch(u, /^https?:/.test(u) ? {} : { headers: { 'X-AnkiTok': '1' } }); if (!r.ok) throw new Error('could not read ' + u); return r.blob(); }
     // The online post that belongs to a card (Anki cards are linked by file name, AnkiTok cards by their sentence)
@@ -4066,8 +4079,14 @@
     function cloudDeckNames() { return [...new Set((cloudCards || []).map(c => c.ankiDeck).concat(emptyDecks()))]; }
     // Every deck, in two groups: "ankitok" (made in AnkiTok, or shared both ways) and "anki" (only in Anki).
     // An AnkiTok deck and an Anki deck may have the same name; they only become one when you sync them.
+    let metaFetchedAt = 0;
+    async function refreshVisMeta() {
+      if (!currentUser || !window.supabase || pushVisT || Date.now() - metaFetchedAt < 60000) return; metaFetchedAt = Date.now();
+      try { const r = await window.supabase.auth.getUser(); const u = r && r.data && r.data.user; if (u && u.user_metadata && !pushVisT) currentUser.user_metadata = Object.assign({}, currentUser.user_metadata || {}, { deck_vis: u.user_metadata.deck_vis || {} }); } catch (e) {}
+    }
     async function loadDeckStats() {
       let stats = [], failure = null;
+      await refreshVisMeta();
       try { const got = await ankiRequest("deckStats"); stats = Array.isArray(got) ? got.slice() : []; } catch (e) { failure = e; }
       const cloud = await loadCloudCards();
       const groups = new Map();
@@ -4080,13 +4099,15 @@
         if (linked.includes(d.name) && cloudNames.has(d.name)) {
           d.synced = true; d.section = 'ankitok'; merged.add(d.name);
           if (!d.thumb) d.thumb = ((groups.get(d.name) || []).find(c => c.thumb) || {}).thumb || '';
+          d.thumbVideo = ((groups.get(d.name) || []).find(c => c.video_url) || {}).video_url || '';
+          if (!window.WEB_MODE && d.visibility) pushDeckVis(d.name, d.visibility === 'public' ? 'public' : 'private');
         } else { d.section = 'anki'; d.visibility = 'private'; }
       });
       const cvis = cloudVisMap();
       const blank = { new: 0, learn: 0, due: 0, visibility: 'private', cloud: true, section: 'ankitok', color: '' };
       groups.forEach((cards, name) => {
         if (merged.has(name)) return;
-        stats.push(Object.assign({}, blank, { visibility: cvis[name] === 'public' ? 'public' : 'private', name: name, key: 'cloud:' + name, total: cards.length, all: cards.length, thumb: (cards.find(c => c.thumb) || {}).thumb || '' }));
+        stats.push(Object.assign({}, blank, { visibility: cvis[name] === 'public' ? 'public' : 'private', name: name, key: 'cloud:' + name, total: cards.length, all: cards.length, thumb: (cards.find(c => c.thumb) || {}).thumb || '', thumbVideo: (cards.find(c => c.video_url) || {}).video_url || '' }));
         merged.add(name);
       });
       empties.forEach(name => { if (!merged.has(name)) { stats.push(Object.assign({}, blank, { name: name, key: 'cloud:' + name, total: 0, all: 0, thumb: '' })); merged.add(name); } });
@@ -4354,6 +4375,7 @@
         const hue = [...d.name].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 7);
         const picture = d.thumb
           ? `<img src="${escapeHTML(d.thumb)}" alt="" class="absolute inset-0 w-full h-full object-cover pointer-events-none">`
+          : d.thumbVideo ? `<video src="${escapeHTML(d.thumbVideo)}#t=0.5" preload="metadata" muted playsinline class="absolute inset-0 w-full h-full object-cover pointer-events-none"></video>`
           : `<div class="absolute inset-0 pointer-events-none flex items-center justify-center" style="background:linear-gradient(160deg,hsl(${hue},60%,38%),hsl(${(hue + 50) % 360},55%,20%))"><i class="fa-solid fa-layer-group text-4xl text-white/30"></i></div>`;
         return head + `
         <div onclick="browseDeckCards(${i})" class="relative overflow-hidden rounded-2xl bg-slate-900 cursor-pointer hover:ring-2 hover:ring-pink-500/60 transition" style="aspect-ratio:3/4">
@@ -6458,7 +6480,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 57;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 58;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
