@@ -395,7 +395,31 @@
       html.web-mode #profilePostsList { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 8px !important; }
       html.web-mode #profileDecksList { grid-template-columns: repeat(auto-fill, 200px) !important; gap: 14px !important; justify-content: start; }
       html.web-mode #browseCardsList { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 8px !important; }
+      /* someone else's profile: same wide TikTok-style page as your own */
+      html.web-mode #creatorProfileView { background: #000 !important; left: 244px !important; }
+      html.web-mode.side-collapsed #creatorProfileView { left: 76px !important; }
+      html.web-mode #creatorProfileView > div { max-width: 1180px !important; padding: 20px 32px 80px !important; align-items: stretch !important; }
+      html.web-mode #creatorProfileView > div > div:first-child h1 { display: none; }
+      html.web-mode #creatorProfileView > div > div:first-child { margin-bottom: 8px; }
+      html.web-mode #creatorProfileView > div > .text-left > .flex.gap-4 { gap: 28px !important; }
+      html.web-mode #creatorProfileView > div > .text-left > .flex.gap-4 > div:first-child { width: 168px !important; height: 168px !important; font-size: 56px !important; }
+      html.web-mode #cpName { font-size: 28px; }
+      html.web-mode #cpHandle { font-size: 16px; }
+      html.web-mode #creatorProfileView .text-left > .flex-wrap { font-size: 14px; margin-top: 14px; }
+      html.web-mode #creatorProfileView .text-left > .flex-wrap b { font-size: 17px; }
+      html.web-mode #cpBio { font-size: 15px; max-width: 640px; }
+      html.web-mode #creatorProfileView > div > .w-full.mt-6 { margin-top: 28px; }
+      html.web-mode #creatorProfileView > div > .w-full.mt-6 > .flex.items-center { background: transparent !important; border: 0 !important; border-bottom: 1px solid #25252a !important; border-radius: 0 !important; padding: 0 !important; justify-content: flex-start; }
+      html.web-mode #creatorProfileView [id^="cpTabBtn_"] { flex: 0 0 auto !important; width: auto !important; padding: 12px 34px !important; font-size: 16px !important; border-radius: 0 !important; background: transparent !important; color: #8a8b91 !important; border-bottom: 2px solid transparent; }
+      html.web-mode #creatorProfileView [id^="cpTabBtn_"].bg-indigo-600 { color: #fff !important; border-bottom-color: #fff; }
+      html.web-mode #cpGrid, html.web-mode #cpSearchGrid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 8px !important; }
+      html.web-mode #cpDecks, html.web-mode #cpMemberDecks { grid-template-columns: repeat(auto-fill, 200px) !important; gap: 14px !important; justify-content: start; }
       html.web-mode body { padding-left: 244px; }
+      html.web-mode body > nav > #navSearchBtn { order: -1; background: #1f1f23; border: 1px solid #2a2a30; border-radius: 999px; padding: 12px 18px; margin: 4px 0 12px; }
+      html.web-mode body > nav > #navSearchBtn span { color: #8a8b91; }
+      html.web-mode #navInboxBtn { order: 1; } html.web-mode #navActivityBtn { order: 2; } html.web-mode #navCreateBtn { order: 3; } html.web-mode #navProfileBtn { order: 4; } html.web-mode #navMoreBtn { order: 5; } html.web-mode #sideFollowing { order: 6; }
+      html.web-mode body > header .logo-img { width: 32px !important; height: 41px !important; }
+      html.web-mode body > header span.font-extrabold { font-size: 21px; }
       html.web-mode body > header { position: fixed; left: 0; top: 0; width: 244px; border-bottom: 0 !important; background: #000 !important; }
       html.web-mode body > nav {
         position: fixed; left: 0; top: 56px; bottom: 0; width: 244px; height: auto !important;
@@ -426,13 +450,21 @@
       html.web-mode #feedView .reel-card { background: transparent; padding: 0; box-sizing: border-box; container-type: size; align-items: center; justify-content: center; }
       html.web-mode #feedView .reel-card .tiktok-frame {
         width: min(calc(100cqh * var(--vr, .5625)), 100cqw); height: auto; max-height: none; aspect-ratio: var(--vr, .5625); max-width: none;   /* the frame takes the shape of the video (9:16 until it is known) and shrinks in both directions together */
-        overflow: visible; background: #000; border-radius: 14px; flex: none;
+        overflow: visible; background: #000; border-radius: 0; flex: none;
       }
-      html.web-mode #feedView .reel-card .tiktok-frame > video, html.web-mode #feedView .reel-card .tiktok-frame > .absolute.inset-0 { border-radius: 14px; }
-      html.web-mode /* the buttons sit beside the video, html.web-mode not on top of it */
-      #feedView .reel-card .tiktok-frame > .absolute.right-3.bottom-6 { right: 12px; bottom: 8px; }
+      html.web-mode #feedView .reel-card .tiktok-frame > video, html.web-mode #feedView .reel-card .tiktok-frame > .absolute.inset-0 { border-radius: 0; }
+      html.web-mode #feedView .reel-card, html.web-mode #feedView .reel-card .tiktok-frame, html.web-mode #feedView .reel-card .tiktok-video { border-radius: 0 !important; }
+      /* the buttons sit at the right edge of the feed, beside the video and not on top of it */
+      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3.bottom-6 { right: calc((min(100cqh * var(--vr, .5625), 100cqw) - 100cqw) / 2 + 20px); bottom: 28px; }
+      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 .nav-arrows { position: absolute; left: 50%; bottom: calc(100% + 70px); transform: translateX(-50%); gap: 12px; }
+      html.web-mode #feedView .reel-card .nav-arrow { width: 48px; height: 48px; font-size: 18px; background: rgba(255,255,255,.12); }
+      html.web-mode #feedView .reel-card .nav-arrow:hover { background: rgba(255,255,255,.2); }
       html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 button > span.rounded-full { background: rgba(255,255,255,.12) !important; }
       html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 button > span.rounded-full:hover { background: rgba(255,255,255,.2) !important; }
+      html.web-mode #feedView .reel-card .ab-ico { width: 52px !important; height: 52px !important; font-size: 24px !important; }
+      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 > button[title="See profile"] { width: 52px; height: 52px; }
+      html.web-mode #feedView .reel-card .like-count, html.web-mode #feedView .reel-card [class^="comment-count-"], html.web-mode #feedView .reel-card .btn-label { font-size: 13px !important; font-weight: 700 !important; }
+      html.web-mode #feedView .reel-card .tiktok-frame > .right-20 { right: 16px !important; }
       html.web-mode /* comments: a panel on the right, html.web-mode the video moves over to make room */
       #commentsSheet { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none; left: auto !important; width: 380px; align-items: stretch !important; justify-content: flex-end !important; }
       html.web-mode #commentsSheet > div { pointer-events: auto; max-width: none !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; border-top: 0 !important; border-left: 1px solid #1f2937; background: #0c0c0f !important; }
@@ -549,7 +581,7 @@
     .mi-r.on { background: #fe2c55; color: #fff; }
     #holdInd { position: fixed; top: 78px; left: 50%; transform: translateX(-50%); z-index: 90; background: rgba(0,0,0,.6); color: #fff; font-weight: 800; font-size: 14px; padding: 6px 14px; border-radius: 99px; pointer-events: none; display: none; }
     #homeTabs, #navFriendsBtn { display: none; }
-    html.web-mode:not(.is-app) #navActivityBtn { display: none !important; }
+    html.web-mode:not(.is-app) #bellBtn, html.web-mode:not(.is-app) #topSearchBtn { display: none !important; }
     html.is-app #navDeckBtn, html.is-app #navStatsBtn, html.is-app #bellBtn { display: none !important; }
     html.is-app #navFriendsBtn { display: flex; }
     html.is-app #homeTabs { display: flex; gap: 18px; margin: 0 auto; align-items: center; }
@@ -2236,9 +2268,13 @@
       if (session) {
         try { window.saveAccountSession && window.saveAccountSession(session); } catch (e) {}
         document.getElementById('authOverlay').classList.add('hidden');
+        // Coming back to the tab makes the sign-in library say "signed in" again: that must not rebuild the feed (it restarted the videos)
+        if (window.__setupUserId === session.user.id && event !== 'USER_UPDATED') return;
+        window.__setupUserId = session.user.id;
         setupUserSession(session.user);
         setTimeout(() => { try { overlayResume(); } catch (e) {} }, 400);
       } else {
+        window.__setupUserId = null;
         document.getElementById('authOverlay').classList.remove('hidden');
       }
     });
@@ -6422,7 +6458,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 55;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 57;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
@@ -6853,7 +6889,9 @@
       if (pdBusy || visChanging || !currentUser || Date.now() - pdLast < 20000) return; pdBusy = true; pdLast = Date.now();
       try {
         const stats = await loadDeckStats(); if (!Array.isArray(stats) || !stats.length) { pdBusy = false; return; }
-        const vis = {}; stats.forEach(d => { const k = memberKey(d.name); vis[k] = (vis[k] === 'public' || d.visibility === 'public') ? 'public' : 'private'; });
+        const vis = {}, cv = cloudVisMap();
+        // Only trust a deck's visibility when this device really knows it (a cloud-only deck keeps its setting on one device, so elsewhere it looks private by mistake)
+        stats.forEach(d => { if (d.cloud && !d.synced && cv[d.name] === undefined) return; const k = memberKey(d.name); vis[k] = (vis[k] === 'public' || d.visibility === 'public') ? 'public' : (vis[k] || 'private'); });
         const mine = discoveryPosts.filter(p => String(p.author_id) === String(currentUser.id) && p.deck_name && !visChanging && !isMembershipDeck(p.deck_name) && vis[memberKey(p.deck_name)] === 'private');
         let n = 0, err = '';
         for (const p of mine) { try { await takeDownPost(p); n++; } catch (e) { err = e.message; } }
@@ -8355,7 +8393,7 @@
           const video = entry.target.querySelector('video.tiktok-video');
           if (!video) return;
           if (entry.isIntersecting) playWithSound(video);
-          else video.pause();
+          else { video.pause(); if (window.WEB_MODE) { try { video.currentTime = 0; } catch (e) {} } }   // the website: a video you scrolled away from starts over when you come back
           // a community card counts as watched once you stay on it for a moment
           const wid = String(entry.target.id || '').replace(/^feedCard_/, '');
           if (wid) {
@@ -9697,6 +9735,8 @@
     ['openNotifications', 'openSearch', 'openCreatorProfile', 'openProfileSetup'].forEach(n => { const f = window[n]; if (typeof f === 'function') window[n] = function () { overlayPause(); return f.apply(this, arguments); }; });
     ['closeNotifications', 'closeSearch', 'closeCreatorProfile', 'closeProfileSetup'].forEach(n => { const f = window[n]; if (typeof f === 'function') window[n] = function () { const r = f.apply(this, arguments); overlayResume(); return r; }; });
 
+    document.addEventListener('visibilitychange', () => { try { if (document.hidden) overlayPause(); else overlayResume(); } catch (e) {} });
+    document.addEventListener('play', e => { const v = e.target; if (v && v.tagName === 'VIDEO' && v.classList.contains('tiktok-video') && document.hidden) { v.dataset.heldByOverlay = '1'; try { v.pause(); } catch (x) {} } }, true);
     document.addEventListener('play', e => { const v = e.target; if (v && v.tagName === 'VIDEO' && v.classList.contains('tiktok-video') && overlayCovering()) { v.dataset.heldByOverlay = '1'; try { v.pause(); } catch (x) {} } }, true);
     // A members only card a visitor cannot open is always silent, whatever the sound setting says
     ['play', 'volumechange', 'loadedmetadata'].forEach(ev => document.addEventListener(ev, e => { const v = e.target; if (v && v.tagName === 'VIDEO' && v.closest && v.closest('.mem-locked, .vt-locked') && (!v.muted || v.volume > 0)) { v.muted = true; v.volume = 0; } }, true));
@@ -12532,8 +12572,20 @@
       setInterval(paint, 800);
     })();
 
+
+    // A reel video that starts by itself (autoplay, a reload, a retry) while its card is scrolled out of view is paused again
+    document.addEventListener('play', (e) => {
+      try {
+        const v = e.target; if (!v || v.tagName !== 'VIDEO' || !v.classList.contains('tiktok-video')) return;
+        const card = v.closest('.reel-card'); if (!card || !card.parentElement) return;
+        const c = card.parentElement.getBoundingClientRect(), r = card.getBoundingClientRect();
+        if (!c.height || !r.height) return;   // the whole reel is hidden: leave it to the other rules
+        const vis = Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top);
+        if (vis < r.height * 0.5) v.pause();
+      } catch (err) {}
+    }, true);
     function videoFailed(video) {
-      if (video.hasAttribute('crossorigin') && !video.dataset.coRetry) { video.dataset.coRetry = '1'; video.removeAttribute('crossorigin'); video.load(); const pp = video.play(); if (pp && pp.catch) pp.catch(() => {}); return; }   // the glow needs CORS; if the server refuses, play without it
+      if (video.hasAttribute('crossorigin') && !video.dataset.coRetry) { video.dataset.coRetry = '1'; video.removeAttribute('crossorigin'); video.load(); return; }   // the glow needs CORS; if the server refuses, play without it
       const frame = video.closest('.reel-card, .tiktok-frame') || video.parentElement;
       if (frame.querySelector('.video-error')) return;
       const code = video.error ? video.error.code : '?';
