@@ -449,13 +449,13 @@
       html.web-mode #feedView #reelContainer { max-width: none !important; position: relative; z-index: 1; }
       html.web-mode #feedView .reel-card { background: transparent; padding: 0; box-sizing: border-box; container-type: size; align-items: center; justify-content: center; }
       html.web-mode #feedView .reel-card .tiktok-frame {
-        width: min(calc(100cqh * var(--vr, .5625)), 100cqw); height: auto; max-height: none; aspect-ratio: var(--vr, .5625); max-width: none;   /* the frame takes the shape of the video (9:16 until it is known) and shrinks in both directions together */
+        width: min(calc(100cqh * var(--vr, .5625)), calc(100cqw - 170px)); height: auto; max-height: none; aspect-ratio: var(--vr, .5625); max-width: none;   /* the frame takes the shape of the video (9:16 until it is known) and shrinks in both directions together */
         overflow: visible; background: #000; border-radius: 0; flex: none;
       }
       html.web-mode #feedView .reel-card .tiktok-frame > video, html.web-mode #feedView .reel-card .tiktok-frame > .absolute.inset-0 { border-radius: 0; }
       html.web-mode #feedView .reel-card, html.web-mode #feedView .reel-card .tiktok-frame, html.web-mode #feedView .reel-card .tiktok-video { border-radius: 0 !important; }
       /* the buttons sit at the right edge of the feed, beside the video and not on top of it */
-      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3.bottom-6 { right: calc((min(100cqh * var(--vr, .5625), 100cqw) - 100cqw) / 2 + 20px); bottom: 28px; }
+      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3.bottom-6 { right: calc((min(100cqh * var(--vr, .5625), 100cqw - 170px) - 100cqw) / 2 + 16px); bottom: 28px; }
       html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 .nav-arrows { position: absolute; left: 50%; bottom: calc(100% + 70px); transform: translateX(-50%); gap: 12px; }
       html.web-mode #feedView .reel-card .nav-arrow { width: 48px; height: 48px; font-size: 18px; background: rgba(255,255,255,.12); }
       html.web-mode #feedView .reel-card .nav-arrow:hover { background: rgba(255,255,255,.2); }
@@ -6480,7 +6480,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 58;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 59;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
