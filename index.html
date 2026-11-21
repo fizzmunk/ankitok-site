@@ -735,6 +735,13 @@
     </div>
   </div>
 
+  <div id="earnSheet" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-4" style="z-index:68" onclick="if(event.target===this)closeEarnings()">
+    <div class="w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl bg-slate-900 border border-slate-800 flex flex-col" style="max-height:90vh">
+      <div class="flex items-center justify-between"><div class="text-base font-black text-white">Earnings and payouts</div><button type="button" onclick="closeEarnings()" class="text-slate-400 text-lg px-2">&times;</button></div>
+      <div id="earnBody" class="space-y-3 overflow-y-auto" style="max-height:72vh"><div class="text-xs text-slate-400">Loading…</div></div>
+    </div>
+  </div>
+
   <div id="memberJoinSheet" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-4" style="z-index:67" onclick="if(event.target===this)closeMembershipJoin()">
     <div class="w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl flex flex-col" style="background:linear-gradient(160deg,#292524,#0f172a);border:1px solid rgba(251,191,36,.5);max-height:90vh">
       <div class="flex items-center gap-2"><span class="w-9 h-9 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center"><i class="fa-solid fa-star"></i></span><div class="min-w-0 flex-1"><div class="text-[10px] font-bold text-amber-300">Membership</div><h3 id="mjDeck" class="text-base font-black text-white truncate"></h3></div><button type="button" onclick="closeMembershipJoin()" class="text-slate-400 hover:text-white px-2"><i class="fa-solid fa-xmark"></i></button></div>
@@ -1415,7 +1422,7 @@
 
         <!-- TAB CONTENT 1: DECKS -->
         <div id="profileTabContent_decks" class="space-y-3">
-          <button type="button" id="myTiersBtn" onclick="openTierManager()" class="w-full py-2 rounded-xl border border-amber-500/50 text-amber-300 text-xs font-bold"><i class="fa-solid fa-star mr-1"></i>Membership tiers</button>
+          <div id="myTiersBtn" class="flex gap-2"><button type="button" onclick="openTierManager()" class="flex-1 py-2 rounded-xl border border-amber-500/50 text-amber-300 text-xs font-bold"><i class="fa-solid fa-star mr-1"></i>Membership tiers</button><button type="button" onclick="openEarnings()" class="flex-1 py-2 rounded-xl border border-emerald-500/50 text-emerald-300 text-xs font-bold"><i class="fa-solid fa-wallet mr-1"></i>Earnings</button></div>
           <div id="myMembersBar" onclick="if(!event.target.closest('button'))openMyMembers()" class="hidden flex items-center gap-3 py-3 border-y border-slate-800 cursor-pointer">
             <div class="shrink-0 text-left"><div class="text-sm font-bold text-white">Our members</div><div id="myMembersCount" class="text-[11px] text-slate-400">Thank you, members!</div><div class="text-[11px] font-bold text-amber-300">See everyone</div></div>
             <div id="myMembersFaces" class="flex-1 min-w-0 flex items-center justify-end gap-1.5 overflow-hidden"></div>
@@ -6415,7 +6422,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 54;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 55;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
@@ -7261,6 +7268,51 @@
           onError: (e) => { const m = String((e && e.message) || e); showToast(/Window is closed|popup/i.test(m) ? 'The PayPal window closed before the payment finished. Allow pop-ups for this site and try again. (Pop-ups do not work inside the add-on or the Android app yet, so test on the website.)' : 'PayPal error: ' + m, 8000); },
         }).render('#mjPayBox');
       } catch (e) { const m = document.getElementById('mjPayBox'); if (m) m.innerHTML = '<span class="text-red-300">' + escapeHTML(e.message) + '</span>'; }
+    }
+
+    // ---------- Earnings and payouts (the server function "paypal" keeps the ledger) ----------
+    const money = c => (c < 0 ? '-' : '') + '$' + (Math.abs(c) / 100).toFixed(2);
+    function closeEarnings() { document.getElementById('earnSheet').classList.add('hidden'); }
+    async function openEarnings() {
+      if (!currentUser) return;
+      document.getElementById('earnSheet').classList.remove('hidden');
+      const body = document.getElementById('earnBody'); body.innerHTML = '<div class="text-xs text-slate-400">Loading…</div>';
+      try { earnPaint(await paypalCall({ action: 'earnings' })); }
+      catch (e) { body.innerHTML = '<div class="text-xs text-red-300">' + escapeHTML(e.message) + '</div>'; }
+    }
+    function earnPaint(d) {
+      const body = document.getElementById('earnBody'); if (!body) return;
+      const box = (label, v, sub) => `<div class="flex-1 rounded-2xl bg-slate-800/70 p-3 text-center"><div class="text-[10px] text-slate-400">${label}</div><div class="text-lg font-black text-white">${money(v)}</div>${sub ? '<div class="text-[10px] text-slate-500">' + sub + '</div>' : ''}</div>`;
+      const lines = (d.lines || []).map(x => `<div class="flex justify-between text-[11px] py-1 border-b border-slate-800"><span class="text-slate-400">${escapeHTML(new Date(x.occurred_at).toLocaleDateString())} ${x.kind === 'refund' ? 'refund' : 'payment'}</span><span class="${x.creator_cents < 0 ? 'text-red-300' : 'text-emerald-300'}">${money(x.creator_cents)}</span></div>`).join('');
+      body.innerHTML = `<div class="flex gap-2">${box('Ready to be paid', d.payable_cents)}${box('Held', d.held_cents, 'ready after ' + d.hold_days + ' days')}${box('Paid so far', d.paid_cents)}</div>
+        <div class="text-[11px] text-slate-400">AnkiTok keeps ${escapeHTML(String(d.cut_percent))}% of each payment and PayPal's fee comes off the rest. Payments are held for ${escapeHTML(String(d.hold_days))} days in case of refunds, then paid out by hand.</div>
+        <label class="block text-[11px] text-slate-400">Your PayPal email, where we send your money
+          <input id="earnEmail" type="email" value="${escapeHTML(d.paypal_email || '')}" placeholder="you@example.com" class="w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"></label>
+        <button type="button" onclick="earnSaveEmail()" class="w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 text-sm font-bold">Save PayPal email</button>
+        <div>${lines || '<div class="text-xs text-slate-500">No payments yet.</div>'}</div>
+        ${d.is_admin ? '<div class="border-t border-slate-800 pt-3"><div class="text-sm font-black text-white mb-2">Payouts you owe (admin)</div><div id="earnAdmin" class="text-xs text-slate-400">Loading…</div></div>' : ''}`;
+      if (d.is_admin) earnAdminLoad();
+    }
+    async function earnSaveEmail() {
+      const v = (document.getElementById('earnEmail').value || '').trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { showToast('Enter a valid PayPal email'); return; }
+      const r = await window.supabase.from('creator_payout_methods').upsert({ owner_id: currentUser.id, paypal_email: v, updated_at: new Date().toISOString() }, { onConflict: 'owner_id' });
+      showToast(r.error ? 'Could not save: ' + r.error.message : 'PayPal email saved');
+    }
+    async function earnAdminLoad() {
+      const el = document.getElementById('earnAdmin'); if (!el) return;
+      try {
+        const d = await paypalCall({ action: 'admin_payouts' });
+        if (!d.creators.length) { el.textContent = 'Nobody is owed anything yet.'; return; }
+        el.innerHTML = d.creators.map(c => `<div class="rounded-xl bg-slate-800/60 p-2.5 mb-2"><div class="flex justify-between text-sm"><span class="font-bold text-white">${escapeHTML(c.username)}</span><span class="text-white">${money(c.payable_cents)}</span></div>
+          <div class="text-[10px] text-slate-400">${c.held_cents ? 'Held: ' + money(c.held_cents) + ' · ' : ''}${c.paypal_email ? 'Pay to ' + escapeHTML(c.paypal_email) : 'No PayPal email yet'}</div>
+          ${c.payable_cents > 0 && c.paypal_email ? `<button type="button" onclick="earnMarkPaid('${escapeHTML(String(c.owner_id))}','${escapeHTML(c.username).replace(/'/g, '')}',${c.payable_cents})" class="mt-2 w-full py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">I sent ${money(c.payable_cents)}: mark as paid</button>` : ''}</div>`).join('');
+      } catch (e) { el.innerHTML = '<span class="text-red-300">' + escapeHTML(e.message) + '</span>'; }
+    }
+    async function earnMarkPaid(ownerId, name, cents) {
+      if (!confirm('Mark ' + money(cents) + ' as paid to ' + name + '?\n\nDo this only AFTER you have sent the money in PayPal. This cannot be undone.')) return;
+      try { await paypalCall({ action: 'admin_mark_paid', owner_id: ownerId, note: 'Sent by hand' }); showToast('Marked as paid'); earnAdminLoad(); openEarnings(); }
+      catch (e) { showToast(e.message, 6000); }
     }
     function closeMembershipJoin() { document.getElementById('memberJoinSheet').classList.add('hidden'); }
     async function mjJoin(tierId) {
