@@ -447,27 +447,35 @@
         transition: --amb1 1.1s ease, --amb2 1.1s ease, --amb3 1.1s ease, --amb4 1.1s ease;
       }
       html.web-mode #feedView #reelContainer { max-width: none !important; position: relative; z-index: 1; }
-      html.web-mode #feedView .reel-card { background: transparent; padding: 0; box-sizing: border-box; container-type: size; align-items: center; justify-content: center; }
+      /* the feed: a rounded outer box with the video centred inside it; the buttons, text and timeline are fixed to the box, not to the video */
+      html.web-mode #feedView .reel-card { background: #171517; padding: 0; box-sizing: border-box; container-type: size; align-items: center; justify-content: center; clip-path: inset(10px round 22px); }
       html.web-mode #feedView .reel-card .tiktok-frame {
-        width: min(calc(100cqh * var(--vr, .5625)), 100cqw); height: auto; max-height: none; aspect-ratio: var(--vr, .5625); max-width: none;   /* the frame takes the shape of the video (9:16 until it is known) and shrinks in both directions together */
+        --W: min(calc((100cqh - 20px) * var(--vr, .5625)), calc(100cqw - 20px));   /* as big as fits inside the box */
+        --gx: calc((100cqw - var(--W)) / 2 - 10px);                                /* from the video's side edge out to the box edge */
+        --gy: calc((100cqh - var(--W) / var(--vr, .5625)) / 2 - 10px);             /* from the video's bottom edge down to the box edge */
+        width: var(--W); height: auto; max-height: none; aspect-ratio: var(--vr, .5625); max-width: none;
         overflow: visible; background: #000; border-radius: 0; flex: none;
       }
       html.web-mode #feedView .reel-card .tiktok-frame > video, html.web-mode #feedView .reel-card .tiktok-frame > .absolute.inset-0 { border-radius: 0; }
-      html.web-mode #feedView .reel-card, html.web-mode #feedView .reel-card .tiktok-frame, html.web-mode #feedView .reel-card .tiktok-video { border-radius: 0 !important; }
-      /* the buttons sit at the right edge of the feed, beside the video and not on top of it */
-      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3.bottom-6 { right: calc((min(100cqh * var(--vr, .5625), 100cqw) - 100cqw) / 2 + 20px); bottom: 28px; }
+      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3.bottom-6 { right: calc(var(--gx) * -1 + 22px); bottom: calc(var(--gy) * -1 + 80px); margin-bottom: 0; }
       html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 .nav-arrows { position: absolute; left: 50%; bottom: calc(100% + 70px); transform: translateX(-50%); gap: 12px; }
-      html.web-mode #feedView .reel-card .nav-arrow { width: 48px; height: 48px; font-size: 18px; background: rgba(255,255,255,.12); }
-      html.web-mode #feedView .reel-card .nav-arrow:hover { background: rgba(255,255,255,.2); }
-      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 button > span.rounded-full { background: rgba(255,255,255,.12) !important; }
-      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 button > span.rounded-full:hover { background: rgba(255,255,255,.2) !important; }
-      html.web-mode #feedView .reel-card .ab-ico { width: 52px !important; height: 52px !important; font-size: 24px !important; }
-      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.right-3 > button[title="See profile"] { width: 52px; height: 52px; }
+      html.web-mode #feedView .reel-card .nav-arrow { width: 40px; height: 40px; font-size: 16px; }
+      html.web-mode #feedView .reel-card .ab-ico { background: transparent !important; width: 44px !important; height: 40px !important; border-radius: 0 !important; font-size: 26px !important; filter: drop-shadow(0 1px 3px rgba(0,0,0,.75)); }
+      html.web-mode #feedView .reel-card .ab-ico > i { font-weight: 900 !important; }
+      html.web-mode #feedView .reel-card .ab-ico.text-pink-500 { color: #ffc107 !important; }
       html.web-mode #feedView .reel-card .like-count, html.web-mode #feedView .reel-card [class^="comment-count-"], html.web-mode #feedView .reel-card .btn-label { font-size: 13px !important; font-weight: 700 !important; }
-      html.web-mode #feedView .reel-card .tiktok-frame > .right-20 { right: max(16px, calc(88px - (100cqw - min(100cqh * var(--vr, .5625), 100cqw)) / 2)) !important; }   /* the text keeps clear of the buttons: full width when they sit outside, narrower the closer they get */
+      html.web-mode #feedView .reel-card .tiktok-frame > .absolute.bottom-6.left-4.right-20 { left: calc(var(--gx) * -1 + 26px); right: calc(var(--gx) * -1 + 100px); bottom: calc(var(--gy) * -1 + 80px); margin-bottom: 0; }
+      html.web-mode #feedView .reel-card .tiktok-frame > .vsb { left: calc(var(--gx) * -1 + 12px); right: calc(var(--gx) * -1 + 12px); bottom: calc(var(--gy) * -1 + 52px); }
+      html.web-mode #feedView .reel-card .tiktok-frame > .reel-ctl { left: calc(var(--gx) * -1 + 22px); right: calc(var(--gx) * -1 + 22px); bottom: calc(var(--gy) * -1 + 6px); height: 44px; padding: 0; gap: 16px; background: none; font-size: 15px; font-weight: 600; }
+      html.web-mode #feedView .reel-card .rc-time { font-size: 15px; font-weight: 600; opacity: 1; }
+      html.web-mode #feedView .reel-card .rc-btn { min-width: 36px; height: 36px; font-size: 18px; }
+      html.web-mode #feedView .reel-card .rc-play { font-size: 22px; }
+      html.web-mode #feedView .reel-card .rc-ratebtn { font-size: 16px; }
+      html.web-mode #feedView .reel-card .rc-auto { font-size: 13px; font-weight: 700; }
+      html.web-mode #feedView .reel-card .rc-cc { font-size: 11px; line-height: 16px; padding: 0 4px; }
       html.web-mode /* comments: a panel on the right, html.web-mode the video moves over to make room */
       #commentsSheet { background: transparent !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none; left: auto !important; width: 380px; align-items: stretch !important; justify-content: flex-end !important; }
-      html.web-mode #commentsSheet > div { pointer-events: auto; max-width: none !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; border-top: 0 !important; border-left: 1px solid #1f2937; background: #0c0c0f !important; }
+      html.web-mode #commentsSheet > div { pointer-events: auto; max-width: none !important; width: 100% !important; height: calc(100% - 20px) !important; margin: 10px 10px 10px 0; border-radius: 22px !important; border: 0 !important; background: #1a1a1d !important; }
       html.web-mode body > main, html.web-mode body > #languageFilterBar { transition: margin-right .2s ease; }
       html.web-mode body.comments-open > main, html.web-mode body.comments-open > #languageFilterBar { margin-right: 380px; }
     }
@@ -6480,7 +6488,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 60;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 61;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
@@ -9714,7 +9722,7 @@
       document.querySelectorAll('.reel-ctl').forEach(c => {
         const v = c.parentElement && c.parentElement.querySelector('video.tiktok-video'); if (!v) return;
         const ic = c.querySelector('.rc-play i'); if (ic) ic.className = 'fa-solid ' + (v.paused ? 'fa-play' : 'fa-pause');
-        const t = c.querySelector('.rc-time'); if (t) { const s = fmtVsb(v.currentTime) + ' / ' + fmtVsb(v.duration || 0); if (t.textContent !== s) t.textContent = s; }
+        const t = c.querySelector('.rc-time'); if (t) { const fm = window.WEB_MODE ? (x => { x = Math.max(0, x || 0); return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(Math.floor(x % 60)).padStart(2, '0'); }) : fmtVsb; const s = fm(v.currentTime) + ' / ' + fm(v.duration || 0); if (t.textContent !== s) t.textContent = s; }
       });
       document.querySelectorAll('.post-wrap:not([data-chk])').forEach(w => {
         const d = w.querySelector('.post-desc'), b = w.querySelector('.desc-more'); if (!d || !b || !d.clientWidth) return;
