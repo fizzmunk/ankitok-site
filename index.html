@@ -6589,7 +6589,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 83;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 84;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
@@ -11357,6 +11357,7 @@
       const keys = (Array.isArray(pm.cam) ? pm.cam : []).filter(k => k && isFinite(k.t) && isFinite(k.x) && isFinite(k.y) && isFinite(k.z)).sort((a, b) => a.t - b.t);
       if (!keys.length) return; video._cam = 1;
       video._camR = +pm.car > 0 ? +pm.car : 0;
+      if (video._camR) { const f = video.closest('.tiktok-frame'); if (f) { f.dataset.camR = video._camR; try { frameRatio(video); } catch (e) {} } }
       const paint = () => { camApplyView(video, camView(keys, video.currentTime)); try { if (cardEl._popPaint) cardEl._popPaint(); } catch (e) {} };
       let raf = 0; const loop = () => { paint(); raf = (!video.paused && !video.ended) ? requestAnimationFrame(loop) : 0; };
       video.addEventListener('play', () => { if (!raf) loop(); });
@@ -13728,7 +13729,8 @@
   function frameRatio(v) {
     try {
       const f = v.closest('.tiktok-frame'); if (!f || !v.videoWidth || !v.videoHeight) return;
-      f.style.setProperty('--vr', Math.max(0.43, Math.min(2.33, v.videoWidth / v.videoHeight)).toFixed(4));
+      const r = +f.dataset.camR > 0 ? +f.dataset.camR : v.videoWidth / v.videoHeight;   // a camera window shape from the animation editor sets the frame shape, not the shape of the file
+      f.style.setProperty('--vr', Math.max(0.43, Math.min(2.33, r)).toFixed(4));
     } catch (e) {}
   }
 
