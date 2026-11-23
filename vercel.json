@@ -1,7 +1,29 @@
 {
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/landing",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/landing.html",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
-    { "source": "/", "destination": "/landing.html" },
-    { "source": "/download", "destination": "/landing.html" },
-    { "source": "/app", "destination": "/index.html" }
+    {
+      "source": "/download",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/decks",
+      "destination": "/app.html"
+    }
   ]
 }
