@@ -11,6 +11,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <title>AnkiTok - Language Reels & Spaced Repetition</title>
+  <meta property="og:type" content="website"><meta property="og:site_name" content="AnkiTok"><meta property="og:title" content="AnkiTok - Language Reels & Spaced Repetition"><meta property="og:description" content="Short video cards with subtitles you can tap, and spaced repetition built in."><meta property="og:image" content="https://ankitok.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ankitok.com/og-image.png">
 <meta name="description" content="AnkiTok: learn a language from short video clips with tappable subtitles, keyword breakdowns and spaced repetition.">
 <link rel="canonical" href="https://ankitok.com/app">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -509,12 +510,24 @@
     .ans-cur .sent.cur, .ans-cur.all .sent { display: inline; }
     .ans-cur { margin-top: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(250,204,21,.07); border-left: 3px solid #facc15; }
     .ans-cur .sent.speaking { text-decoration: none; }
+
+    /* breakdown windows: no dimming, faded top and bottom, side borders kept, room left for the like / comment buttons */
+    #wordModal { pointer-events: none; background: transparent; padding: 0 74px 0 8px; }
+    #wordModal .wm-panel { pointer-events: auto; padding: 60px 16px; background: rgba(15,23,42,.92); border-left: 1px solid rgba(255,255,255,.22); border-right: 1px solid rgba(255,255,255,.22); border-radius: 0;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 52px, #000 calc(100% - 52px), transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 52px, #000 calc(100% - 52px), transparent 100%);
+      animation: wmIn .8s ease both; max-height: 78vh; overflow-y: auto; }
+    @keyframes wmIn { from { opacity: 0; } to { opacity: 1; } }
+    #wordModal .wm-panel * { font-size: 10px !important; }
+    #wordModal .wm-panel button { padding: 8px 10px !important; }
+    #wordModal #modalWord { font-size: 24px !important; }
+    #wordModal #modalReading { font-size: 12px !important; }
+    #wordModal #msJp { font-size: 15px !important; }
+    #wordModal .ms-box { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(99,102,241,.22); border: 1px solid rgba(129,140,248,.7); cursor: pointer; }
+    #wordModal .ms-box i { color: #a5b4fc; }
+    .fly-clone { transform-origin: 0 0; }
     .caption-box > div { pointer-events: auto; cursor: pointer; }
     .pop-sub .pop-main, .pop-sub .pop-rm { pointer-events: auto; cursor: pointer; }
     .pop-sub .pop-jp { cursor: pointer; }
-    #wordModal .ws-sent { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:12px; background: rgba(99,102,241,.14); border:1px solid rgba(99,102,241,.35); color:#e2e8f0; font-size:12px; cursor:pointer; }
-    #wordModal .ws-sent i { color:#a5b4fc; }
-    #wordModal .ws-sent.hidden { display:none; }
     .follow-btn.lg{font-size:14px;padding:8px 30px;border-radius:10px}
     .nav-arrow{width:36px;height:36px;border-radius:9999px;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
     .nav-arrow:hover{background:rgba(0,0,0,.75)}
@@ -739,7 +752,7 @@
     html.is-app #savedPanel .sv-segs { margin-bottom: 4px; }
     #friendsView { align-items: center; justify-content: center; text-align: center; color: #94a3b8; padding: 24px; }
   </style>
-  <script>try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.documentElement.classList.add('is-app'); } catch (e) {}</script>
+  <script>try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.documentElement.classList.add('is-app'); if (/[?&]app=1\b/.test(location.search)) document.documentElement.classList.add('is-app'); } catch (e) {}</script>
   <script>/* Phone app: on Android 14 and older the app already sits above the system buttons, so the extra bottom space made a black gap under the menu */
   try { if (document.documentElement.classList.contains('is-app')) { document.documentElement.style.setProperty('--sab', '10px'); } } catch (e) {}</script>
   <script>/* Memberships are on. To switch them off again, set this to false (tests use __MEM_OFF). */ window.MEMBERSHIPS_ENABLED = true && window.__MEM_OFF !== true; document.documentElement.classList.toggle('mem-on', window.MEMBERSHIPS_ENABLED);</script>
@@ -2354,8 +2367,8 @@
       </div>
     </div>
 
-    <div id="wordModal" onclick="if(event.target===this)closeWordModal()" class="fixed inset-0 z-50 bg-black/25 hidden flex items-center justify-center p-4">
-      <div class="w-full max-w-md bg-slate-900/80 border border-slate-700/60 rounded-3xl p-6 space-y-4 shadow-2xl">
+    <div id="wordModal" class="fixed inset-0 z-50 hidden flex items-center justify-center">
+      <div class="wm-panel w-full max-w-md space-y-4">
         <div id="modalWordView" class="space-y-4">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div class="flex items-center space-x-3">
@@ -2364,7 +2377,6 @@
           </div>
         </div>
         <div class="space-y-3">
-          <div id="modalSentRow" class="ws-sent hidden" onclick="playLineClip()"><i class="fa-solid fa-circle-play"></i><span id="modalSentTxt" class="flex-1"></span></div>
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Definition</span>
             <p id="modalDefinition" class="text-sm text-slate-200 mt-0.5 leading-relaxed">---</p>
@@ -2388,10 +2400,10 @@
         </div>
         </div>
         <div id="modalSentView" class="hidden space-y-3">
-          <div id="msJp" onclick="playLineClip()" class="text-xl font-black text-white leading-snug cursor-pointer"></div>
-          <div id="msRo" class="text-sm text-indigo-300 italic leading-snug"></div>
-          <div id="msTr" class="text-sm text-slate-200 leading-snug"></div>
-          <button onclick="playLineClip()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center space-x-2 shadow-lg"><i class="fa-solid fa-volume-high"></i><span>Play sentence</span></button>
+          <div id="msBox" onclick="playLineClip()" title="Play this part of the video" class="ms-box"><i class="fa-solid fa-circle-play"></i><div id="msJp" class="font-black text-white leading-snug"></div></div>
+          <div id="msRo" class="text-indigo-300 italic leading-snug"></div>
+          <div id="msTr" class="text-slate-200 leading-snug"></div>
+          <button onclick="playSentenceVoice()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center space-x-2 shadow-lg"><i class="fa-solid fa-volume-high"></i><span>Play Native Pronunciation</span></button>
         </div>
       </div>
     </div>
@@ -6764,7 +6776,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 88;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 91;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
@@ -8125,7 +8137,7 @@
         const post = list[i];
         showToast('Adding to "' + deckName + '": ' + (i + 1) + ' of ' + list.length, 60000);
         try {
-          const r = await ankiRequest('addPost', { postId: String(post.id), videoUrl: post.video_url, deckName: deckName, multiDeck: true, subtitle: post.subtitles, translation: post.translation, romaji: post.romaji || '', keywords: post.keywords || [], rating: post.rating || '', timing: parseTiming(post.subtitle_timing) });
+          const r = await ankiRequest('addPost', { postId: String(post.id), videoUrl: post.video_url, deckName: deckName, multiDeck: true, subtitle: post.subtitles, translation: post.translation, romaji: post.romaji || '', keywords: post.keywords || [], rating: post.rating || '', timing: parseTiming(post.subtitle_timing), refresh: true });
           if (r && r.status === 'exists') had++; else ok++;
           if (key === 'all') ankiAddedPostIds.add(String(post.id));
         } catch (e) { failed++; lastErr = e.message || String(e); }
@@ -8642,7 +8654,7 @@
             ${(() => { const dn = String(video.deck_name || video.ankiDeck || '').trim(); if (!dn) return ''; const go = !priv && video.author_id && String(video.deck_name || '').trim(); const cls = 'deck-top-pill absolute top-4 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-full glass-panel text-white text-xs font-bold flex items-center space-x-1.5 shadow-lg'; const inner = '<span>📚</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHTML(dn) + '</span>'; return go ? `<button type="button" onclick="openDeckFan('${video.id}')" title="See more cards from ${escapeHTML(dn)}" aria-label="More cards from ${escapeHTML(dn)}" class="${cls}" style="max-width:72%;cursor:pointer">${inner}</button>` : `<div class="${cls} pointer-events-none" style="max-width:72%">${inner}</div>`; })()}
 
             <!-- TikTok-style action column on the right -->
-            <div class="absolute right-3 bottom-6 z-30 flex flex-col items-center space-y-4">
+            <div class="feed-rail absolute right-3 bottom-6 z-30 flex flex-col items-center space-y-4">
               <div class="nav-arrows flex flex-col items-center space-y-2">
                 <button type="button" onclick="feedStep(-1)" title="Previous video (Up arrow)" class="nav-arrow"><i class="fa-solid fa-chevron-up"></i></button>
                 <button type="button" onclick="feedStep(1)" title="Next video (Down arrow)" class="nav-arrow"><i class="fa-solid fa-chevron-down"></i></button>
@@ -13759,7 +13771,6 @@
       document.getElementById('modalExamples').innerHTML = ex.map(e => `<div class="text-xs"><div class="text-slate-100">${escapeHTML(e.t || '')}</div>${e.r ? `<div class="text-indigo-300">${escapeHTML(e.r)}</div>` : ''}${e.tr ? `<div class="text-slate-500">${escapeHTML(e.tr)}</div>` : ''}</div>`).join('');
       document.getElementById('modalWordView').classList.remove('hidden'); document.getElementById('modalSentView').classList.add('hidden');
       sentCtx = null;
-      const sr = document.getElementById('modalSentRow'); sr.classList.add('hidden');
       const tag = (lastWordTag && Date.now() - lastWordTagAt < 800) ? lastWordTag : null;
       const tc = tag ? cardOfEl(tag) : null;
       if (tc && tc.querySelector('video')) {
@@ -13769,11 +13780,9 @@
         if (tm[i]) {
           try { v.pause(); } catch (e) {}
           sentCtx = { card: tc, video: v, line: tm[i], idx: i };
-          document.getElementById('modalSentTxt').textContent = tm[i].text || '';
-          sr.classList.toggle('hidden', !tm[i].text);
         }
       }
-      document.getElementById('wordModal').classList.remove('hidden');
+      showWordModalAnimated(tag, document.getElementById('modalWord'));
     }
 
     function findCardsWithWord() {
@@ -13781,7 +13790,7 @@
       closeWordModal(); openSearch(w.replace(/\s+/g, ''));
     }
     // ---- Sentence window + voice clips (the clip is the video's own audio for that sentence) ----
-    let sentCtx = null, lastWordTag = null, lastWordTagAt = 0;
+    let sentCtx = null, lastWordTag = null, lastWordTagAt = 0, lastSubEl = null, sentSrcEl = null, modalOpenedAt = 0;
     document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('.word-tag'); if (t) { lastWordTag = t; lastWordTagAt = Date.now(); } }, true);
     function cardOfEl(el) { let c = el; while (c && !c._timing) c = c.parentElement; return c || null; }
     function lineAtTime(card, t) {
@@ -13811,22 +13820,55 @@
       try { v.pause(); } catch (e) {}
       sentCtx = { card, video: v, line, idx };
       document.getElementById('msJp').textContent = line.text || '';
+      sentSrcEl = lastSubEl;
       const ro = (card._romaji || [])[idx] || ''; const rEl = document.getElementById('msRo'); rEl.textContent = ro; rEl.style.display = ro ? '' : 'none';
       const tEl = document.getElementById('msTr'); tEl.textContent = line.translation || ''; tEl.style.display = line.translation ? '' : 'none';
       document.getElementById('modalWordView').classList.add('hidden');
       document.getElementById('modalSentView').classList.remove('hidden');
+      showWordModalAnimated(sentSrcEl, document.getElementById('msJp'));
+    }
+    function showWordModalAnimated(src, dest) {
+      modalOpenedAt = Date.now();
       document.getElementById('wordModal').classList.remove('hidden');
+      try {
+        if (!src || !dest) return;
+        const a = src.getBoundingClientRect(), d = dest.getBoundingClientRect();
+        if (!a.width || !d.width) return;
+        const c = src.cloneNode(true); c.removeAttribute('id'); c.classList.add('fly-clone');
+        c.style.cssText = `position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;margin:0;z-index:70;pointer-events:none;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .3s;`;
+        dest.style.visibility = 'hidden'; flyDest = dest;
+        document.body.appendChild(c);
+        const sc = Math.max(.6, Math.min(3, d.height / a.height));
+        requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transform = `translate(${d.left - a.left}px,${d.top - a.top}px) scale(${sc})`; }));
+        setTimeout(() => { dest.style.visibility = ''; flyDest = null; c.style.opacity = '0'; setTimeout(() => c.remove(), 320); }, 560);
+      } catch (e) { if (dest) dest.style.visibility = ''; }
+    }
+    let flyDest = null;
+    async function playSentenceVoice() {
+      const c = sentCtx; if (!c || !c.line) return;
+      activeModalKeywordObj = { word: c.line.text, language: (c.card && c.card._lang) || '', context: '' };
+      return playModalAudio();
     }
     // Tap a subtitle on the video: its sentence opens (the video pauses)
     document.addEventListener('click', (e) => {
       const t = e.target; if (!t.closest || t.closest('.word-tag')) return;
       const el = t.closest('.caption-box > div, .pop-sub'); if (!el) return;
       const card = cardOfEl(el); if (!card) return;
-      e.stopPropagation();
+      e.stopPropagation(); lastSubEl = el;
       openSentenceWindow(card, lineAtTime(card, card.querySelector('video').currentTime));
+    }, true);
+    // The window stays up while you use the like / save buttons; opening the comments, or tapping anywhere else, closes it
+    document.addEventListener('click', (e) => {
+      const m = document.getElementById('wordModal'); if (!m || m.classList.contains('hidden')) return;
+      if (Date.now() - modalOpenedAt < 350) return;
+      const t = e.target; if (!t.closest || t.closest('#wordModal .wm-panel')) return;
+      if (t.closest('button[title="Comments"]')) { closeWordModal(); return; }
+      if (t.closest('.feed-rail')) return;
+      e.stopPropagation(); e.preventDefault(); closeWordModal();
     }, true);
     function closeWordModal() {
       const m = document.getElementById('wordModal'); m.classList.add('hidden');
+      if (flyDest) { flyDest.style.visibility = ''; flyDest = null; }
       const c = sentCtx; sentCtx = null;
       if (c) {   // back to the start of the sentence, playing
         if (c.clipOff) c.clipOff();
@@ -13858,7 +13900,7 @@
         }
         await new Audio(src).play();
       } catch (e) {
-        if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(k.word));   // last resort
+        if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(k.word); try { u.lang = (k.language && googleCode(k.language)) || guessLangCode(k.word); } catch (e2) {} window.speechSynthesis.speak(u); }   // last resort
       }
     }
 
