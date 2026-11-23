@@ -116,6 +116,13 @@
       background: #000;
     }
 
+    /* naturalized subtitles: text placed on the picture by the creator, no grey box unless asked for */
+    .pop-layer { position: absolute; pointer-events: none; z-index: 19; overflow: hidden; }
+    .pop-sub { position: absolute; left: 0; top: 0; max-width: 92%; text-align: center; line-height: 1.15; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .pop-sub .pop-jp { font-size: .6em; font-weight: 600; color: #e5e7eb; opacity: .92; margin-top: .22em; pointer-events: auto; -webkit-text-stroke: 0; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 6px rgba(0,0,0,.6); }
+    .pop-sub .pop-rm { font-size: .5em; font-weight: 500; color: #cbd5e1; opacity: .75; margin-top: .15em; -webkit-text-stroke: 0; text-shadow: 0 1px 3px rgba(0,0,0,.9); }
+    .pop-sub .pop-jp .word-tag { background: none; border: 0; box-shadow: none; padding: 0 .06em; border-radius: 0; font-weight: 800; color: #ff4d6a; cursor: pointer; text-shadow: 0 0 5px #fe2c55, 0 0 11px #fe2c55, 0 1px 2px #000; }
+    .mem-locked .pop-layer { display: none; }
     .glass-panel {
       background: rgba(18, 24, 38, 0.85);
       backdrop-filter: blur(16px);
@@ -186,6 +193,7 @@
     html:not(.web-mode) #languageFilterBar.hidden, html.is-app #languageFilterBar.hidden { display: none !important; }
     html:not(.web-mode) #languageFilterBar > *, html.is-app #languageFilterBar > * { pointer-events: auto; }
     html:not(.web-mode) #currentFeedFilterBtn, html.is-app #currentFeedFilterBtn { background: rgba(0,0,0,.35) !important; border-color: rgba(255,255,255,.2) !important; backdrop-filter: blur(6px); }
+    html:not(.web-mode) #feedView .deck-top-pill, html.is-app #feedView .deck-top-pill { top: calc(var(--sat, env(safe-area-inset-top, 0px)) + 52px) !important; }   /* below the For You / Following tabs */
     html:not(.web-mode) #homeTabs, html.is-app #homeTabs { display: flex !important; position: absolute; left: 50%; top: 9px; transform: translateX(-50%); gap: 20px; margin: 0 !important; }
     html:not(.web-mode) #homeTabs button, html.is-app #homeTabs button { background: none !important; border: 0 !important; border-bottom: 2px solid transparent !important; padding: 6px 2px !important; font-size: 16px !important; font-weight: 800 !important; color: rgba(255,255,255,.6) !important; text-shadow: 0 1px 4px rgba(0,0,0,.8); white-space: nowrap; }
     html:not(.web-mode) #homeTabs button.ht-on, html.is-app #homeTabs button.ht-on { color: #fff !important; border-bottom-color: #fff !important; }
@@ -720,6 +728,7 @@
       <h2 class="text-lg font-black text-white">Welcome to AnkiTok</h2>
       <div class="text-xs text-slate-300 space-y-2 text-left">
         <p><i class="fa-solid fa-hand-pointer text-indigo-400 w-5"></i> <b>Flick to scroll:</b> click and drag the video up or down, or swipe on a touch screen.</p>
+        <p><i class="fa-solid fa-clone text-indigo-400 w-5"></i> <b>More from a deck:</b> tap the deck name at the top of a video to see more cards from that deck.</p>
         <p><i class="fa-solid fa-chevron-up text-indigo-400 w-5"></i> <b>Or use the buttons:</b> the up and down arrows above the profile picture, or the Up / Down keys on your keyboard.</p>
       </div>
       <button onclick="closeWelcomeTip()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white text-xs shadow-lg transition">Got it</button>
@@ -782,7 +791,7 @@
     </div>
   </div>
 
-  <div id="memberJoinSheet" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-4" style="z-index:67" onclick="if(event.target===this)closeMembershipJoin()">
+  <div id="memberJoinSheet" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm hidden flex items-end sm:items-center justify-center p-4" style="z-index:67">
     <div class="w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl flex flex-col" style="background:linear-gradient(160deg,#292524,#0f172a);border:1px solid rgba(251,191,36,.5);max-height:90vh">
       <div class="flex items-center gap-2"><span class="w-9 h-9 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center"><i class="fa-solid fa-star"></i></span><div class="min-w-0 flex-1"><div class="text-[10px] font-bold text-amber-300">Membership</div><h3 id="mjDeck" class="text-base font-black text-white truncate"></h3></div><button type="button" onclick="closeMembershipJoin()" class="text-slate-400 hover:text-white px-2"><i class="fa-solid fa-xmark"></i></button></div>
       <div id="mjWho" class="text-xs text-slate-300"></div>
@@ -1364,6 +1373,14 @@
             <textarea id="creatorTranslationInput" rows="2" oninput="renderTimingRows(); updateLineHint()" placeholder="e.g., I study Japanese every day (one line per subtitle line)" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
             <p id="lineHint" class="hidden mt-1 text-[10px] text-amber-400"></p>
           </div>
+          <div id="creatorPopWrap" class="space-y-1.5">
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none"><input type="checkbox" id="creatorPopOn" onchange="popToggle()" class="rounded accent-pink-500"><span class="font-bold">Naturalized subtitles</span><span class="text-slate-500">(optional: more natural, poppy subtitles that play on the video)</span></label>
+            <p class="text-[10px] text-slate-500 pl-6">Optional. If you do not add naturalized subtitles, the translation above becomes the subtitles of the video: normal subtitles at the bottom of the video in a grey box, with no tappable keywords.</p>
+            <div id="creatorPopBox" class="opacity-40 pointer-events-none space-y-1.5">
+              <textarea id="creatorPopInput" rows="2" disabled oninput="popChanged()" placeholder="e.g., So, schools cry?? One line per subtitle line, same order and timing. Leave a line empty to show nothing there." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
+            </div>
+          </div>
+          <div id="animSectionCreate"></div>
           <div id="creatorDescWrap" class="space-y-2">
             <label class="block text-xs text-slate-400">Description (optional, long ones are fine). Start a word with # to make a hashtag. It is saved with the card and shows once the card is public.
               <textarea id="creatorDescInput" rows="5" maxlength="2200" oninput="updateDescCount()" placeholder="Learning with anime #anime #n5" class="mt-1 block w-full rounded-xl bg-slate-900 border border-slate-800 p-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></textarea>
@@ -1569,24 +1586,11 @@
     </div>
 
     <!-- EDIT / DELETE YOUR POST -->
-    <div id="postEditSheet" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-end justify-center" onclick="if(event.target===this)closePostEdit()">
+    <div id="postEditSheet" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-end justify-center">
       <div class="w-full max-w-md bg-slate-900 border-t border-slate-800 rounded-t-3xl p-5 space-y-3 shadow-2xl max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between">
           <h3 id="peTitle" class="text-sm font-black text-white">Edit your post</h3>
           <button onclick="closePostEdit()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <label class="block text-[11px] font-bold text-slate-400">Subtitle (target language)<textarea id="peSubtitle" rows="2" oninput="if(peKind==='card'||peKind==='cloud')ptRender()" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white resize-none"></textarea></label>
-        <label class="block text-[11px] font-bold text-slate-400">Translation<textarea id="peTranslation" rows="2" oninput="if(peKind==='card'||peKind==='cloud')ptTick()" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white resize-none"></textarea></label>
-        <label id="peRomajiWrap" class="block text-[11px] font-bold text-slate-400"><span id="peReadingLabel">Reading</span> (optional: romaji, pinyin...)<textarea id="peRomaji" rows="2" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white resize-none"></textarea></label>
-        <div id="peTagWrap" class="hidden space-y-2">
-          <label class="block text-[11px] font-bold text-slate-400">Description (long ones are fine, # makes a hashtag)
-            <textarea id="peDescription" rows="5" maxlength="2200" oninput="descThumbs('peDescription')" class="mt-1 block w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></textarea>
-          </label>
-          <div class="desc-tools"><button type="button" class="desc-img-btn" onclick="descPickImage('peDescription')"><i class="fa-regular fa-image"></i> Add picture</button> <button type="button" class="desc-img-btn" onclick="descPickClip('peDescription')"><i class="fa-solid fa-film"></i> Add clip</button><span id="peDescImgs"></span></div>
-          <div id="peLevelRow" class="flex items-center gap-2 text-[11px] text-slate-400">
-            <span class="font-bold">Level tag</span>
-            <select id="peLevel" class="rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs px-2 py-1"><option value="auto">Automatic (estimated)</option><option value="5">#jlpt5</option><option value="4">#jlpt4</option><option value="3">#jlpt3</option><option value="2">#jlpt2</option><option value="1">#jlpt1</option><option value="none">No level</option></select>
-          </div>
         </div>
         <div>
           <div class="text-[11px] font-bold text-slate-400 mb-1">Rating</div>
@@ -1596,6 +1600,29 @@
             <button type="button" data-r="explicit" onclick="peSetRating('explicit')" class="py-2 rounded-xl text-xs font-bold bg-slate-950 border border-slate-800 text-red-400">Explicit</button>
           </div>
         </div>
+          <div data-pe="card" id="peVisBlock" class="space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-400">Who can see this card</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="peVisPrivate" onclick="peSetVis('private')" class="py-2 rounded-xl text-xs font-bold border"><i class="fa-solid fa-lock mr-1"></i>Private (only you)</button>
+              <button type="button" id="peVisPublic" onclick="peSetVis('public')" class="py-2 rounded-xl text-xs font-bold border"><i class="fa-solid fa-earth-americas mr-1"></i>Public feed</button>
+            </div>
+            <div id="peLangRow" class="hidden flex items-center gap-2"><span class="text-[11px] text-slate-400">Language of this card</span><select id="peLangSelect" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-slate-200"></select></div>
+            <div id="peVisNote" class="text-[10px] text-slate-500"></div>
+          </div>
+          <div data-pe="card" class="space-y-1">
+            <div class="text-[11px] font-bold text-slate-400">Deck <span class="font-normal text-slate-500">(type a new name to move this card)</span></div>
+            <input type="text" id="peCardDeck" list="peCardDeckList" maxlength="80" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-indigo-500">
+            <datalist id="peCardDeckList"></datalist>
+          </div>
+        <div data-pe="post" id="peDeckWrap" class="space-y-1"><div class="text-[11px] font-bold text-slate-400">Deck name <span class="font-normal text-slate-500">(people who save this card get a deck with this name)</span></div><input type="text" id="peDeckName" maxlength="80" placeholder="e.g. gyarudeck" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-indigo-500"></div>
+        <div class="text-xs font-bold uppercase tracking-wider text-indigo-400 pt-1">1. Video Clip</div>
+          <div data-pe="card" class="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3">
+            <div class="text-[11px] font-bold text-slate-400">Video</div>
+            <label class="inline-block px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-film mr-1"></i>Replace the video<input type="file" id="peVideoFile" accept="video/*" class="hidden" onchange="peVideoChosen(this)"></label>
+            <button type="button" onclick="peAddShapes()" class="block px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold"><i class="fa-solid fa-shapes mr-1"></i>Add shapes, blur or drawings</button>
+            <div id="peShapesNote" class="hidden text-[10px] text-amber-300"></div>
+            <div id="peVideoNote" class="text-[10px] text-slate-500">A new video keeps the same words, keywords and timing. Check the timing handles afterwards.</div>
+          </div>
         <div class="space-y-1.5">
           <div class="text-[11px] font-bold text-slate-400">Thumbnail</div>
           <div class="flex items-start gap-3">
@@ -1636,34 +1663,9 @@
           </div>
           <div class="text-[10px] text-slate-500">"Frame on screen" takes the picture the video is showing at this moment. "Upload image" uses any picture from your computer.</div>
         </div>
-        <div id="peCardExtras" class="hidden space-y-3">
-          <div class="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3">
-            <div class="text-[11px] font-bold text-slate-400">Video</div>
-            <label class="inline-block px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-film mr-1"></i>Replace the video<input type="file" id="peVideoFile" accept="video/*" class="hidden" onchange="peVideoChosen(this)"></label>
-            <button type="button" onclick="peAddShapes()" class="block px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold"><i class="fa-solid fa-shapes mr-1"></i>Add shapes, blur or drawings</button>
-            <div id="peShapesNote" class="hidden text-[10px] text-amber-300"></div>
-            <div id="peVideoNote" class="text-[10px] text-slate-500">A new video keeps the same words, keywords and timing. Check the timing handles afterwards.</div>
-          </div>
-          <div class="space-y-1">
-            <div class="text-[11px] font-bold text-slate-400">Deck <span class="font-normal text-slate-500">(type a new name to move this card)</span></div>
-            <input type="text" id="peCardDeck" list="peCardDeckList" maxlength="80" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-indigo-500">
-            <datalist id="peCardDeckList"></datalist>
-          </div>
-          <div class="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3">
-            <div class="text-[11px] font-bold text-slate-400">Keywords <span class="font-normal text-slate-500">(word · reading · meaning)</span></div>
-            <div id="peKwList" class="space-y-2"></div>
-            <button type="button" onclick="peKwAdd()" class="text-[11px] font-bold text-indigo-400"><i class="fa-solid fa-plus mr-1"></i>Add a keyword</button>
-          </div>
-          <div id="peVisBlock" class="space-y-1.5">
-            <div class="text-[11px] font-bold text-slate-400">Who can see this card</div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="peVisPrivate" onclick="peSetVis('private')" class="py-2 rounded-xl text-xs font-bold border"><i class="fa-solid fa-lock mr-1"></i>Private (only you)</button>
-              <button type="button" id="peVisPublic" onclick="peSetVis('public')" class="py-2 rounded-xl text-xs font-bold border"><i class="fa-solid fa-earth-americas mr-1"></i>Public feed</button>
-            </div>
-            <div id="peLangRow" class="hidden flex items-center gap-2"><span class="text-[11px] text-slate-400">Language of this card</span><select id="peLangSelect" class="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-slate-200"></select></div>
-            <div id="peVisNote" class="text-[10px] text-slate-500"></div>
-          </div>
-          <div class="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-indigo-400 pt-1">2. Subtitles &amp; Keywords</div>
+        <label class="block text-[11px] font-bold text-slate-400">Subtitle (target language)<textarea id="peSubtitle" rows="2" oninput="if(peKind==='card'||peKind==='cloud')ptRender()" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white resize-none"></textarea></label>
+          <div data-pe="card" class="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3">
             <div class="text-[11px] font-bold text-slate-400">Subtitle timing <span class="font-normal text-slate-500">(one handle per line of the subtitle above)</span></div>
             <div class="flex items-center justify-center gap-3">
               <div class="overflow-hidden rounded-lg bg-black" style="max-width:calc(100% - 3rem)"><video id="ptVideo" playsinline preload="auto" class="block bg-black" style="max-width:100%;max-height:30vh;min-height:4rem;width:auto;height:auto"></video></div>
@@ -1679,9 +1681,35 @@
             </div>
             <div class="flex items-center justify-between text-[10px] text-slate-500"><span id="ptStatus">Drag a number to set when its line appears.</span><span class="shrink-0 ml-2"><button type="button" onclick="pickSubtitleFile('edit','target')" class="underline">Import subtitle file</button> · <button type="button" onclick="pickSubtitleFile('edit','translation')" class="underline">Translation file</button> · <button type="button" onclick="ptSpread()" class="underline">Spread evenly</button> · <button type="button" onclick="ptRemove()" class="underline">Remove timing</button></span></div>
           </div>
+        <label id="peRomajiWrap" class="block text-[11px] font-bold text-slate-400"><span id="peReadingLabel">Reading</span> (optional: romaji, pinyin...)<textarea id="peRomaji" rows="2" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white resize-none"></textarea></label>
+        <label class="block text-[11px] font-bold text-slate-400">Translation<textarea id="peTranslation" rows="2" oninput="if(peKind==='card'||peKind==='cloud')ptTick()" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white resize-none"></textarea></label>
+          <div data-pe="card" class="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3">
+            <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer select-none"><input type="checkbox" id="pePopOn" onchange="pePopToggle()" class="rounded accent-pink-500"><span class="font-bold">Naturalized subtitles</span><span class="text-slate-500">(poppy subtitles that play on the video)</span></label>
+            <p class="text-[10px] text-slate-500 pl-6">Optional. If you do not add naturalized subtitles, the translation above becomes the subtitles of the video: normal subtitles at the bottom of the video in a grey box, with no tappable keywords.</p>
+            <div id="pePopBox" class="opacity-40 pointer-events-none space-y-1.5">
+              <textarea id="pePopInput" rows="2" disabled oninput="pePopChanged()" placeholder="One line per subtitle line, same order and timing. Leave a line empty to show nothing there." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
+              
+            </div>
+          </div>
+          <div data-pe="card" id="animSectionEdit"></div>
+        <div id="peTagWrap" class="space-y-2 opacity-40 pointer-events-none">
+          <label class="block text-[11px] font-bold text-slate-400">Description (long ones are fine, # makes a hashtag)
+            <textarea id="peDescription" rows="5" maxlength="2200" oninput="descThumbs('peDescription')" class="mt-1 block w-full rounded-xl bg-slate-950 border border-slate-800 p-3 text-sm text-slate-100 focus:outline-none focus:border-indigo-500"></textarea>
+          </label>
+          <div class="desc-tools"><button type="button" class="desc-img-btn" onclick="descPickImage('peDescription')"><i class="fa-regular fa-image"></i> Add picture</button> <button type="button" class="desc-img-btn" onclick="descPickClip('peDescription')"><i class="fa-solid fa-film"></i> Add clip</button><span id="peDescImgs"></span></div>
+          <div id="peLevelRow" class="flex items-center gap-2 text-[11px] text-slate-400">
+            <span class="font-bold">Level tag</span>
+            <select id="peLevel" class="rounded-lg bg-slate-950 border border-slate-800 text-slate-200 text-xs px-2 py-1"><option value="auto">Automatic (estimated)</option><option value="5">#jlpt5</option><option value="4">#jlpt4</option><option value="3">#jlpt3</option><option value="2">#jlpt2</option><option value="1">#jlpt1</option><option value="none">No level</option></select>
+          </div>
         </div>
-        <div id="peDeckWrap" class="hidden space-y-1"><div class="text-[11px] font-bold text-slate-400">Deck name <span class="font-normal text-slate-500">(people who save this card get a deck with this name)</span></div><input type="text" id="peDeckName" maxlength="80" placeholder="e.g. gyarudeck" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white outline-none focus:border-indigo-500"></div>
-        <div id="peNote" class="text-[10px] text-slate-500">Changes the online post. The caption timing stays as it was, so keep the same number of lines. Your copy in Anki is not changed.</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-indigo-400 pt-1">3. Keyword Breakdowns</div>
+          <div data-pe="card" class="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3">
+            <div class="text-[11px] font-bold text-slate-400">Keywords <span class="font-normal text-slate-500">(word · reading · meaning)</span></div>
+            <div id="peKwList" class="space-y-2"></div>
+            <button type="button" onclick="peKwAdd()" class="text-[11px] font-bold text-indigo-400"><i class="fa-solid fa-plus mr-1"></i>Add a keyword</button>
+          </div>
+        <div id="peCardExtras" class="hidden"></div>
+        <div id="peNote" class="text-[10px] text-slate-500">Greyed-out options are only for cards. Changes the online post. The caption timing stays as it was, so keep the same number of lines. Your copy in Anki is not changed.</div>
         <button id="peSaveBtn" onclick="savePostEdit()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">Save changes</button>
         <button onclick="peKind==='cloud' ? (closePostEdit(), deleteCloudCard(peCardId)) : peKind==='card' ? confirmDeleteCard(peCardId) : confirmDeletePost(postEditId)" class="w-full py-2.5 rounded-xl bg-slate-950 hover:bg-red-950/60 text-red-400 text-xs font-bold border border-slate-800"><i class="fa-solid fa-trash mr-1.5"></i>Delete post</button>
       </div>
@@ -2019,6 +2047,77 @@
       </div>
     </div>
 
+    <!-- Record sub animation: click on the playing video to put the naturalized subtitles there -->
+    <div id="popEditor" class="fixed hidden bg-slate-950" style="left:0;top:0;right:0;bottom:0;z-index:60;flex-direction:column">
+      <div class="flex items-center justify-between px-4 py-2 border-b border-slate-800">
+        <h2 class="text-sm font-black text-white">Animation</h2>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="popDoUndo()" title="Undo (Ctrl+Z)" class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-slate-200 text-xs"><i class="fa-solid fa-rotate-left"></i></button>
+          <button type="button" onclick="popDoRedo()" title="Redo (Shift+Ctrl+Z)" class="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 text-slate-200 text-xs"><i class="fa-solid fa-rotate-right"></i></button>
+          <button type="button" onclick="closePopEditor()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Done</button>
+        </div>
+      </div>
+      <div class="flex gap-2 px-4 py-2 border-b border-slate-800">
+        <button type="button" id="popTabCam" onclick="popSetTab('cam')" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300"><i class="fa-solid fa-video mr-1"></i>Camera</button>
+        <button type="button" id="popTabSubs" onclick="popSetTab('subs')" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-600 text-white">Subtitles</button>
+      </div>
+      <div class="flex items-center justify-center p-2" style="flex:1 1 0;min-height:8rem;overflow:hidden" onpointerdown="popStageOuterDown(event)" onwheel="popCamWheel(event)">
+        <div id="popStageWrap" data-nds class="relative bg-black select-none" style="max-width:100%;max-height:100%;touch-action:none;cursor:grab" onpointerdown="popStageClick(event)" onpointermove="popStageHover(event)">
+          <video id="popVideo" playsinline class="block bg-black" style="max-width:100%;max-height:calc(100vh - 30rem);min-height:8rem;width:auto;height:auto;pointer-events:none"></video>
+          <div id="popLayer" class="pop-layer"><div id="popSafeLine" style="display:none;position:absolute;left:0;right:0;top:90%;bottom:0;border-top:1.5px dashed #fb7185;background:rgba(251,113,133,.14);pointer-events:none"><span style="position:absolute;left:6px;bottom:3px;font-size:10px;font-weight:700;color:#fecdd3;text-shadow:0 1px 2px #000">Viewers see the Show Answer button here, so subtitles cannot go below this line</span></div><div id="popStageText" class="pop-sub"></div><div id="popBase" style="position:absolute;left:4%;right:4%;bottom:7%;text-align:center;line-height:1.25"></div></div>
+          <div id="popSubBox" style="display:none;position:absolute;z-index:25;cursor:move;box-sizing:border-box;touch-action:none;border:1.5px solid transparent" onpointerdown="popSubBoxDown(event)"><div class="pop-sh" onpointerdown="popSubHandleDown(event)" style="position:absolute;left:-7px;top:-7px;width:14px;height:14px;background:#fff;border:2px solid #f43f5e;border-radius:3px;cursor:nwse-resize;box-sizing:border-box;display:none"></div><div class="pop-sh" onpointerdown="popSubHandleDown(event)" style="position:absolute;right:-7px;top:-7px;width:14px;height:14px;background:#fff;border:2px solid #f43f5e;border-radius:3px;cursor:nesw-resize;box-sizing:border-box;display:none"></div><div class="pop-sh" onpointerdown="popSubHandleDown(event)" style="position:absolute;left:-7px;bottom:-7px;width:14px;height:14px;background:#fff;border:2px solid #f43f5e;border-radius:3px;cursor:nesw-resize;box-sizing:border-box;display:none"></div><div class="pop-sh" onpointerdown="popSubHandleDown(event)" style="position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#fff;border:2px solid #f43f5e;border-radius:3px;cursor:nwse-resize;box-sizing:border-box;display:none"></div></div>
+          <div id="popCamBox" style="display:none;position:absolute;border:2px solid #fff;box-shadow:0 0 0 999px rgba(0,0,0,.55);pointer-events:none;z-index:3;box-sizing:border-box"><div class="pop-h" onpointerdown="popCamHandleDown(event)" style="position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px;background:#fff;border:2px solid #f43f5e;border-radius:3px;pointer-events:auto;cursor:nwse-resize;box-sizing:border-box"></div><div class="pop-h" onpointerdown="popCamHandleDown(event)" style="position:absolute;right:-14px;top:0;width:14px;height:14px;margin:-7px;background:#fff;border:2px solid #f43f5e;border-radius:3px;pointer-events:auto;cursor:nesw-resize;box-sizing:border-box"></div><div class="pop-h" onpointerdown="popCamHandleDown(event)" style="position:absolute;left:0;bottom:-14px;width:14px;height:14px;margin:-7px;background:#fff;border:2px solid #f43f5e;border-radius:3px;pointer-events:auto;cursor:nesw-resize;box-sizing:border-box"></div><div class="pop-h" onpointerdown="popCamHandleDown(event)" style="position:absolute;right:-14px;bottom:-14px;width:14px;height:14px;margin:-7px;background:#fff;border:2px solid #f43f5e;border-radius:3px;pointer-events:auto;cursor:nwse-resize;box-sizing:border-box"></div><div id="popCamCross" style="position:absolute;left:50%;top:50%;width:0;height:0"><div style="position:absolute;left:-16px;top:-.5px;width:32px;height:1px;background:#fff;box-shadow:0 0 2px #000,0 0 2px #000"></div><div style="position:absolute;top:-16px;left:-.5px;height:32px;width:1px;background:#fff;box-shadow:0 0 2px #000,0 0 2px #000"></div><div style="position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 2px #000"></div></div></div>
+          <div id="popRecBadge" class="hidden absolute top-2 left-2 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black"><i class="fa-solid fa-circle mr-1"></i>REC</div>
+          <div id="popHiddenBadge" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-700/90 text-white text-[10px] font-bold"><i class="fa-solid fa-eye-slash mr-1"></i>Subtitles hidden here</div>
+        </div>
+      </div>
+      <div id="popCamBar" class="px-4 pt-1.5 pb-1 space-y-1.5 relative bg-slate-950" style="z-index:5;flex-shrink:0">
+        <div id="popRatioRow" class="flex items-center gap-2"><span class="w-10 shrink-0 text-[10px] text-slate-400">Window</span><div id="popRatioChips" class="flex-1 grid grid-cols-8 gap-1"></div><button type="button" onclick="popCamReset()" title="Put the window back in the middle at full size" class="shrink-0 px-2 py-1 rounded-md text-[10px] font-bold border bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"><i class="fa-solid fa-crosshairs mr-1"></i>Reset window</button></div>
+        <div class="flex items-center gap-2"><span class="w-10 shrink-0 text-[10px] text-slate-400">View</span><input type="range" id="popViewZ" min="0.2" max="1" step="0.05" value="1" oninput="popViewChange(this.value)" class="flex-1 accent-indigo-500"><button type="button" onclick="popViewReset()" title="Back to the normal view" class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold border bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700">Reset view</button></div>
+      </div>
+      <div class="px-4 pb-2 flex items-center gap-2">
+        <button type="button" id="popPlayBtn" onclick="popTogglePlay()" class="w-9 h-9 shrink-0 rounded-full bg-slate-800 border border-slate-700 text-slate-100 text-xs" title="Play or pause (Space)"><i class="fa-solid fa-play"></i></button>
+        <button type="button" id="popRecToggle" onclick="popRecToggle()" class="px-3 h-9 shrink-0 rounded-full bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold"><i class="fa-solid fa-circle mr-1.5"></i><span>Record</span></button>
+        <button type="button" id="popHideBtn" onclick="popHideHere()" class="px-3 h-9 shrink-0 rounded-full bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold" title="Hide the subtitles from this point on. Any later keyframe shows them again (H)"><i class="fa-solid fa-eye-slash mr-1.5"></i><span id="popHideTxt">Hide subs</span></button>
+        <input type="range" id="popScrub" min="0" max="1" step="0.05" value="0" oninput="popScrubTo(this.value, true)" class="flex-1 accent-indigo-500">
+        <span id="popTimeLabel" class="text-[11px] text-slate-400 w-12 text-right">0:00.0</span>
+      </div>
+      <div id="popKfWrap" class="hidden px-4 pb-2">
+        <div class="flex items-center gap-2 flex-wrap mb-1 text-[10px] text-slate-400">
+          <span class="font-bold text-slate-300">Timeline</span>
+          <button type="button" onclick="popKfDelete()" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200 font-bold">Delete</button>
+          <span>The coloured bars are your lines of dialogue. Click a diamond to select it, Shift-click to add more, or drag on empty space to lasso several. Drag to move them, hold Alt or Ctrl while dragging to copy. Ctrl+C, Ctrl+X, Ctrl+V and Delete work on the selection, Ctrl+Z undoes and Shift+Ctrl+Z redoes.</span>
+        </div>
+        <div id="popKfTrack" class="relative bg-slate-900 border border-slate-800 rounded" style="height:26px;touch-action:none;cursor:pointer" onpointerdown="popKfTrackDown(event)"></div>
+      </div>
+      <div id="popCamPanel" class="hidden px-4 pb-4 space-y-2 overflow-y-auto" style="max-height:34vh">
+        <p class="text-[10px] text-slate-500">Drag the white camera box to move it (drag anywhere else to move the preview with the hand tool), drag its corner handles (or use the mouse wheel) to make it smaller to zoom in, or bigger than the video to zoom out. Pick a window shape and use View under the preview to see past the video border. Once your timeline has keyframes, every change you make is kept as a keyframe automatically. Press Record, then hold the mouse button down and drag on the video: the camera follows your mouse. Space pauses and continues. To redo a part, drag the slider back and press Record again: everything after that point is replaced. Tick Preview to see the result. <b>Keyframes:</b> move the slider to a moment, set the camera box how you want it there (drag it, change Zoom) and press Add keyframe here (or K). Do it at another moment too, and the camera glides smoothly from one keyframe to the next.</p>
+        <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
+          <input type="range" id="popCamZoom" min="0.25" max="4" step="0.05" value="1" class="hidden">
+          <select id="popCamRatio" class="hidden"></select>
+          <button type="button" onclick="popCamKey()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px]" title="Keyframe (K)"><i class="fa-solid fa-diamond mr-1.5"></i>Add keyframe here</button>
+          <label class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5"><input type="checkbox" id="popCamCrossOn" checked onchange="document.getElementById('popCamCross').style.display = this.checked ? '' : 'none'" class="rounded accent-pink-500"> Crosshair at the middle of the camera</label>
+          <label class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5"><input type="checkbox" id="popCamStab" onchange="popCamOpts()" class="rounded accent-pink-500"> Stabilizer (smoother, slower camera)</label>
+          <label class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5"><input type="checkbox" id="popCamPrevBox" onchange="popCamPrevChange(this.checked)" class="rounded accent-pink-500"> Preview the result</label>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400"><span id="popCamCount" class="pr-2">No camera movement yet</span><button type="button" onclick="popClearCam()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 font-bold">Clear camera movement</button></div>
+      </div>
+      <div id="popSubsPanel" class="px-4 pb-4 space-y-2 overflow-y-auto" style="max-height:34vh">
+        <p class="text-[10px] text-slate-500">You see the video as viewers will (with your camera movement), and the subtitles go on top. Subtitles cannot go below the red line (the feed's Show Answer button covers that part). Click the subtitles to select them: drag them to where they should go, and drag a corner of the frame to make them bigger or smaller. They stay there until you move them somewhere else, then they jump. Each move is one keyframe where the subtitles jump and then hold (they never glide around). Drag anywhere else on the preview to move the preview around (the hand tool). Press Hide subs (or H) to hide them from this point on: any later keyframe, or Show subs, brings them back. Space pauses and continues. To redo a part, drag the slider back and press Record again: everything after that point is replaced.</p>
+        <div id="popLineList" class="space-y-1"></div>
+        <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
+          <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">Colour <input type="color" id="popColor" oninput="popStyleChange()" class="w-8 h-6 bg-transparent border-0"></label>
+          <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">Outline <input type="color" id="popOutline" oninput="popStyleChange()" class="w-8 h-6 bg-transparent border-0"></label>
+          <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">Font <select id="popFont" onchange="popStyleChange()" class="bg-slate-950 border border-slate-700 rounded-md text-[11px] text-slate-200 px-1.5 py-0.5"><option value="sans">Normal</option><option value="impact">Impact</option><option value="rounded">Rounded</option><option value="serif">Serif</option><option value="hand">Handwritten</option><option value="mono">Typewriter</option></select></label>
+          <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5">Size <input type="range" id="popSize" min="3" max="12" step="0.5" oninput="popStyleChange()" class="w-24 accent-indigo-500"></label>
+          <label class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5"><input type="checkbox" id="popBold" onchange="popStyleChange()" class="rounded accent-pink-500"> Bold</label>
+          <label class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5"><input type="checkbox" id="popBg" onchange="popStyleChange()" class="rounded accent-pink-500"> Grey box behind</label>
+          <input type="checkbox" id="popRom" class="hidden">
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400"><span id="popKeyCount">No placements yet</span><button type="button" onclick="popClearKeys()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 font-bold">Clear all placements</button></div>
+      </div>
+    </div>
+
     <!-- Thumbnail editor: words on the picture -->
     <div id="thumbEditor" class="fixed inset-0 z-50 bg-slate-950/95 hidden overflow-y-auto">
       <div class="max-w-md mx-auto p-4 space-y-3">
@@ -2184,7 +2283,7 @@
       </div>
     </div>
 
-    <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+    <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none" style="z-index:90"></div>
 
   </main>
 
@@ -3958,9 +4057,11 @@
     }
     // Edit sheet: the description / level boxes work for posts, cards and AnkiTok cards. A card keeps them even while it is private.
     let peTagPost = null;   // the online post, when there is one
-    function peTagsHide() { peTagPost = null; document.getElementById('peTagWrap').classList.add('hidden'); }
+    function peGrey(el, on) { if (!el) return; el.classList.toggle('opacity-40', !!on); el.classList.toggle('pointer-events-none', !!on); }
+    function peApplyGrey() { document.querySelectorAll('#postEditSheet [data-pe]').forEach(el => peGrey(el, el.getAttribute('data-pe') === 'card' ? peKind === 'post' : peKind !== 'post')); peGrey(document.getElementById('peVisBlock'), true); document.getElementById('peVisBlock').classList.remove('hidden'); }
+    function peTagsHide() { peTagPost = null; peGrey(document.getElementById('peTagWrap'), true); }
     function peTagsFill(description, choice, language) {
-      document.getElementById('peTagWrap').classList.remove('hidden');
+      peGrey(document.getElementById('peTagWrap'), false);
       document.getElementById('peDescription').value = description || ''; try { descThumbs('peDescription'); } catch (e) {}
       document.getElementById('peLevel').value = choice === 'none' || /^[1-5]$/.test(choice) ? choice : 'auto';
       document.getElementById('peLevelRow').classList.toggle('hidden', !!language && language !== 'Japanese');
@@ -6488,7 +6589,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 61;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 83;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
@@ -8128,6 +8229,7 @@
                 </div>
           </div>
         `;
+        el._kw = card.keywords || null;
         attachCaptions(el, card.timing, card.romaji);
         reel.appendChild(el);
       });
@@ -8318,6 +8420,7 @@
             
             ${locked ? lockBadgeHTML() : ''}
             <div class="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/90 pointer-events-none"></div>
+            ${(() => { const dn = String(video.deck_name || video.ankiDeck || '').trim(); if (!dn) return ''; const go = !priv && video.author_id && String(video.deck_name || '').trim(); const cls = 'deck-top-pill absolute top-4 left-1/2 -translate-x-1/2 z-30 px-3.5 py-1 rounded-full glass-panel text-white text-xs font-bold flex items-center space-x-1.5 shadow-lg'; const inner = '<span>📚</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + escapeHTML(dn) + '</span>'; return go ? `<button type="button" onclick="openDeckFan('${video.id}')" title="See more cards from ${escapeHTML(dn)}" aria-label="More cards from ${escapeHTML(dn)}" class="${cls}" style="max-width:72%;cursor:pointer">${inner}</button>` : `<div class="${cls} pointer-events-none" style="max-width:72%">${inner}</div>`; })()}
 
             <!-- TikTok-style action column on the right -->
             <div class="absolute right-3 bottom-6 z-30 flex flex-col items-center space-y-4">
@@ -8354,7 +8457,6 @@
               </div>
               ${!priv ? `<div data-friendlikes="${escapeHTML(String(video.id))}" class="friend-likes ${friendLikesText(video.id) ? '' : 'hidden'}">${escapeHTML(friendLikesText(video.id))}</div>` : ''}
               ${!priv ? descriptionHTML(video) : ''}
-              ${!priv && video.author_id && String(video.deck_name || '').trim() ? `<button type="button" onclick="openDeckFan('${video.id}')" title="See more cards from ${escapeHTML(String(video.deck_name).trim())}" aria-label="More cards from this deck" class="more-deck-btn" style="position:absolute;right:2px;bottom:100%;margin-bottom:6px;z-index:25;background:none;border:0;padding:4px;line-height:1;font-size:34px;color:${deckTone(video).c};filter:drop-shadow(0 2px 4px rgba(0,0,0,.8)) drop-shadow(0 0 8px ${deckTone(video).glow})"><i class="fa-solid fa-clone"></i><span class="more-deck-name" style="display:none;font-size:10px;font-weight:800;line-height:1.1;text-align:right;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px;color:${deckTone(video).name};text-shadow:0 1px 3px #000">${escapeHTML(String(video.deck_name).trim())}</span></button>` : ''}
               <div id="feedAnswer_${video.id}" class="hidden glass-panel p-4 rounded-2xl space-y-2">
                 <div class="flex items-center justify-between">
                   <div class="text-xs text-indigo-300 font-semibold uppercase tracking-wider">Target Phrase</div>
@@ -8410,6 +8512,7 @@
           if (tag) openWordModalCustom(video, tag.dataset.word);
         });
 
+        cardElem._kw = video.keywords || null;
         attachCaptions(cardElem, parseTiming(video.subtitle_timing), video.romaji);
         container.appendChild(cardElem);
         if (ccWanted && cardElem.dataset.hasTiming !== '1') showFeedAnswer(video.id);   // CC was left on: keep it on for this card
@@ -8772,28 +8875,27 @@
       const card = findReelCard(id); if (!card) return;
       await ensureCardThumb(card);
       document.querySelectorAll('[id^="feedMenu_"]').forEach(m => m.classList.add('hidden'));
-      peKind = card.isCloud ? 'cloud' : 'card'; peCardId = String(id); setSheetTexts('card'); document.getElementById('peDeckWrap').classList.add('hidden');
+      peKind = card.isCloud ? 'cloud' : 'card'; peCardId = String(id); setSheetTexts('card'); document.getElementById('peDeckWrap').classList.remove('hidden');
       document.getElementById('peSubtitle').value = card.subtitles || '';
       document.getElementById('peTranslation').value = card.translation || '';
       document.getElementById('peRomaji').value = card.romaji || '';
-      document.getElementById('peRomajiWrap').classList.remove('hidden');
+      peGrey(document.getElementById('peRomajiWrap'), false);
       document.getElementById('peReadingLabel').textContent = 'Reading';
       peSetRating(card.rating in RATING_ORDER ? card.rating : 'general');
       peThumbInit(card.thumb || '', (document.getElementById('feedAnswer_' + card.id) ? 'feedAnswer_' : 'deckAnswer_') + card.id, card.video_url);
-      document.getElementById('peCardExtras').classList.remove('hidden'); document.getElementById('peNote').classList.add('hidden');
+      document.getElementById('peNote').classList.add('hidden');
       peVisInit(card); ptInit(card); peKwInit(card); peTagsShowCard(card);
       peShapes = null; peShapesPaint(); peNewVideo = null; document.getElementById('peVideoFile').value = ''; peVideoChosen(document.getElementById('peVideoFile'));
       document.getElementById('peCardDeck').value = card.ankiDeck || '';
       document.getElementById('peCardDeckList').innerHTML = ((card.isCloud ? cloudDeckNames() : ankiDecks) || []).map(n => `<option value="${escapeHTML(n)}">`).join('');
-      if (card.isCloud) { document.getElementById('peVisBlock').classList.add('hidden'); document.getElementById('peCardDeck').value = card.ankiDeck || ''; }
+      if (card.isCloud) { document.getElementById('peCardDeck').value = card.ankiDeck || ''; }
       resolveLinkedPost(card).then(post => { if (post && peCardId === String(id)) { peTagPost = post; if (peVisOrig === 'private' && peVis === 'private') { peVisOrig = peVis = 'public'; peVisPaint(); } } });
-      document.getElementById('postEditSheet').classList.remove('hidden');
+      peApplyGrey(); document.getElementById('postEditSheet').classList.remove('hidden');
     }
     // ---------- Edit card: who can see it ----------
     let peVis = 'private', peVisOrig = 'private';
     function peVisInit(card) {
       const logged = !!currentUser;
-      document.getElementById('peVisBlock').classList.add('hidden');   // who can see a card is decided by its deck now
       peVisOrig = peVis = (logged && linkedOnlinePost(card)) ? 'public' : 'private';
       const sel = document.getElementById('peLangSelect');
       sel.innerHTML = LANGUAGES.map(x => `<option value="${escapeHTML(x.name)}">${x.flag} ${escapeHTML(x.name)}</option>`).join('');
@@ -8816,6 +8918,7 @@
     }
 
     // ---------- Edit card: subtitle timing ----------
+    let ptOrigTiming = [];
     let ptStarts = [], ptEnd = 0, ptDur = 0, ptTouched = false, ptHadTiming = false, ptOrigCount = 0, ptRemoved = false;
     function ptLines() { return (document.getElementById('peSubtitle').value || '').split('\n').map(l => l.trim()).filter(Boolean); }
     function ptTrLines() { return (document.getElementById('peTranslation').value || '').split('\n').map(l => l.trim()).filter(Boolean); }
@@ -8823,7 +8926,7 @@
       const v = document.getElementById('ptVideo'); v.pause(); v.removeAttribute('src'); v.load();
       const t = (card.timing || []).filter(x => x && x.end > x.start);
       ptHadTiming = t.length > 0; ptOrigCount = t.length; ptTouched = false; ptRemoved = false; ptDur = 0;
-      ptStarts = t.map(x => x.start); ptEnd = t.length ? t[t.length - 1].end : 0;
+      ptStarts = t.map(x => x.start); ptEnd = t.length ? t[t.length - 1].end : 0; ptOrigTiming = t; try { pePopLoad(t); } catch (e) {}
       document.getElementById('ptCaptions').innerHTML = '';
       v.onloadedmetadata = () => { ptDur = v.duration || 0; if (!ptEnd || ptEnd > ptDur) ptEnd = ptDur; ptRender(); };
       v.ontimeupdate = ptTick; v.onseeked = ptTick; v.onpause = () => { ptPlayIcon(); ptTick(); }; v.onplay = () => { ptPlayIcon(); ptLoop(); };
@@ -8906,7 +9009,14 @@
       if (ptRemoved) return [];
       const lines = ptLines(), tr = ptTrLines();
       if (!ptDur || !lines.length) return null;
-      return lines.map((t, i) => ({ start: Math.round(ptStarts[i] * 100) / 100, end: Math.round(ptEndOf(i) * 100) / 100, text: t, translation: tr[i] || '' })).filter(x => x.end - x.start >= 0.02);
+      const pops = popEdit.on ? pePopLines() : [];
+      const res = lines.map((t, i) => { const o = { start: Math.round(ptStarts[i] * 100) / 100, end: Math.round(ptEndOf(i) * 100) / 100, text: t, translation: tr[i] || '' }; if (pops[i]) { o.pop = pops[i]; if (popEdit.lc[i]) o.pc = popEdit.lc[i]; } return o; }).filter(x => x.end - x.start >= 0.02);
+      const pmo = {};
+      if (popEdit.on && res.length && res.some(x => x.pop)) { pmo.st = Object.assign({}, popEdit.style); pmo.p = popEdit.keys.slice().sort((a, b) => a.t - b.t).map(k => { const o = { t: Math.round(k.t * 100) / 100, x: k.x, y: k.y }; if (k.h) o.h = 1; return o; }); }
+      if (popEdit.cam.length && popEdit.camR) pmo.car = Math.round(popEdit.camR * 1000) / 1000;
+      if (popEdit.cam.length) pmo.cam = popEdit.cam.slice().sort((a, b) => a.t - b.t).map(k => { const o = { t: Math.round(k.t * 100) / 100, x: k.x, y: k.y, z: k.z }; if (k.k) o.k = 1; return o; });
+      if (res.length && Object.keys(pmo).length) res[0].pm = pmo;
+      return res;
     }
     (function setupPtDrag() {
       let d = null;
@@ -9170,7 +9280,7 @@
     function openPostEdit(id) {
       peKind = 'post'; setSheetTexts('post');
       document.getElementById('peDeckWrap').classList.remove('hidden');
-      document.getElementById('peCardExtras').classList.add('hidden'); document.getElementById('peNote').classList.remove('hidden');
+      document.getElementById('peNote').classList.remove('hidden');
       const post = discoveryPosts.find(p => String(p.id) === String(id));
       if (!post || !currentUser || String(post.author_id) !== String(currentUser.id)) return;
       document.querySelectorAll('[id^="feedMenu_"]').forEach(m => m.classList.add('hidden'));
@@ -9179,11 +9289,11 @@
       document.getElementById('peTranslation').value = post.translation || '';
       document.getElementById('peRomaji').value = post.romaji || '';
       document.getElementById('peDeckName').value = post.deck_name || '';
-      document.getElementById('peRomajiWrap').classList.toggle('hidden', !readingLabel(post.language) && !post.romaji);
+      peGrey(document.getElementById('peRomajiWrap'), !readingLabel(post.language) && !post.romaji);
       document.getElementById('peReadingLabel').textContent = readingLabel(post.language) || 'Reading';
       peSetRating(post.rating in RATING_ORDER ? post.rating : 'general');
       peThumbInit(post.thumbnail_url, 'feedAnswer_' + post.id, post.video_url);
-      document.getElementById('postEditSheet').classList.remove('hidden');
+      peApplyGrey(); document.getElementById('postEditSheet').classList.remove('hidden');
     }
     function closePostEdit() { document.getElementById('postEditSheet').classList.add('hidden'); try { document.getElementById('ptVideo').pause(); } catch (e) {} }
 
@@ -10888,7 +10998,7 @@
     function timingEntries() {
       const vis = visibleSubLines();
       const targets = creatorLines('creatorSubtitleInput');
-      const translations = creatorLines('creatorTranslationInput');
+      const translations = creatorLines('creatorTranslationInput'), popLines = (document.getElementById('creatorPopInput').value || '').split('\n').map(l => l.trim());   // an empty line = no naturalized subtitle for that line
       const out = [];
       let k = 0;
       vis.forEach((v, i) => {
@@ -10897,7 +11007,7 @@
         for (let j = i + 1; j < vis.length; j++) { if (vis[j].text) { end = timingLines[j]; break; } }
         const start = timingLines[i];
         if (start == null) { k++; return; }
-        out.push({ index: k, start, end, target: v.text, translation: translations[k] || '' });
+        out.push({ index: k, start, end, target: v.text, translation: translations[k] || '', pop: popUI.on ? (popLines[k] || '') : '' });
         k++;
       });
       return out;
@@ -10906,7 +11016,7 @@
     function previewActiveLineAt(now) {
       if (!trim.duration) return null;
       for (const e of timingEntries()) {
-        if (now >= e.start && now < e.end) return { index: e.index, main: e.translation || e.target, second: e.translation ? e.target : '' };
+        if (now >= e.start && now < e.end) return { index: e.index, main: e.translation || e.target, second: e.translation ? e.target : '' };   // the naturalized subtitles are only shown in the Animation preview
       }
       return null;
     }
@@ -10964,8 +11074,12 @@
         const s0 = (Math.max(e.start, trim.start) - trim.start) / trim.speed;
         const e0 = (Math.min(e.end, trim.end) - trim.start) / trim.speed;
         if (!(e0 - s0 >= 0.02)) return;
-        out.push({ start: Math.round(s0 * 100) / 100, end: Math.round(e0 * 100) / 100, text: e.target, translation: e.translation });
+        const item = { start: Math.round(s0 * 100) / 100, end: Math.round(e0 * 100) / 100, text: e.target, translation: e.translation };
+        if (e.pop) { item.pop = e.pop; if (popUI.lc[e.index]) item.pc = popUI.lc[e.index]; }
+        out.push(item);
       });
+      const pm = popMetaOut();
+      if (pm && out.length && (pm.cam || out.some(x => x.pop))) out[0].pm = pm;
       return out.length ? out : null;
     }
 
@@ -11031,8 +11145,11 @@
       if (!video || !box || !timing || timing.length === 0) return;
       cardEl.dataset.hasTiming = '1'; watchCaptionBox(cardEl);
       cardEl._timing = timing;
+      const popOn = timing.some(l => l && l.pop);
+      if (popOn) popAttach(cardEl, video, timing, romajiLines);
+      try { camAttach(cardEl, video, timing); } catch (e) {}
       cardEl.querySelectorAll('.sent').forEach(x => x.classList.add('seekable'));
-      if (ccWanted) { cardEl.dataset.cc = '1'; paintCcButton(cardEl); }   // captions were left on: keep them on
+      if (ccWanted || (popOn && popDefaultOn())) { cardEl.dataset.cc = '1'; paintCcButton(cardEl); }   // captions were left on: keep them on (naturalized subtitles start on)
       // Underline the sentence being said in the Target Phrase window (only possible for timed cards)
       video.addEventListener('timeupdate', () => {
         const sents = cardEl.querySelectorAll('.sent');
@@ -11055,6 +11172,10 @@
         if (cardEl.dataset.cc !== '1') { box.innerHTML = ''; return; }
         const t = video.currentTime;
         const line = timing.find(l => t >= l.start && t < l.end);
+        if (popOn) {   // naturalized subtitles (with the original and romaji under them) are drawn by popAttach
+          box.innerHTML = '';
+          return;
+        }
         // The subtitle is the translation; the target sentence sits underneath in smaller letters
         const lines = line ? subLines(line, romajiLines[timing.indexOf(line)]) : [];
         box.innerHTML = lines.length
@@ -11079,8 +11200,8 @@
     function applyCcToCard(cardEl) {
       if (!cardEl) return;
       if (cardEl.dataset.hasTiming === '1') {
-        const want = ccWanted ? '1' : '0';
-        if (cardEl.dataset.cc !== want) { cardEl.dataset.cc = want; if (!ccWanted) { const b = cardEl.querySelector('.caption-box'); if (b) b.innerHTML = ''; } }
+        const want = (ccWanted || (cardEl._hasPop && popDefaultOn())) ? '1' : '0';
+        if (cardEl.dataset.cc !== want) { cardEl.dataset.cc = want; if (want !== '1') { const b = cardEl.querySelector('.caption-box'); if (b) b.innerHTML = ''; } try { cardEl.dispatchEvent(new Event('ccchange')); } catch (e) {} }
         paintCcButton(cardEl);
       } else if (ccWanted && cardEl.id && cardEl.id.indexOf('feedCard_') === 0) {
         const id = cardEl.id.slice(9);
@@ -11112,8 +11233,685 @@
         if (circle) circle.classList.toggle('bg-indigo-600', cardEl.dataset.cc === '1');
       }
       if (cardEl.dataset.cc !== '1') cardEl.querySelector('.caption-box').innerHTML = '';
+      try { cardEl.dispatchEvent(new Event('ccchange')); } catch (e) {}
       return true;
     }
+
+    // ---------- Naturalized subtitles: their own text, placed and styled by the creator ----------
+    // Saved inside the normal timing list: every line may carry "pop" (the text) and the first line carries "pm" ({ st: style, p: [{t, x, y}] }),
+    // so nothing else in the database or the add-on has to change.
+    const POP_DEFAULT = { c: '#ffffff', o: '#000000', f: 'sans', s: 6, b: 1, bg: 0, rm: 0 };
+    const POP_FONTS = { sans: 'inherit', impact: 'Impact, "Arial Black", sans-serif', rounded: '"Arial Rounded MT Bold", "Trebuchet MS", sans-serif', serif: 'Georgia, "Times New Roman", serif', hand: '"Comic Sans MS", "Marker Felt", cursive', mono: '"Courier New", monospace' };
+    let popUI = { on: false, style: Object.assign({}, POP_DEFAULT), keys: [], cam: [], camR: 0, lc: {} };   // keys: t = seconds in the source video, x / y = 0..1 of the whole picture
+    let popPan = { x: 0, y: 0 }, popViewZ = 1, popKfSel = new Set(), popKfClip = null, popKfSig = '';
+    let popRecording = false, popRecFrom = 0, popMode = 'create', popTab = 'subs', popRecCam = false, popCamPrev = false, popCamStab = false, popCamLast = 0, popCamCur = { x: .5, y: .5, z: 1 }, popCamTarget = { x: .5, y: .5, z: 1 };
+    const popEdit = { on: false, style: Object.assign({}, POP_DEFAULT), keys: [], cam: [], camR: 0, lc: {} };   // same thing for the Edit card window
+    function popCurOf(mode) { return mode === 'edit' ? popEdit : popUI; }
+    function popCur() { return popCurOf(popMode); }
+    function popCtx() { return popCtxOf(popMode); }
+    function popCtxOf(mode) {
+      if (mode === 'edit') { const pv = document.getElementById('ptVideo'); return { src: pv.currentSrc || pv.src, start: 0, end: ptDur || pv.duration || 0, entries: () => { ptSync(); const pops = pePopLines(); const rl = (document.getElementById('peRomaji').value || '').split('\n').map(x => x.trim()).filter(Boolean); return ptLines().map((t, i) => ({ start: ptStarts[i], end: ptEndOf(i), pop: pops[i] || '', text: t, rom: rl[i] || '', idx: i })).filter(e => e.pop); }, all: () => { ptSync(); const pops = pePopLines(); return ptLines().map((t, i) => ({ start: ptStarts[i], end: ptEndOf(i), pop: pops[i] || '', text: t, idx: i })); } }; }
+      const mv = document.getElementById('trimPreview'); return { src: mv.src, start: trim.start, end: trim.end, entries: () => { const rl = creatorLines('creatorRomajiInput'); return timingEntries().filter(e => e.pop).map(e => Object.assign({}, e, { text: e.target, rom: rl[e.index] || '', idx: e.index })); }, all: () => timingEntries().map(e => ({ start: e.start, end: e.end, pop: e.pop, text: e.target, idx: e.index })) };
+    }
+    function popTouch() { if (popMode === 'edit') ptTouched = true; }
+    function popVideoRect(v) {   // where the picture really is inside the video element
+      const W = v.clientWidth, H = v.clientHeight; if (!W || !H) return null;
+      let vw = v.videoWidth, vh = v.videoHeight; if (v._vb) { vw = v._vb.w; vh = v._vb.h; } if (!vw || !vh) return { l: v.offsetLeft, t: v.offsetTop, w: W, h: H };
+      const k = Math.min(W / vw, H / vh), w = vw * k, h = vh * k;
+      return { l: v.offsetLeft + (W - w) / 2, t: v.offsetTop + (H - h) / 2, w: w, h: h };
+    }
+    function popApplyStyle(el, st, w) {
+      st = Object.assign({}, POP_DEFAULT, st || {});
+      const px = Math.max(8, w * st.s / 100);
+      el.style.fontSize = px + 'px'; el.style.color = st.c; el.style.fontFamily = POP_FONTS[st.f] || POP_FONTS.sans; el.style.fontWeight = st.b ? '800' : '500';
+      if (st.bg) { el.style.background = 'rgba(0,0,0,.62)'; el.style.padding = (px * .18) + 'px ' + (px * .45) + 'px'; el.style.borderRadius = (px * .35) + 'px'; el.style.webkitTextStroke = '0'; el.style.textShadow = 'none'; }
+      else { el.style.background = 'none'; el.style.padding = '0 4px'; el.style.borderRadius = '0'; el.style.webkitTextStroke = Math.max(1, px / 9) + 'px ' + st.o; el.style.paintOrder = 'stroke fill'; el.style.textShadow = '0 ' + Math.max(1, px / 14) + 'px ' + Math.max(2, px / 5) + 'px rgba(0,0,0,.45)'; }
+    }
+    const POP_SAFE = 0.9;   // in the feed the Show Answer button covers the bottom tenth of the picture: subtitles stay above this line
+    function popPlace(el, x, y, w, h) {   // x, y = where the middle of the text goes; kept inside the picture
+      const hw = el.offsetWidth / 2, hh = el.offsetHeight / 2;
+      const cx = Math.min(Math.max(x * w, hw + 2), Math.max(hw + 2, w - hw - 2)), cy = Math.min(Math.max(y * h, hh + 2), Math.max(hh + 2, Math.min(h - hh - 2, h * POP_SAFE - hh)));   // never lower than the Show Answer button line
+      el.style.transform = 'translate(' + (cx - hw) + 'px,' + (cy - hh) + 'px)';
+    }
+    function popPosAt(keys, t) {
+      let k = null; for (const a of keys) { if (a.t <= t + 0.001) k = a; else break; }
+      return k ? { x: k.x, y: k.y, h: (k.h || k.pend) ? 1 : 0, pend: k.pend ? 1 : 0 } : { x: 0.5, y: 0.82, h: 0, pend: 0 };
+    }
+    function popDefaultOn() { try { return localStorage.getItem('ankitokCC') === null; } catch (e) { return true; } }
+    // One naturalized subtitle as it is drawn: the English on top, then the original (with glowing, tappable keywords) and the romaji, smaller and dimmer.
+    // Which of the small lines show is the viewer's choice in the ... menu (Original / Romaji).
+    function popJpHTML(text, words) {
+      const ws = (words || []).filter(Boolean).sort((a, b) => b.length - a.length);
+      if (!ws.length) return escapeHTML(text);
+      const re = new RegExp(ws.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'); let html = '', last = 0;
+      for (const m of text.matchAll(re)) { html += escapeHTML(text.slice(last, m.index)) + '<span class="word-tag" data-word="' + escapeHTML(m[0]) + '">' + escapeHTML(m[0]) + '</span>'; last = m.index + m[0].length; }
+      return html + escapeHTML(text.slice(last));
+    }
+    function popSubBlockHTML(main, jp, rm, words) {
+      return (subSet.trans ? '<div class="pop-main">' + escapeHTML(main) + '</div>' : '') +   // the English is the translation: unticking Translation in the ... menu hides it
+ (jp ? '<div class="pop-jp">' + popJpHTML(jp, words) + '</div>' : '') + (rm ? '<div class="pop-rm">' + escapeHTML(rm) + '</div>' : '');
+    }
+    function popKwWords(mode) { try { return (mode === 'edit' ? peKw : taggedKeywords).map(k => k.word).filter(Boolean); } catch (e) { return []; } }
+    // Playback on a card (feed, Home, Decks)
+    function popAttach(cardEl, video, timing, romajiLines) {
+      const frame = video.parentElement; if (!frame || frame._pop) return; frame._pop = 1; cardEl._hasPop = true;
+      const pm = (timing.find(l => l && l.pm) || {}).pm || {};
+      const st = Object.assign({}, POP_DEFAULT, pm.st || {});
+      const keys = (Array.isArray(pm.p) ? pm.p : []).filter(k => k && isFinite(k.t) && isFinite(k.x) && isFinite(k.y)).sort((a, b) => a.t - b.t);
+      const layer = document.createElement('div'); layer.className = 'pop-layer'; layer.style.display = 'none';
+      layer.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.word-tag')) { try { video.pause(); } catch (x) {} } }, true);   // tapping a keyword pauses the video while its breakdown is open
+      const el = document.createElement('div'); el.className = 'pop-sub'; layer.appendChild(el); frame.appendChild(layer);
+      let last = '';
+      const paint = () => {
+        const line = cardEl.dataset.cc === '1' ? timing.find(l => l.pop && video.currentTime >= l.start && video.currentTime < l.end) : null;
+        const pos = line ? popPosAt(keys, video.currentTime) : null;
+        if (!line || pos.h) { if (last !== '') { last = ''; layer.style.display = 'none'; } return; }
+        const r = popVideoRect(video); if (!r) return;
+        layer.style.display = 'block'; layer.style.left = r.l + 'px'; layer.style.top = r.t + 'px'; layer.style.width = r.w + 'px'; layer.style.height = r.h + 'px';
+        const li = timing.indexOf(line), jp = subSet.text ? line.text : '', rm = subSet.romaji ? ((romajiLines || [])[li] || '') : '';
+        let words = cardEl._kw ? cardEl._kw.map(k => k.word) : [...cardEl.querySelectorAll('.word-tag')].map(x => x.dataset.word);
+        const key = [line.pop, jp, rm, words.join(','), subSet.trans ? 1 : 0].join('\u0001');
+        if (el._key !== key) { el._key = key; el.innerHTML = popSubBlockHTML(line.pop, jp, rm, words); }
+        popApplyStyle(el, line.pc ? Object.assign({}, st, { c: line.pc }) : st, r.w);
+        popPlace(el, pos.x, pos.y, r.w, r.h); last = line.pop;
+      };
+      let raf = 0; const loop = () => { paint(); raf = (!video.paused && !video.ended) ? requestAnimationFrame(loop) : 0; };
+      video.addEventListener('play', () => { if (!raf) loop(); });
+      ['timeupdate', 'seeked', 'loadedmetadata', 'pause'].forEach(e => video.addEventListener(e, paint));
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(paint).observe(frame);
+      cardEl.addEventListener('ccchange', paint);
+      cardEl._popPaint = paint;
+      cardEl._popHiddenAt = (t) => popPosAt(keys, t).h === 1;
+    }
+
+    // ---------- Camera movement: a zoom box that follows the creator's drag; saved as pm.cam = [{t, x, y, z}] (x, y = middle of the view, z = zoom 1..4) ----------
+    const CAM_OK = (() => { try { return !!(window.CSS && CSS.supports && CSS.supports('object-view-box', 'inset(0%)')); } catch (e) { return false; } })();
+    function camBoxOf(v, A, R) {   // A = picture shape (width / height), R = shape of the camera box (0 = same as the picture)
+      A = A > 0 ? A : 16 / 9; R = R > 0 ? R : A; const z = Math.min(4, Math.max(0.25, +v.z || 1));   // below 1 = zoomed out past the edges of the video
+      let w = 1, h = 1; if (R >= A) h = A / R; else w = R / A; w /= z; h /= z;
+      const cx = Math.min(1.5, Math.max(-0.5, isFinite(+v.x) ? +v.x : 0.5)), cy = Math.min(1.5, Math.max(-0.5, isFinite(+v.y) ? +v.y : 0.5));   // the box may move past the edges of the video
+      return { w: w, h: h, l: cx - w / 2, t: cy - h / 2 };
+    }
+    function camAsp(v) { return v && v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 16 / 9; }
+    function camView(keys, t) {
+      if (!keys.length) return { x: .5, y: .5, z: 1 };
+      if (t < keys[0].t - 0.001) return keys[0].k ? { x: keys[0].x, y: keys[0].y, z: keys[0].z } : { x: .5, y: .5, z: 1 };   // a keyframe placed first holds from the start of the video
+      let a = keys[0], b = null;
+      for (let i = 0; i < keys.length; i++) { if (keys[i].t <= t + 0.001) a = keys[i]; else { b = keys[i]; break; } }
+      const kf = !!(a.k || (b && b.k));   // keyframes glide smoothly, however far apart; a gap between plain recorded points is a cut
+      if (!b || (b.t - a.t > 0.35 && !kf)) return { x: a.x, y: a.y, z: a.z };
+      let f = (t - a.t) / Math.max(0.001, b.t - a.t); if (kf) f = f * f * (3 - 2 * f);
+      return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f };
+    }
+    function camApplyView(video, view) {
+      if (!CAM_OK) return;
+      const R = video._camR || 0;
+      if (!view || (Math.abs(view.z - 1) <= 0.01 && !R)) { if (video.style.objectViewBox) video.style.objectViewBox = ''; video._vb = null; return; }
+      const A = camAsp(video), b = camBoxOf(view, A, R), p = n => (n * 100).toFixed(2) + '%';
+      video.style.objectViewBox = 'inset(' + p(b.t) + ' ' + p(1 - b.w - b.l) + ' ' + p(1 - b.h - b.t) + ' ' + p(b.l) + ')';
+      video._vb = (video.videoWidth && video.videoHeight) ? { w: b.w * video.videoWidth, h: b.h * video.videoHeight } : null;
+    }
+    function camAttach(cardEl, video, timing) {
+      if (!CAM_OK || video._cam) return;
+      const pm = (timing.find(l => l && l.pm) || {}).pm || {};
+      const keys = (Array.isArray(pm.cam) ? pm.cam : []).filter(k => k && isFinite(k.t) && isFinite(k.x) && isFinite(k.y) && isFinite(k.z)).sort((a, b) => a.t - b.t);
+      if (!keys.length) return; video._cam = 1;
+      video._camR = +pm.car > 0 ? +pm.car : 0;
+      const paint = () => { camApplyView(video, camView(keys, video.currentTime)); try { if (cardEl._popPaint) cardEl._popPaint(); } catch (e) {} };
+      let raf = 0; const loop = () => { paint(); raf = (!video.paused && !video.ended) ? requestAnimationFrame(loop) : 0; };
+      video.addEventListener('play', () => { if (!raf) loop(); });
+      ['timeupdate', 'seeked', 'loadedmetadata', 'pause'].forEach(e => video.addEventListener(e, paint)); paint();
+    }
+    function camInfoUpdate() {
+      const a = document.getElementById('camRecInfo'), b = document.getElementById('peCamInfo');
+      if (a) a.textContent = popUI.cam.length ? 'Camera movement recorded (' + popUI.cam.length + ' points)' : 'Optional: zoom in and follow the action. Set the subtitle timing first.';
+      if (b) b.textContent = popEdit.cam.length ? 'Camera movement recorded (' + popEdit.cam.length + ' points)' : 'No camera movement yet';
+      try { animPrevRefresh('create'); animPrevRefresh('edit'); } catch (e) {}
+    }
+    // ---------- The Animation section: a small preview of the result (camera movement, subtitles on top) and the button for the full editor ----------
+    function animSectionHTML(mode) {
+      const e = mode === 'edit', p = e ? 'ape' : 'ap';
+      return `<div class="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3">
+        <div class="text-[11px] font-bold text-slate-300"><i class="fa-solid fa-wand-magic-sparkles mr-1.5 text-pink-500"></i>Animation <span class="font-normal text-slate-500">(subtitle placement, speaker colours, camera movement)</span></div>
+        <div class="flex items-center justify-center gap-3">
+          <div id="${p}Wrap" class="relative bg-black rounded-lg overflow-hidden" style="max-width:calc(100% - 3rem);min-width:8rem;min-height:5rem"><video id="${p}Video" playsinline preload="auto" class="block bg-black" style="max-width:100%;max-height:26vh;min-height:4rem;width:auto;height:auto"></video><div id="${p}Layer" class="pop-layer"><div id="${p}Text" class="pop-sub"></div></div><div id="${p}Empty" class="absolute inset-0 flex items-center justify-center text-[10px] text-slate-500 text-center px-3">Choose a video and set the subtitle timing to see the preview</div></div>
+          <button type="button" id="${p}Play" onclick="animPrevToggle('${mode}')" title="Play / pause the preview" class="shrink-0 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white" style="width:40px;height:40px"><i class="fa-solid fa-play"></i></button>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" ${e ? '' : 'id="popRecBtn" '}onclick="openPopEditor('${mode}')" class="px-3 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-[11px] font-bold"><i class="fa-solid fa-sliders mr-1.5"></i>Open animation editor</button>
+          <span id="${e ? 'pePopInfo' : 'popRecInfo'}" class="text-[10px] text-slate-500"></span>
+        </div>
+        <div id="${e ? 'peCamInfo' : 'camRecInfo'}" class="text-[10px] text-slate-500"></div>
+      </div>`;
+    }
+    const animBound = {};
+    function animPrevEls(mode) { const p = mode === 'edit' ? 'ape' : 'ap', g = id => document.getElementById(p + id); return { v: g('Video'), layer: g('Layer'), text: g('Text'), empty: g('Empty'), play: g('Play') }; }
+    function animPrevRefresh(mode) {
+      const E = animPrevEls(mode); if (!E.v) return;
+      const ready = mode === 'edit' ? !!(ptDur && (document.getElementById('ptVideo').currentSrc || document.getElementById('ptVideo').src)) : !!trim.duration;
+      E.empty.style.display = ready ? 'none' : 'flex'; E.play.disabled = !ready; E.play.style.opacity = ready ? '1' : '.4';
+      if (!ready) return;
+      const c = popCtxOf(mode);
+      if (c.src && E.v.dataset.src !== c.src) { E.v.dataset.src = c.src; E.v.src = c.src; E.v.load(); }
+      if (!animBound[mode]) {
+        animBound[mode] = true; const v = E.v; let raf = 0;
+        const loop = () => { animPrevDraw(mode); raf = (!v.paused && !v.ended) ? requestAnimationFrame(loop) : 0; };
+        v.addEventListener('loadedmetadata', () => { v.currentTime = popCtxOf(mode).start; animPrevDraw(mode); });
+        v.addEventListener('timeupdate', () => { const cc = popCtxOf(mode); if (v.currentTime >= cc.end - 0.05 || v.currentTime < cc.start - 0.2) v.currentTime = cc.start; animPrevDraw(mode); });
+        v.addEventListener('seeked', () => animPrevDraw(mode));
+        v.addEventListener('play', () => { E.play.innerHTML = '<i class="fa-solid fa-pause"></i>'; if (!raf) loop(); });
+        v.addEventListener('pause', () => { E.play.innerHTML = '<i class="fa-solid fa-play"></i>'; animPrevDraw(mode); });
+      }
+      animPrevDraw(mode);
+    }
+    function animPrevToggle(mode) {
+      const E = animPrevEls(mode), v = E.v; if (!v || !v.src) return;
+      if (v.paused) {
+        const c = popCtxOf(mode); if (v.currentTime < c.start || v.currentTime >= c.end - 0.05) v.currentTime = c.start;
+        if (mode === 'edit') { try { document.getElementById('ptVideo').pause(); } catch (e) {} } else { try { document.getElementById('trimPreview').pause(); document.getElementById('timingMini').pause(); } catch (e) {} }
+        v.play();
+      } else v.pause();
+    }
+    function animPrevDraw(mode) {
+      const E = animPrevEls(mode), v = E.v; if (!v || !v.src) return;
+      const S = popCurOf(mode), c = popCtxOf(mode), t = v.currentTime;
+      v._camR = S.camR || 0; camApplyView(v, S.cam.length ? camView(S.cam, t) : null);
+      const r = popVideoRect(v); if (!r) return;
+      E.layer.style.left = r.l + 'px'; E.layer.style.top = r.t + 'px'; E.layer.style.width = r.w + 'px'; E.layer.style.height = r.h + 'px';
+      const line = S.on ? c.entries().find(e => t >= e.start && t < e.end) : null, p = popPosAt(S.keys.slice().sort((a, b) => a.t - b.t), t);
+      if (!line || p.h || p.pend) { E.text.style.display = 'none'; return; }
+      E.text.style.display = 'block';
+      const jp = subSet.text ? line.text : '', rm = subSet.romaji ? (line.rom || '') : '', words = popKwWords(mode), key = [line.pop, jp, rm, words.join(','), subSet.trans ? 1 : 0].join('\u0001');
+      if (E.text._key !== key) { E.text._key = key; E.text.innerHTML = popSubBlockHTML(line.pop, jp, rm, words); }
+      popApplyStyle(E.text, S.lc[line.idx] ? Object.assign({}, S.style, { c: S.lc[line.idx] }) : S.style, r.w); popPlace(E.text, p.x, p.y, r.w, r.h);
+    }
+    (function animSectionInit() {
+      const a = document.getElementById('animSectionCreate'), b = document.getElementById('animSectionEdit');
+      if (a) a.innerHTML = animSectionHTML('create'); if (b) b.innerHTML = animSectionHTML('edit');
+      const tp = document.getElementById('trimPreview'), pv = document.getElementById('ptVideo');
+      if (tp) tp.addEventListener('loadedmetadata', () => animPrevRefresh('create'));
+      if (pv) pv.addEventListener('loadedmetadata', () => animPrevRefresh('edit'));
+      try { camInfoUpdate(); } catch (e) {}
+    })();
+    // Create tab
+    function popToggle() {
+      popUI.on = document.getElementById('creatorPopOn').checked;
+      document.getElementById('creatorPopBox').classList.toggle('opacity-40', !popUI.on); document.getElementById('creatorPopBox').classList.toggle('pointer-events-none', !popUI.on);
+      document.getElementById('creatorPopInput').disabled = !popUI.on;
+      popChanged(); try { previewCaptionUpdate(); } catch (e) {}
+    }
+    function popChanged() { try { camInfoUpdate(); } catch (e) {}
+      const n = creatorLines('creatorPopInput').length, info = document.getElementById('popRecInfo'); if (!info) return;
+      info.textContent = !n ? 'Type the lines, then record where they go.' : popUI.keys.length ? n + ' line' + (n === 1 ? '' : 's') + ' · ' + popUI.keys.length + ' placement' + (popUI.keys.length === 1 ? '' : 's') + ' recorded' : n + ' line' + (n === 1 ? '' : 's') + ' · subtitles go at the bottom until you record where they should be';
+      previewLastKey = ''; try { previewCaptionUpdate(); } catch (e) {}
+    }
+    function popReset(full) {
+      popUI.keys = []; popUI.cam = []; popUI.camR = 0; popUI.lc = {}; popRecording = false;
+      if (full) { popUI.on = false; popUI.style = Object.assign({}, POP_DEFAULT); const c = document.getElementById('creatorPopOn'); if (c) { c.checked = false; document.getElementById('creatorPopInput').value = ''; popToggle(); } }
+      else popChanged();
+    }
+    function popMetaOut() {
+      if (!trim.duration || (!popUI.on && !popUI.cam.length)) return null;
+      const c = cropActive() ? crop : { x: 0, y: 0, w: 1, h: 1 };
+      const q = v => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000;
+      const T = k => Math.round(Math.max(0, (k.t - trim.start) / trim.speed) * 100) / 100;
+      const pick = list => { let before = null; const inside = []; list.slice().sort((a, b) => a.t - b.t).forEach(k => { if (k.t <= trim.start) before = k; else if (k.t < trim.end) inside.push(k); }); return (before ? [Object.assign({}, before, { t: trim.start })] : []).concat(inside); };
+      const res = {};
+      if (popUI.on) {
+        res.st = Object.assign({}, popUI.style);
+        res.p = pick(popUI.keys).map(k => { const o = { t: T(k), x: q((k.x - c.x) / c.w), y: q((k.y - c.y) / c.h) }; if (k.h) o.h = 1; return o; });
+      }
+      if (popUI.cam.length) {
+        let cam = pick(popUI.cam).map(k => { const f = (1 / k.z) / Math.max(c.w, c.h); const q2 = n => Math.round(Math.min(1.5, Math.max(-0.5, n)) * 1000) / 1000, o = { t: T(k), x: q2((k.x - c.x) / c.w), y: q2((k.y - c.y) / c.h), z: Math.round(Math.min(4, Math.max(0.25, 1 / f)) * 100) / 100 }; if (k.k) o.k = 1; return o; });
+        while (cam.length > 1500) cam = cam.filter((k, i) => i % 2 === 0 || k.k || i === cam.length - 1);
+        if (cam.length) { res.cam = cam; if (popUI.camR) res.car = Math.round(popUI.camR * 1000) / 1000; }
+      }
+      return Object.keys(res).length ? res : null;
+    }
+    // Edit card window
+    function pePopLines() { const a = (document.getElementById('pePopInput').value || '').split('\n').map(l => l.trim()); while (a.length && !a[a.length - 1]) a.pop(); return a; }
+    function pePopInfo() { try { camInfoUpdate(); } catch (e) {} const i = document.getElementById('pePopInfo'); if (!i) return; const n = pePopLines().filter(Boolean).length; i.textContent = !n ? '' : n + ' line' + (n === 1 ? '' : 's') + ' · ' + (popEdit.keys.length ? popEdit.keys.length + ' placement' + (popEdit.keys.length === 1 ? '' : 's') + ' recorded' : 'no placements recorded yet'); }
+    function pePopGrey() { const on = popEdit.on; document.getElementById('pePopBox').classList.toggle('opacity-40', !on); document.getElementById('pePopBox').classList.toggle('pointer-events-none', !on); document.getElementById('pePopInput').disabled = !on; }
+    function pePopToggle() { popEdit.on = document.getElementById('pePopOn').checked; pePopGrey(); ptTouched = true; pePopInfo(); }
+    function pePopChanged() { ptTouched = true; pePopInfo(); }
+    function pePopLoad(t) {
+      const pm = (t.find(x => x && x.pm) || {}).pm || {};
+      popEdit.on = t.some(x => x && x.pop); popEdit.style = Object.assign({}, POP_DEFAULT, pm.st || {}); popEdit.keys = (Array.isArray(pm.p) ? pm.p : []).map(k => Object.assign({}, k)); popEdit.cam = (Array.isArray(pm.cam) ? pm.cam : []).map(k => Object.assign({}, k)); popEdit.camR = +pm.car > 0 ? +pm.car : 0; popEdit.lc = {}; t.forEach((x, i) => { if (x && x.pc) popEdit.lc[i] = x.pc; });
+      document.getElementById('pePopOn').checked = popEdit.on; document.getElementById('pePopInput').value = popEdit.on ? t.map(x => (x && x.pop) || '').join('\n') : '';
+      pePopGrey(); pePopInfo();
+    }
+    // The editor
+    function popEdVideo() { return document.getElementById('popVideo'); }
+    function popEdOpen() { const e = document.getElementById('popEditor'); return e && !e.classList.contains('hidden'); }
+    function popSubsReady(mode) { try { return mode === 'edit' ? (popEdit.on && pePopLines().some(Boolean)) : (popUI.on && creatorLines('creatorPopInput').length > 0 && timingEntries().some(e => e.pop)); } catch (e) { return false; } }
+    function openPopEditor(mode, tab) {
+      popMode = mode === 'edit' ? 'edit' : 'create'; popRecording = false; popRecCam = false; popTab = tab ? (tab === 'cam' ? 'cam' : 'subs') : (popSubsReady(popMode) ? 'subs' : 'cam'); popCamPrev = false; popUndo = []; popRedo = []; popKfSel = new Set(); popKfSig = '';
+      if (popMode === 'edit') {
+        const pv = document.getElementById('ptVideo');
+        if (!ptDur) { showToast('Wait for the video to load'); return; }
+        if (popTab === 'cam') { if (!ptLines().length) { showToast('Add the subtitle lines and their timing first (the camera is saved with them)', 3200); return; } }
+        else {
+        if (!popEdit.on) { showToast('Tick "Naturalized subtitles" first'); return; }
+        if (!pePopLines().some(Boolean)) { showToast('Type the naturalized lines first'); return; }
+        }
+        pv.pause();
+      } else {
+        if (!trim.duration) { showToast('Choose a video first'); return; }
+        if (popTab === 'cam') { if (!timingEntries().length) { showToast('Set the timing of your subtitle lines first (the camera is saved with them)', 3200); return; } }
+        else {
+        if (!popUI.on) { showToast('Tick "Naturalized subtitles" first'); return; }
+        if (!creatorLines('creatorPopInput').length) { showToast('Type the naturalized lines first'); return; }
+        if (!timingEntries().some(e => e.pop)) { showToast('Set the timing of your subtitle lines first'); return; }
+        }
+        document.getElementById('trimPreview').pause(); try { document.getElementById('timingMini').pause(); } catch (e) {}
+      }
+      const ctx = popCtx(), v = popEdVideo(), main = { src: ctx.src, currentTime: popMode === 'edit' ? document.getElementById('ptVideo').currentTime : document.getElementById('trimPreview').currentTime };
+      const ed = document.getElementById('popEditor'); ed.classList.remove('hidden'); ed.style.display = 'flex';
+      const sc = document.getElementById('popScrub'); sc.min = ctx.start; sc.max = ctx.end; sc.value = Math.min(Math.max(main.currentTime, ctx.start), ctx.end);
+      v.onloadedmetadata = () => { v.currentTime = parseFloat(sc.value); setTimeout(popEdRedraw, 60); };
+      v.ontimeupdate = () => {
+        const c = popCtx();
+        if (v.currentTime >= c.end - 0.05) { if (popRecording) { popStopRec(); v.pause(); } else v.currentTime = c.start; }
+        else if (v.currentTime < c.start - 0.2) v.currentTime = c.start;
+        sc.value = v.currentTime; popEdRedraw();
+      };
+      v.onseeked = () => { popCamSync(); popEdRedraw(); };
+      v.onplay = () => { document.getElementById('popPlayBtn').innerHTML = '<i class="fa-solid fa-pause"></i>'; popEdLoop(); };
+      v.onpause = () => { document.getElementById('popPlayBtn').innerHTML = '<i class="fa-solid fa-play"></i>'; popEdRedraw(); };
+      if (v.src !== main.src) { v.src = main.src; v.load(); } else { v.currentTime = parseFloat(sc.value); }
+      const st = popCur().style; document.getElementById('popCamPrevBox').checked = false; document.getElementById('popCamStab').checked = popCamStab; document.getElementById('popCamRatio').value = String(popCur().camR || 0);
+      document.getElementById('popColor').value = st.c; document.getElementById('popOutline').value = st.o; document.getElementById('popFont').value = st.f; document.getElementById('popSize').value = st.s;
+      document.getElementById('popBold').checked = !!st.b; document.getElementById('popBg').checked = !!st.bg; document.getElementById('popRom').checked = !!st.rm;
+      popViewZ = 1; popPan = { x: 0, y: 0 }; document.getElementById('popViewZ').value = 1; popCamCur = { x: .5, y: .5, z: 1 }; popCamSync(); popCamTarget = Object.assign({}, popCamCur); document.getElementById('popCamZoom').value = popCamCur.z;
+      popSetTab(popTab, true); setTimeout(popEdRedraw, 30);
+    }
+    function closePopEditor() {
+      document.getElementById('popStageWrap').style.transform = ''; popStopRec(); const v = popEdVideo(); v.pause(); camApplyView(v, null);
+      const ed = document.getElementById('popEditor'); ed.classList.add('hidden'); ed.style.display = '';
+      if (popMode === 'edit') pePopInfo(); else popChanged();
+    }
+    function popEdLoop() { const v = popEdVideo(); if (!popRecording) popCamSync(); popEdRedraw(); if (!v.paused && !v.ended) requestAnimationFrame(popEdLoop); }
+    function popTogglePlay() { const v = popEdVideo(); if (v.paused) v.play(); else v.pause(); }
+    function popSnapTime(t) {   // gently snap to the start / end of a subtitle when the scrubber gets close (about 10 pixels of the timeline, at least 0.06 s)
+      const c = popCtx(), W = Math.max(60, popKfLayout()), thr = Math.min(0.4, Math.max(0.06, 10 * Math.max(0.01, c.end - c.start) / W)); let best = null, bd = thr;
+      (c.all ? c.all() : c.entries()).forEach(e => [e.start, e.end].forEach(x => { if (x == null || x < c.start - 0.001 || x > c.end + 0.001) return; const d = Math.abs(x - t); if (d <= bd) { bd = d; best = x; } }));
+      return best == null ? t : Math.round(best * 100) / 100;
+    }
+    function popScrubTo(val, snap) {
+      if (popRecording && popRecCam) popStopRec(); let t = parseFloat(val);
+      if (snap) { const n = popSnapTime(t); if (n !== t) { t = n; document.getElementById('popScrub').value = t; } }
+      popEdVideo().currentTime = t; popCamSync();
+    }
+    function popRecPaint() {
+      const b = document.getElementById('popRecToggle'); if (!b) return;
+      b.querySelector('span').textContent = popRecording ? 'Stop' : 'Record'; b.classList.toggle('bg-red-600', popRecording); b.classList.toggle('bg-pink-600', !popRecording);
+      document.getElementById('popRecBadge').classList.toggle('hidden', !popRecording);
+      const nk = popCur().keys.length; document.getElementById('popKeyCount').textContent = nk ? nk + ' placement' + (nk === 1 ? '' : 's') + ' recorded' : 'No placements yet';
+      const nc = popCur().cam.length, kf = popCur().cam.filter(k => k.k).map(k => fmtTime(k.t)); document.getElementById('popCamCount').textContent = nc ? 'Camera movement recorded (' + nc + ' points)' + (kf.length ? ' · keyframes at ' + kf.join(', ') : '') : 'No camera movement yet';
+    }
+    function popRecToggle() {
+      if (popRecording) { popStopRec(); return; }
+      popUndoPush();
+      if (popTab === 'cam') { popCamRecStart(); return; }
+      const S = popCur(), v = popEdVideo(), t = v.currentTime, here = popPosAt(S.keys.slice().sort((a, b) => a.t - b.t), t);
+      const first = false;
+      S.keys = S.keys.filter(k => k.t < t - 0.001); const base = { t: Math.round(t * 100) / 100, x: here.x, y: here.y }; if (here.h) base.h = 1; if (first) base.pend = 1; S.keys.push(base);   // redo: everything from here on is replaced; the very first click sets where the first subtitles appear
+      popTouch(); popRecording = true; popRecFrom = t; popRecPaint(); if (v.paused) v.play();
+    }
+    function popStopRec() { if (!popRecording) return; popRecording = false; popRecCam = false; const S = popCur(); S.keys = S.keys.filter(k => !k.pend); popRecPaint(); }
+    function popStageClick(e) {
+      if (e.button) return; if (popTab === 'cam') { popCamDown(e); return; }
+      popSubSel = false; popSubBoxPaint(); popHandDown(e);   // empty space: deselect the subtitles, and the hand tool moves the preview
+    }
+    let popSubSel = false;
+    function popSubBoxPaint() {   // a frame around the subtitles that catches the pointer every time; click it to select, then use the corners to scale
+      const bx = document.getElementById('popSubBox'), el = document.getElementById('popStageText'), w = document.getElementById('popStageWrap'); if (!bx) return;
+      const on = popTab === 'subs' && popEdOpen() && el && el.style.display !== 'none' && el.textContent;
+      if (!on) { bx.style.display = 'none'; return; }
+      const q = el.getBoundingClientRect(), W = w.getBoundingClientRect(), sc = (W.width / (w.offsetWidth || 1)) || 1, pad = 6;
+      bx.style.display = 'block'; bx.style.left = ((q.left - W.left) / sc - pad) + 'px'; bx.style.top = ((q.top - W.top) / sc - pad) + 'px'; bx.style.width = (q.width / sc + pad * 2) + 'px'; bx.style.height = (q.height / sc + pad * 2) + 'px';
+      bx.style.borderColor = popSubSel ? '#fff' : 'transparent'; bx.style.borderStyle = 'dashed'; bx.style.boxShadow = popSubSel ? '0 0 0 1px rgba(0,0,0,.5)' : 'none';
+      bx.querySelectorAll('.pop-sh').forEach(h => { h.style.display = popSubSel ? 'block' : 'none'; });
+    }
+    function popSubBoxDown(e) {   // press on the subtitles: select them, and drag to move them. The move is ONE hold keyframe: the subtitles jump there and stay.
+      if (e.button || e.target.closest('.pop-sh')) return; e.stopPropagation(); e.preventDefault(); popSubSel = true;
+      const v = popEdVideo(), S = popCur(), t = Math.round(v.currentTime * 100) / 100, here = popPosAt(S.keys.slice().sort((a, b) => a.t - b.t), v.currentTime), p0 = popCamNorm(e); if (!p0) return;
+      let pushed = false;
+      const mv = ev => {
+        const p = popCamNorm(ev); if (!p) return; if (Math.abs(ev.clientX - e.clientX) + Math.abs(ev.clientY - e.clientY) < 3 && !pushed) return;
+        if (!pushed) { popUndoPush(); pushed = true; }
+        const lay = document.getElementById('popLayer'), tx = document.getElementById('popStageText'), hy = ((tx.offsetHeight || 0) / 2 + 2) / (lay.offsetHeight || 1);
+        const cx = Math.round(Math.min(1, Math.max(0, here.x + p.x - p0.x)) * 1000) / 1000, cy = Math.round(Math.min(Math.max(hy, POP_SAFE - hy + 0.0 - 2 / (lay.offsetHeight || 1)), Math.max(hy, here.y + p.y - p0.y)) * 1000) / 1000;
+        S.keys = S.keys.filter(k => Math.abs(k.t - t) > 0.04 && !k.pend); S.keys.push({ t: t, x: cx, y: cy }); S.keys.sort((a, b) => a.t - b.t);   // the same keyframe, at the time you started the drag
+        popTouch(); popRecPaint(); popEdRedraw();
+      };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); popKfSig = ''; popEdRedraw(); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); popEdRedraw();
+    }
+    function popSubHandleDown(e) {   // a corner of the subtitle frame: drag to make the subtitles bigger or smaller
+      e.stopPropagation(); e.preventDefault(); const el = document.getElementById('popStageText'), q = el.getBoundingClientRect(), cx = q.left + q.width / 2, cy = q.top + q.height / 2;
+      const d0 = Math.max(8, Math.hypot(e.clientX - cx, e.clientY - cy)), sz = document.getElementById('popSize'), s0 = parseFloat(sz.value) || popCur().style.s || 6.5; popUndoPush();
+      const mv = ev => {
+        const k = Math.hypot(ev.clientX - cx, ev.clientY - cy) / d0, n = Math.round(Math.min(+sz.max, Math.max(+sz.min, s0 * k)) * 10) / 10;
+        sz.value = n; popStyleChange(); 
+      };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    function popSetTab(tab, force) {
+      if (!force && tab === 'subs' && !(popMode === 'edit' ? popEdit.on : popUI.on)) { showToast('Tick "Naturalized subtitles" first'); return; }
+      if (popRecording) popStopRec();
+      popTab = tab; popSubSel = false; const g = id => document.getElementById(id);
+      [['popTabSubs', 'subs'], ['popTabCam', 'cam']].forEach(a => { const on = popTab === a[1]; g(a[0]).classList.toggle('bg-indigo-600', on); g(a[0]).classList.toggle('text-white', on); g(a[0]).classList.toggle('bg-slate-800', !on); g(a[0]).classList.toggle('text-slate-300', !on); });
+      g('popSubsPanel').classList.toggle('hidden', popTab !== 'subs'); g('popCamPanel').classList.toggle('hidden', popTab !== 'cam'); g('popHideBtn').classList.toggle('hidden', popTab !== 'subs'); g('popKfWrap').classList.remove('hidden'); g('popRatioRow').classList.toggle('hidden', popTab !== 'cam'); popRatioPaint(); popLinesRender(); popViewApply(); if (force) popKfSel = new Set(); popKfSig = '';
+      g('popStageWrap').style.cursor = 'grab';
+      popCamSync(); popRecPaint(); popEdRedraw();
+    }
+    function popCamSync() { const S = popCur(); if (!S || !S.cam || !S.cam.length || popRecording) return; const w = camView(S.cam, popEdVideo().currentTime); popCamCur = { x: w.x, y: w.y, z: w.z }; popCamTarget = Object.assign({}, popCamCur); }
+    function popCamRatio(val) { popUndoPush(); popCur().camR = +val > 0 ? +val : 0; popTouch(); popRatioPaint(); popEdRedraw(); }
+    function popViewChange(val) { popViewZ = Math.min(1, Math.max(0.2, +val || 1)); popViewApply(); popEdRedraw(); }
+    function popViewApply() {   // editor only: shrink the picture so there is room to see and move the camera past the video border
+      const w = document.getElementById('popStageWrap'), on = popViewZ < 0.999 || popPan.x || popPan.y;
+      w.style.transform = on ? 'translate(' + popPan.x + 'px,' + popPan.y + 'px) scale(' + popViewZ + ')' : ''; w.style.outline = popViewZ < 0.999 ? '1px dashed #64748b' : '';
+    }
+    function popStageOuterDown(e) { if (document.getElementById('popStageWrap').contains(e.target) || e.target.closest('.pop-h')) return; popHandDown(e); }
+    function popViewReset() { popViewZ = 1; popPan = { x: 0, y: 0 }; document.getElementById('popViewZ').value = 1; popViewApply(); popEdRedraw(); }
+    function popHandDown(e) {   // the hand tool: drag anywhere that is not the window or the subtitles to move the preview around
+      const x0 = e.clientX, y0 = e.clientY, p0 = { x: popPan.x, y: popPan.y }, w = document.getElementById('popStageWrap'); w.style.cursor = 'grabbing';
+      const mv = ev => { popPan = { x: Math.round(p0.x + ev.clientX - x0), y: Math.round(p0.y + ev.clientY - y0) }; popViewApply(); };
+      const up = () => { w.style.cursor = 'grab'; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    function popOnWindow(e) {   // is the pointer on the camera window (camera tab) or on the subtitles (subtitles tab)?
+      if (popTab === 'cam') { if (popCamPrev) return false; const p = popCamNorm(e); if (!p) return false; const v = popEdVideo(), b = camBoxOf(popCamCur, camAsp(v), popCur().camR); return p.x >= b.l && p.x <= b.l + b.w && p.y >= b.t && p.y <= b.t + b.h; }
+      return false;   // subtitles: their own frame (popSubBox) catches the pointer
+    }
+    function popStageHover(e) { if (e.buttons) return; document.getElementById('popStageWrap').style.cursor = popOnWindow(e) ? 'move' : 'grab'; }
+    function popCamReset() {
+      if (popCamPrev) return; popUndoPush(); popCamTarget = { x: .5, y: .5, z: 1 }; popCamCur = { x: .5, y: .5, z: 1 };
+      if (popCur().cam.some(k => k.k)) popCamAutoKey(); popTouch(); popRecPaint(); popEdRedraw();
+    }
+    function popCamAutoKey() {   // once the timeline has keyframes, every change of the camera box is kept as a keyframe at the slider position
+      if (popRecording) return; const S = popCur(); if (!S.cam.some(k => k.k)) return;
+      const v = popEdVideo(), t = Math.round(v.currentTime * 100) / 100, b = camBoxOf(popCamCur, camAsp(v), S.camR);
+      let k = S.cam.find(o => o.k && Math.abs(o.t - t) <= 0.04);
+      if (!k) { S.cam = S.cam.filter(o => Math.abs(o.t - t) > 0.04); k = { t: t, k: 1 }; S.cam.push(k); S.cam.sort((p, q) => p.t - q.t); }
+      k.x = Math.round((b.l + b.w / 2) * 1000) / 1000; k.y = Math.round((b.t + b.h / 2) * 1000) / 1000; k.z = Math.round(popCamCur.z * 100) / 100;
+      popKfSel = new Set([k]); popKfSig = ''; popTouch(); popRecPaint();
+    }
+    function popCamNorm(e) {   // where a pointer is, in picture units (0..1 = the picture), also when the editor view is zoomed out
+      const v = popEdVideo(), r = popVideoRect(v); if (!r) return null; const box = v.getBoundingClientRect(), sc = (box.width / (v.clientWidth || 1)) || 1;
+      return { x: ((e.clientX - box.left) / sc - (r.l - v.offsetLeft)) / r.w, y: ((e.clientY - box.top) / sc - (r.t - v.offsetTop)) / r.h };
+    }
+    function popCamHandleDown(e) {   // the corner handles of the camera box: drag to make the box bigger or smaller
+      e.stopPropagation(); e.preventDefault(); if (popCamPrev) return;
+      popUndoPush();
+      const mv = (ev) => {
+        const p = popCamNorm(ev); if (!p) return; const S = popCur(), b1 = camBoxOf({ x: popCamCur.x, y: popCamCur.y, z: 1 }, camAsp(popEdVideo()), S.camR);
+        const s = Math.max(Math.abs(p.x - popCamCur.x) / (b1.w / 2), Math.abs(p.y - popCamCur.y) / (b1.h / 2), 0.05);
+        popCamSetZoom(1 / s);
+      };
+      const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    function popRatioPaint() {
+      const el = document.getElementById('popRatioChips'); if (!el) return; const cur = popCur().camR || 0;
+      const opts = [['Orig', 0], ['9:16', 9 / 16], ['16:9', 16 / 9], ['1:1', 1], ['4:5', 4 / 5], ['3:4', 3 / 4], ['4:3', 4 / 3], ['21:9', 21 / 9]];
+      el.innerHTML = opts.map(o => '<button type="button" onclick="popCamRatio(' + o[1] + ')" title="' + (o[1] ? o[0] : 'Same shape as the video') + '" class="py-1 rounded-md text-[10px] font-bold border transition ' + (Math.abs(o[1] - cur) < 0.002 ? 'bg-indigo-600 border-indigo-500 text-white' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700') + '">' + o[0] + '</button>').join('');
+    }
+    function popCamOpts() { popCamStab = document.getElementById('popCamStab').checked; }
+    function popCamPrevChange(on) { if (popRecording) popStopRec(); popCamPrev = !!on; popEdRedraw(); }
+    function popCamSetZoom(z) { z = Math.min(4, Math.max(0.25, +z || 1)); popCamTarget.z = z; if (!popRecording) { popCamCur.z = z; popCamAutoKey(); } popEdRedraw(); }
+    function popCamWheel(e) { if (popTab !== 'cam' || popCamPrev) return; e.preventDefault(); popUndoPush(600); popCamSetZoom(popCamTarget.z + (e.deltaY < 0 ? 0.1 : -0.1)); }
+    function popCamMoveTo(x, y) {
+      popCamTarget.x = Math.min(1.5, Math.max(-0.5, x)); popCamTarget.y = Math.min(1.5, Math.max(-0.5, y));
+      if (!popRecording) { popCamCur.x = popCamTarget.x; popCamCur.y = popCamTarget.y; popCamAutoKey(); popEdRedraw(); }
+    }
+    function popCamSetPt(e) {
+      const v = popEdVideo(), r = popVideoRect(v); if (!r) return; const box = v.getBoundingClientRect();
+      const sc = (box.width / (v.clientWidth || 1)) || 1;   // the editor view may be zoomed out
+      popCamTarget.x = Math.min(1.5, Math.max(-0.5, ((e.clientX - box.left) / sc - (r.l - v.offsetLeft)) / r.w)); popCamTarget.y = Math.min(1.5, Math.max(-0.5, ((e.clientY - box.top) / sc - (r.t - v.offsetTop)) / r.h));
+      if (!popRecording) { popCamCur.x = popCamTarget.x; popCamCur.y = popCamTarget.y; popCamAutoKey(); popEdRedraw(); }
+    }
+    function popCamDown(e) {
+      if (popCamPrev) return; if (!popOnWindow(e)) { popHandDown(e); return; }
+      popUndoPush(); const p0 = popCamNorm(e), c0 = { x: popCamTarget.x, y: popCamTarget.y };
+      const mv = ev => { const p = popCamNorm(ev); if (p && p0) popCamMoveTo(c0.x + p.x - p0.x, c0.y + p.y - p0.y); }, up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    function popCamRecStart() {
+      const S = popCur(), v = popEdVideo(), t = Math.round(v.currentTime * 100) / 100;
+      if (popCamPrev) { popCamPrev = false; document.getElementById('popCamPrevBox').checked = false; }
+      S.cam = S.cam.filter(k => k.t < t - 0.001);   // redo: everything from here on is replaced
+      popCamTarget = Object.assign({}, popCamCur);
+      const b = camBoxOf(popCamCur, camAsp(v), S.camR); S.cam.push({ t: t, x: Math.round((b.l + b.w / 2) * 1000) / 1000, y: Math.round((b.t + b.h / 2) * 1000) / 1000, z: Math.round(popCamCur.z * 100) / 100 });
+      popTouch(); popRecording = true; popRecCam = true; popCamLast = t; popRecPaint(); if (v.paused) v.play(); popCamTick();
+    }
+    function popCamTick() {
+      if (!popRecording || !popRecCam) return;
+      const v = popEdVideo(), S = popCur(), f = popCamStab ? 0.05 : 0.4;   // the stabilizer lets the camera trail behind your mouse, so shaky hands come out smooth
+      popCamCur.x += (popCamTarget.x - popCamCur.x) * f; popCamCur.y += (popCamTarget.y - popCamCur.y) * f; popCamCur.z += (popCamTarget.z - popCamCur.z) * f;
+      const t = Math.round(v.currentTime * 100) / 100;
+      if (!v.paused && t >= popCamLast + 0.1) { const b = camBoxOf(popCamCur, camAsp(v), S.camR); S.cam.push({ t: t, x: Math.round((b.l + b.w / 2) * 1000) / 1000, y: Math.round((b.t + b.h / 2) * 1000) / 1000, z: Math.round(popCamCur.z * 100) / 100 }); popCamLast = t; popRecPaint(); }
+      popEdRedraw(); requestAnimationFrame(popCamTick);
+    }
+    function popCamKey() {   // keyframe: the camera box exactly as it is now, at this moment; between keyframes the camera glides smoothly
+      if (popTab !== 'cam') return; if (popRecording) { showToast('Stop recording first, then add keyframes', 2600); return; }
+      const S = popCur(), v = popEdVideo(), t = Math.round(v.currentTime * 100) / 100, b = camBoxOf(popCamCur, camAsp(v), S.camR);
+      popUndoPush(); S.cam = S.cam.filter(k => Math.abs(k.t - t) > 0.04); S.cam.push({ t: t, x: Math.round((b.l + b.w / 2) * 1000) / 1000, y: Math.round((b.t + b.h / 2) * 1000) / 1000, z: Math.round(popCamCur.z * 100) / 100, k: 1 });
+      S.cam.sort((a, c) => a.t - c.t); { const f0 = S.cam.find(k => k.k && Math.abs(k.t - t) < 0.001); popKfSel = new Set(f0 ? [f0] : []); } popKfSig = ''; popTouch(); popRecPaint(); popEdRedraw(); showToast('Keyframe added at ' + fmtTime(t), 1600);
+    }
+    function popCamKeyDel() {
+      const S = popCur(), t = popEdVideo().currentTime; let best = -1, bd = 0.25;
+      S.cam.forEach((k, i) => { if (k.k && Math.abs(k.t - t) < bd) { bd = Math.abs(k.t - t); best = i; } });
+      if (best < 0) { showToast('No keyframe here. Move the slider onto one.', 2600); return; }
+      popUndoPush(); S.cam.splice(best, 1); popTouch(); popCamSync(); popRecPaint(); popEdRedraw();
+    }
+    // Undo / redo (Ctrl+Z, Shift+Ctrl+Z) for everything done in the animation editor
+    let popUndo = [], popRedo = [], popUndoAt = 0;
+    function popSnap() { const S = popCur(); return JSON.stringify({ keys: S.keys.filter(k => !k.pend), cam: S.cam, camR: S.camR, style: S.style, lc: S.lc, cc: popCamCur }); }
+    function popUndoPush(burstMs) {
+      const now = Date.now(); if (burstMs && now - popUndoAt < burstMs) { popUndoAt = now; return; } popUndoAt = now;
+      const sn = popSnap(); if (popUndo[popUndo.length - 1] !== sn) popUndo.push(sn); if (popUndo.length > 100) popUndo.shift(); popRedo = [];
+    }
+    function popStyleToControls() { const st = popCur().style, g = id => document.getElementById(id); g('popColor').value = st.c; g('popOutline').value = st.o; g('popFont').value = st.f; g('popSize').value = st.s; g('popBold').checked = !!st.b; g('popBg').checked = !!st.bg; g('popRom').checked = !!st.rm; }
+    function popRestore(sn) {
+      const S = popCur(), o = JSON.parse(sn); S.keys = o.keys; S.cam = o.cam; S.camR = o.camR; S.style = o.style; S.lc = o.lc || {}; if (o.cc) { popCamCur = { x: o.cc.x, y: o.cc.y, z: o.cc.z }; popCamTarget = Object.assign({}, popCamCur); }
+      popKfSel = new Set(); popKfSig = ''; popTouch(); popCamSync(); popStyleToControls(); document.getElementById('popCamRatio').value = String(S.camR || 0); popRatioPaint(); popLinesRender(); popRecPaint(); popEdRedraw();
+    }
+    function popDoUndo() { if (popRecording) popStopRec(); if (!popUndo.length) { showToast('Nothing to undo', 1400); return; } popRedo.push(popSnap()); popRestore(popUndo.pop()); }
+    function popDoRedo() { if (popRecording) popStopRec(); if (!popRedo.length) { showToast('Nothing to redo', 1400); return; } popUndo.push(popSnap()); popRestore(popRedo.pop()); }
+    document.addEventListener('keydown', (e) => {
+      if (!popEdOpen() || !(e.ctrlKey || e.metaKey) || (e.code !== 'KeyZ' && e.code !== 'KeyY')) return;
+      const tg = e.target && e.target.tagName; if (tg === 'TEXTAREA' || (tg === 'INPUT' && (e.target.type === 'text' || e.target.type === 'search'))) return;
+      e.preventDefault(); e.stopPropagation(); if (document.activeElement && document.activeElement.blur && tg !== 'BODY') document.activeElement.blur(); if (e.code === 'KeyY' || e.shiftKey) popDoRedo(); else popDoUndo();
+    }, true);
+    // Speaker colours: each naturalized line can have its own colour
+    const POP_SPK = ['#ff4d6a', '#38bdf8', '#facc15', '#4ade80', '#c084fc', '#fb923c'];
+    let popLineBurst = 0;
+    function popLinesRender() {
+      const box = document.getElementById('popLineList'); if (!box) return;
+      const S = popCur(), ents = popCtx().entries();
+      box.innerHTML = ents.length ? '<div class="text-[10px] font-bold text-slate-400">Speaker colours <span class="font-normal text-slate-500">(pick a colour for each line; lines you leave alone use the colour below)</span></div>' + ents.map(e => {
+        const c = S.lc[e.idx] || '', shown = c || S.style.c;
+        return '<div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1" data-i="' + e.idx + '"><span class="w-3 h-3 rounded-full shrink-0 border border-slate-600" style="background:' + shown + '"></span><span class="flex-1 min-w-0 truncate text-[11px] text-slate-200">' + escapeHTML(e.pop) + '</span>'
+          + POP_SPK.map(p => '<button type="button" data-pc="' + p + '" class="w-4 h-4 rounded-full shrink-0 border border-slate-700" style="background:' + p + '"></button>').join('')
+          + '<input type="color" data-pcc value="' + shown + '" class="w-6 h-5 bg-transparent border-0 p-0 shrink-0"><button type="button" data-pcx title="Back to the normal colour" class="text-[11px] text-slate-500 px-1">&times;</button></div>';
+      }).join('') : '';
+    }
+    function popLineSet(idx, col, burst) { popUndoPush(burst ? 800 : 0); const S = popCur(); if (col) S.lc[idx] = col; else delete S.lc[idx]; popTouch(); popEdRedraw(); if (!burst) popLinesRender(); else { const row = document.querySelector('#popLineList [data-i="' + idx + '"] span'); if (row) row.style.background = col || S.style.c; } }
+    document.addEventListener('click', (e) => { const row = e.target.closest && e.target.closest('#popLineList [data-i]'); if (!row) return; const i = Number(row.dataset.i); if (e.target.dataset.pc) popLineSet(i, e.target.dataset.pc, false); else if (e.target.hasAttribute('data-pcx')) popLineSet(i, '', false); });
+    document.addEventListener('input', (e) => { if (e.target.hasAttribute && e.target.hasAttribute('data-pcc')) popLineSet(Number(e.target.closest('[data-i]').dataset.i), e.target.value, true); });
+    // The timeline under the slider: the dialogue lines as coloured sections, and the keyframes of the tab you are on.
+    // Click a diamond to select it (Shift-click adds), drag on empty space to lasso several, drag a selected diamond to move them all,
+    // hold Alt or Ctrl while dragging to copy. Ctrl+C / Ctrl+X / Ctrl+V / Delete / Ctrl+A work on the selection.
+    function popKfArr() { const S = popCur(); return popTab === 'cam' ? S.cam : S.keys; }
+    function popKfSetArr(a) { const S = popCur(); if (popTab === 'cam') S.cam = a; else S.keys = a; }
+    function popKfKeys() { const S = popCur(); return popTab === 'cam' ? S.cam.filter(k => k.k) : S.keys.filter(k => !k.pend); }
+    function popKfPicked() { const all = popKfKeys(); return all.filter(k => popKfSel.has(k)); }
+    function popKfLayout() {
+      const sl = document.getElementById('popScrub'), tr = document.getElementById('popKfTrack'), wrap = document.getElementById('popKfWrap');
+      const a = sl.getBoundingClientRect(), w = wrap.getBoundingClientRect(), pad = parseFloat(getComputedStyle(wrap).paddingLeft) || 0;
+      tr.style.marginLeft = Math.max(0, a.left - w.left - pad) + 'px'; tr.style.width = Math.max(40, a.width) + 'px'; return Math.max(40, a.width);
+    }
+    function popKfPos(t, c, W) { return 8 + (t - c.start) / Math.max(0.01, c.end - c.start) * (W - 16); }
+    function popKfTime(clientX, c) { const r = document.getElementById('popKfTrack').getBoundingClientRect(); const f = (clientX - r.left - 8) / Math.max(1, r.width - 16); return Math.round(Math.min(c.end, Math.max(c.start, c.start + f * (c.end - c.start))) * 100) / 100; }
+    function popKfRender() {
+      const S = popCur(), tr = document.getElementById('popKfTrack'), c = popCtx(), v = popEdVideo(); if (!tr) return;
+      const W = popKfLayout(), keys = popKfKeys(); [...popKfSel].forEach(k => { if (!keys.includes(k)) popKfSel.delete(k); });
+      const all = c.all ? c.all() : [], colourOf = e => S.lc[e.idx] || POP_SPK[(e.idx || 0) % POP_SPK.length];
+      const sig = [popTab, W | 0, c.start, c.end, [...popKfSel].map(k => k.t).join('/'), popKfArr().map(k => k.t + (k.k ? 'k' : '') + (k.h ? 'h' : '')).join(','), all.map(e => e.start + '-' + e.end + colourOf(e) + (e.pop ? 1 : 0)).join(',')].join('|');
+      if (sig !== popKfSig) {
+        popKfSig = sig; tr.innerHTML = '';
+        all.forEach(e => {   // one coloured section per line of dialogue
+          const d = document.createElement('div'), l = popKfPos(Math.max(c.start, e.start), c, W), r = popKfPos(Math.min(c.end, e.end), c, W);
+          d.style.cssText = 'position:absolute;top:3px;height:9px;border-radius:3px;pointer-events:none;opacity:' + (e.pop ? '.9' : '.3') + ';background:' + colourOf(e) + ';left:' + l + 'px;width:' + Math.max(3, r - l - 1) + 'px'; d.title = e.pop || e.text || ''; tr.appendChild(d);
+        });
+        if (popTab === 'cam') {
+          const bars = []; let run = null;
+          S.cam.filter(k => !k.k).forEach(k => { if (run && k.t - run.e <= 0.35) run.e = k.t; else { if (run) bars.push(run); run = { s: k.t, e: k.t }; } }); if (run) bars.push(run);
+          bars.forEach(b => { const d = document.createElement('div'), l = popKfPos(b.s, c, W), r = popKfPos(b.e, c, W); d.style.cssText = 'position:absolute;bottom:3px;height:4px;border-radius:2px;background:#64748b;opacity:.8;pointer-events:none;left:' + l + 'px;width:' + Math.max(3, r - l) + 'px'; tr.appendChild(d); });
+        }
+        const head = document.createElement('div'); head.className = 'kf-head'; head.style.cssText = 'position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.7);pointer-events:none'; tr.appendChild(head);
+        keys.forEach(k => {
+          const d = document.createElement('div'), on = popKfSel.has(k);
+          d.className = 'kf-dia'; d.style.cssText = 'position:absolute;top:66%;width:12px;height:12px;margin:-6px 0 0 -6px;transform:rotate(45deg);border-radius:2px;cursor:grab;border:1px solid #fff;background:' + (on ? '#f43f5e' : (k.h ? '#64748b' : '#818cf8')) + ';left:' + popKfPos(k.t, c, W) + 'px';
+          d.title = (k.h ? 'No subtitles from ' : 'Keyframe at ') + fmtTime(k.t); d.addEventListener('pointerdown', (e) => popKfDown(e, k)); tr.appendChild(d);
+        });
+      }
+      const h = tr.querySelector('.kf-head'); if (h) h.style.left = popKfPos(v.currentTime, c, W) + 'px';
+    }
+    function popKfTrackDown(e) {   // empty space: a click moves the slider, a drag draws a lasso around keyframes
+      const tr = document.getElementById('popKfTrack'); if (e.target !== tr) return;
+      const r0 = tr.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, add = e.shiftKey || e.ctrlKey || e.metaKey, c = popCtx(); let box = null, moved = false;
+      const mv = (ev) => {
+        if (!moved && Math.abs(ev.clientX - x0) < 4 && Math.abs(ev.clientY - y0) < 4) return; moved = true;
+        if (!box) { box = document.createElement('div'); box.style.cssText = 'position:absolute;border:1px dashed #f43f5e;background:rgba(244,63,94,.15);pointer-events:none;z-index:5'; tr.appendChild(box); }
+        const l = Math.min(x0, ev.clientX) - r0.left, t = Math.min(y0, ev.clientY) - r0.top, w = Math.abs(ev.clientX - x0), h = Math.abs(ev.clientY - y0);
+        box.style.left = l + 'px'; box.style.top = t + 'px'; box.style.width = w + 'px'; box.style.height = h + 'px';
+      };
+      const up = (ev) => {
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (!moved) { popKfSel = new Set(); const t = popKfTime(x0, c); popKfSig = ''; popScrubTo(t); document.getElementById('popScrub').value = t; popEdRedraw(); return; }
+        const L = Math.min(x0, ev.clientX), R = Math.max(x0, ev.clientX), T = Math.min(y0, ev.clientY), B = Math.max(y0, ev.clientY);
+        const picked = [...tr.querySelectorAll('.kf-dia')].map((d, i) => ({ d, k: popKfKeys()[i] })).filter(o => { const q = o.d.getBoundingClientRect(); return q.right >= L && q.left <= R && q.bottom >= T && q.top <= B; }).map(o => o.k);
+        popKfSel = add ? new Set([...popKfSel, ...picked]) : new Set(picked); popKfSig = ''; popEdRedraw();
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    function popKfDown(e, key) {
+      e.stopPropagation(); e.preventDefault(); if (popRecording) popStopRec();
+      if (e.shiftKey) { if (popKfSel.has(key)) popKfSel.delete(key); else popKfSel.add(key); popKfSig = ''; popEdRedraw(); return; }
+      if (!popKfSel.has(key)) popKfSel = new Set([key]);
+      let group = [...popKfSel], copy = false, pushed = false;
+      if (e.altKey || e.ctrlKey) { popUndoPush(); pushed = true; group = group.map(k => Object.assign({}, k)); group.forEach(k => popKfArr().push(k)); popKfSel = new Set(group); copy = true; }
+      popKfSig = ''; const c = popCtx(), orig = group.map(k => k.t), t0 = popKfTime(e.clientX, c); let moved = false;
+      const lo = Math.min(...orig), hi = Math.max(...orig);
+      const mv = (ev) => {
+        let dt = popKfTime(ev.clientX, c) - t0; if (!moved && Math.abs(ev.clientX - e.clientX) < 4) return;
+        if (!ev.shiftKey) { const i0 = group.indexOf(key), base = i0 >= 0 ? orig[i0] : orig[0]; dt += popSnapTime(base + dt) - (base + dt); }
+        if (!pushed) { popUndoPush(); pushed = true; }
+        moved = true; const d = Math.min(c.end - hi, Math.max(c.start - lo, dt));
+        group.forEach((k, i) => { k.t = Math.round((orig[i] + d) * 100) / 100; }); popKfArr().sort((a, b) => a.t - b.t); popKfRender(); popEdRedraw();
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        if (copy && !moved) { const a = popKfArr().filter(o => !group.includes(o)); popKfSetArr(a); popUndo.pop(); popKfSel = new Set(group.map((k, i) => (a.find(o => o.t === orig[i]) || k))); }
+        else if (moved) { popKfSetArr(popKfArr().filter(o => group.includes(o) || !group.some(g => Math.abs(g.t - o.t) <= 0.04))); popKfArr().sort((a, b) => a.t - b.t); popTouch(); }
+        else if (group.length === 1) { document.getElementById('popScrub').value = group[0].t; popScrubTo(group[0].t); }
+        popKfSig = ''; popCamSync(); popRecPaint(); popEdRedraw();
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); popEdRedraw();
+    }
+    function popKfCopy() {
+      const S = popCur(), v = popEdVideo(), picked = popKfPicked();
+      if (picked.length) { const t0 = Math.min(...picked.map(k => k.t)); popKfClip = { tab: popTab, items: picked.map(k => ({ dt: k.t - t0, x: k.x, y: k.y, z: k.z, h: k.h, k: k.k })) }; }
+      else if (popTab === 'cam') { const b = camBoxOf(popCamCur, camAsp(v), S.camR); popKfClip = { tab: 'cam', items: [{ dt: 0, x: b.l + b.w / 2, y: b.t + b.h / 2, z: popCamCur.z, k: 1 }] }; }
+      else { const p = popPosAt(S.keys.slice().sort((a, b) => a.t - b.t), v.currentTime); popKfClip = { tab: 'subs', items: [{ dt: 0, x: p.x, y: p.y, h: p.h ? 1 : 0 }] }; }
+      return popKfClip.items.length;
+    }
+    function popKfDeleteSel() {
+      const picked = popKfPicked(); if (!picked.length) return false;
+      popUndoPush(); popKfSetArr(popKfArr().filter(k => !picked.includes(k))); popKfSel = new Set(); popKfSig = ''; popTouch(); popCamSync(); popRecPaint(); popEdRedraw(); return true;
+    }
+    function popKfCut() { const n = popKfCopy(); if (!popKfPicked().length) { showToast('Click or lasso keyframes on the timeline first', 2200); return; } popKfDeleteSel(); showToast('Cut ' + n + ' keyframe' + (n === 1 ? '' : 's') + '. Move the slider and press Ctrl+V.', 2400); }
+    function popKfPaste() {
+      if (!popKfClip) { showToast('Copy or cut a keyframe first (Ctrl+C / Ctrl+X)', 2400); return; }
+      if (popKfClip.tab !== popTab) { showToast('That was copied from the ' + (popKfClip.tab === 'cam' ? 'Camera' : 'Subtitles') + ' tab', 2600); return; }
+      if (popRecording) popStopRec();
+      popUndoPush(); const S = popCur(), v = popEdVideo(), c = popCtx(), t = Math.round(v.currentTime * 100) / 100, made = [];
+      popKfClip.items.forEach(it => {
+        const tt = Math.round(Math.min(c.end, t + it.dt) * 100) / 100, a = popKfArr().filter(k => Math.abs(k.t - tt) > 0.04 && !k.pend); let n;
+        if (popTab === 'cam') n = { t: tt, x: it.x, y: it.y, z: it.z, k: 1 }; else { n = { t: tt, x: it.x, y: it.y }; if (it.h) n.h = 1; }
+        a.push(n); a.sort((p, q) => p.t - q.t); popKfSetArr(a); made.push(n);
+      });
+      popKfSel = new Set(made); popKfSig = ''; popTouch(); popCamSync(); popRecPaint(); popEdRedraw();
+    }
+    function popKfDelete() {
+      if (popKfDeleteSel()) return;
+      if (popTab === 'cam') popCamKeyDel(); else showToast('Click a diamond on the timeline first to select it', 2400);
+    }
+    document.addEventListener('keydown', (e) => {
+      if (!popEdOpen()) return; const tg = e.target && e.target.tagName; if (tg === 'TEXTAREA' || (tg === 'INPUT' && e.target.type === 'text')) return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (e.code === 'Delete' || e.code === 'Backspace') { e.preventDefault(); popKfDelete(); }
+      else if (mod && e.code === 'KeyC') { e.preventDefault(); const n = popKfCopy(); showToast('Copied ' + n + ' keyframe' + (n === 1 ? '' : 's') + '. Move the slider and press Ctrl+V.', 2200); }
+      else if (mod && e.code === 'KeyX') { e.preventDefault(); popKfCut(); }
+      else if (mod && e.code === 'KeyV') { e.preventDefault(); popKfPaste(); }
+      else if (mod && e.code === 'KeyA') { e.preventDefault(); popKfSel = new Set(popKfKeys()); popKfSig = ''; popEdRedraw(); }
+    }, true);
+    function popClearCam() { popUndoPush(); popCur().cam = []; popTouch(); popStopRec(); popCamCur = { x: .5, y: .5, z: 1 }; popCamTarget = Object.assign({}, popCamCur); document.getElementById('popCamZoom').value = 1; popRecPaint(); popEdRedraw(); }
+    function popCamDraw(v, t) {
+      const S = popCur(), box = document.getElementById('popCamBox'), showRect = popTab === 'cam' && !popCamPrev;
+      box.style.display = showRect ? 'block' : 'none'; document.getElementById('popLayer').style.overflow = showRect ? 'visible' : '';
+      if (showRect) { const b = camBoxOf(popCamCur, camAsp(v), S.camR); { const rr = popVideoRect(v) || { l: 0, t: 0, w: 1, h: 1 }; box.style.left = (rr.l + b.l * rr.w) + 'px'; box.style.top = (rr.t + b.t * rr.h) + 'px'; box.style.width = (b.w * rr.w) + 'px'; box.style.height = (b.h * rr.h) + 'px'; } const z = document.getElementById('popCamZoom'); if (document.activeElement !== z) z.value = popCamCur.z; }
+      v._camR = S.camR || 0; camApplyView(v, showRect ? null : (S.cam.length ? camView(S.cam, t) : null)); popKfRender();
+    }
+    function popClickDot(x, y) {
+      const l = document.getElementById('popLayer'), d = document.createElement('div');
+      d.style.cssText = 'position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border:2px solid #f43f5e;border-radius:50%;pointer-events:none;transition:all .5s;opacity:1;left:' + (x * 100) + '%;top:' + (y * 100) + '%';
+      l.appendChild(d); requestAnimationFrame(() => { d.style.transform = 'scale(1.8)'; d.style.opacity = '0'; }); setTimeout(() => d.remove(), 600);
+    }
+    function popHideHere() {   // a keyframe that hides the subtitles from this moment on; any later keyframe brings them back. Pressed while hidden, it shows them again.
+      const S = popCur(), v = popEdVideo(), t = Math.round(v.currentTime * 100) / 100, here = popPosAt(S.keys.slice().sort((a, b) => a.t - b.t), t);
+      popUndoPush(); S.keys = S.keys.filter(k => Math.abs(k.t - t) > 0.04 && !k.pend); const k = { t: t, x: here.x, y: here.y }; if (!here.h) k.h = 1; S.keys.push(k); S.keys.sort((a, b) => a.t - b.t);
+      popKfSig = ''; popTouch(); popRecPaint(); popEdRedraw();
+    }
+    function popClearKeys() { popUndoPush(); popCur().keys = []; popTouch(); popStopRec(); popRecPaint(); popEdRedraw(); }
+    function popStyleChange() {
+      const g = id => document.getElementById(id);
+      popUndoPush(800); popTouch(); popCur().style = { c: g('popColor').value, o: g('popOutline').value, f: g('popFont').value, s: parseFloat(g('popSize').value) || 6, b: g('popBold').checked ? 1 : 0, bg: g('popBg').checked ? 1 : 0, rm: g('popRom').checked ? 1 : 0 };
+      popEdRedraw();
+    }
+    function popEdRedraw() {
+      if (!popEdOpen()) return;
+      const v = popEdVideo();
+      { const S0 = popCur(); v._camR = S0.camR || 0; camApplyView(v, (popTab === 'cam' && !popCamPrev) ? null : (S0.cam.length ? camView(S0.cam, v.currentTime) : null)); }   // the subtitles sit on top of the camera view, so the camera is applied first
+      const r = popVideoRect(v); if (!r) return;
+      const layer = document.getElementById('popLayer'), el = document.getElementById('popStageText');
+      layer.style.left = r.l + 'px'; layer.style.top = r.t + 'px'; layer.style.width = r.w + 'px'; layer.style.height = r.h + 'px';
+      const S = popCur(), t = v.currentTime, ents = popCtx().entries();
+      const line = ents.find(e => t >= e.start && t < e.end), shown = line || ents[0], p = popPosAt(S.keys.slice().sort((a, b) => a.t - b.t), t);
+      const camHide = popTab === 'cam' && !popCamPrev, hid = !!(shown && p.h) || camHide; const hb = document.getElementById('popHiddenBadge'); hb.classList.toggle('hidden', camHide || !(hid || (popRecording && p.pend)));
+      hb.innerHTML = p.pend ? '<i class="fa-solid fa-hand-pointer mr-1"></i>Drag the subtitles where they should go' : '<i class="fa-solid fa-eye-slash mr-1"></i>Subtitles hidden here';
+      { const ht = document.getElementById('popHideTxt'), hi = document.querySelector('#popHideBtn i'); if (ht) { ht.textContent = (shown && p.h) ? 'Show subs' : 'Hide subs'; if (hi) hi.className = 'fa-solid ' + ((shown && p.h) ? 'fa-eye' : 'fa-eye-slash') + ' mr-1.5'; } }
+      el.style.display = shown && !hid ? 'block' : 'none'; el.style.opacity = line ? '1' : '.5';
+      const bl = document.getElementById('popBase'); bl.style.fontSize = Math.max(9, r.w * 0.036) + 'px';
+      const bt = [];
+      bl.innerHTML = bt.map((x, i) => i === 0 ? '<div style="display:inline-block;max-width:100%;padding:.15em .5em;border-radius:.4em;background:rgba(0,0,0,.6);color:#fff;font-weight:700">' + escapeHTML(x) + '</div>' : '<div style="display:inline-block;max-width:100%;margin-top:.2em;padding:.1em .45em;border-radius:.3em;background:rgba(0,0,0,.5);color:#e2e8f0;font-size:.75em">' + escapeHTML(x) + '</div>').join('<br>');
+      if (shown && !hid) {
+        const jp = subSet.text ? shown.text : '', rm = subSet.romaji ? (shown.rom || '') : '', words = popKwWords(popMode), key = [shown.pop, jp, rm, words.join(','), subSet.trans ? 1 : 0].join('\u0001');
+        if (el._key !== key) { el._key = key; el.innerHTML = popSubBlockHTML(shown.pop, jp, rm, words); }
+        popApplyStyle(el, S.lc[shown.idx] ? Object.assign({}, S.style, { c: S.lc[shown.idx] }) : S.style, r.w); popPlace(el, p.x, p.y, r.w, r.h);
+      }
+      popCamDraw(v, t); popSubBoxPaint(); { const sl = document.getElementById('popSafeLine'); if (sl) sl.style.display = popTab === 'subs' ? 'block' : 'none'; }
+      document.getElementById('popTimeLabel').textContent = fmtTime(t);
+    }
+    document.addEventListener('keydown', (e) => {
+      if (!popEdOpen() || (e.code !== 'Space' && e.code !== 'KeyH' && e.code !== 'KeyK')) return;
+      const tg = e.target && e.target.tagName; if (tg === 'TEXTAREA' || (tg === 'INPUT' && e.target.type === 'text')) return;
+      e.preventDefault(); e.stopPropagation(); if (e.code === 'KeyH') popHideHere(); else if (e.code === 'KeyK') popCamKey(); else popTogglePlay();
+    }, true);
 
     // ---------- Trim editor ----------
     // When you choose a video file it is sent to the add-on straight away and converted to WebM,
@@ -12041,12 +12839,12 @@
       clearThumb();
       document.getElementById('thumbFrameBtn').classList.add('hidden'); document.getElementById('thumbScrubBtn').classList.add('hidden'); document.getElementById('thumbScrub').classList.add('hidden');
       crop = { key: 'orig', x: 0, y: 0, w: 1, h: 1 };
-      shapes = []; shapeSel = -1; paintShapesCount();
+      shapes = []; shapeSel = -1; paintShapesCount(); try { popReset(false); } catch (e) {}
       document.getElementById('trimPreview').controls = true;
       creatorPrepPromise = null; creatorPrepFile = null;
       trim = { duration: 0, start: 0, end: 0, speed: 1, applied: null };
       const video = document.getElementById('trimPreview');
-      video.pause(); video.removeAttribute('src'); video.load();
+      video.pause(); video._metaFor = null; video.removeAttribute('src'); video.load();
       document.getElementById('trimBox').classList.add('hidden');
       document.getElementById('trimEditor').classList.add('hidden');
       timingLines = [];
@@ -12070,6 +12868,8 @@
       box.classList.remove('hidden'); status.textContent = 'Loading your video...';
       const url = URL.createObjectURL(file);
       video.onloadedmetadata = () => {
+        if (video._metaFor && video._metaFor === (video.currentSrc || video.src)) return;   // the same video telling us again: never start over
+        video._metaFor = video.currentSrc || video.src;
         trim.duration = video.duration || 0; trim.start = 0; trim.end = trim.duration; trim.speed = 1;
         paintTrim(); setCropRatio('orig');
         document.getElementById('thumbFrameBtn').classList.remove('hidden'); document.getElementById('thumbScrubBtn').classList.remove('hidden');
@@ -12113,6 +12913,8 @@
         }
         const video = document.getElementById('trimPreview');
         video.onloadedmetadata = () => {
+          if (video._metaFor && video._metaFor === (video.currentSrc || video.src)) return;   // the same video telling us again: never start over
+          video._metaFor = video.currentSrc || video.src;
           trim.duration = video.duration || 0;
           trim.start = 0; trim.end = trim.duration; trim.speed = 1;
           paintTrim();
@@ -12483,6 +13285,7 @@
         document.getElementById('creatorTranslationInput').value = '';
         document.getElementById('creatorDescInput').value = ''; updateDescCount(); document.getElementById('creatorLevelSelect').value = 'auto';
         document.getElementById('creatorRomajiInput').value = '';
+        try { popReset(true); } catch (e) {}
         updateLineHint();
         document.getElementById('creatorVideoUrl').value = '';
         document.getElementById('creatorVideoFile').value = '';
@@ -12642,7 +13445,7 @@
   <script>
     // ---- Writing boxes: bigger when you click in, and they grow with what you type ----
     (function () {
-      var BOXES = ['creatorSubtitleInput', 'creatorRomajiInput', 'creatorTranslationInput', 'creatorDescInput', 'peDescription'];
+      var BOXES = ['creatorSubtitleInput', 'creatorRomajiInput', 'creatorTranslationInput', 'creatorPopInput', 'creatorDescInput', 'peDescription', 'peSubtitle', 'peTranslation', 'peRomaji', 'pePopInput'];
       function fit(el, focused) {
         var min = (el.id === 'creatorDescInput' || el.id === 'peDescription') ? (focused ? 140 : 110) : (focused ? 120 : 64);               // px; roomy while writing, compact when resting
         var st = el.scrollTop;
