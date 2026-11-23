@@ -586,6 +586,46 @@
     html.is-app #feedView .has-ctl > .vsb { bottom: 0; }
     html.is-app #feedView .has-ctl > .absolute.bottom-6, html.is-app #feedView .has-ctl > .caption-box { margin-bottom: 0; }
     html.is-app #feedView .tiktok-frame { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    html.is-app #deckView .reel-ctl { background: none; height: 0; padding: 0; pointer-events: none; }
+    html.is-app #deckView .reel-ctl > * { display: none !important; }
+    html.is-app #deckView .has-ctl > .vsb { bottom: 0; }
+    html.is-app #deckView .has-ctl > .absolute.bottom-6, html.is-app #deckView .has-ctl > .caption-box { margin-bottom: 0; }
+    html.is-app #deckView .reel-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+    html.is-app #deckView #deckContainer { max-width: none; }
+    html.is-app #deckView .tiktok-video { object-fit: cover; }
+    /* ===== the hold menu: a sheet that slides up from the bottom, like TikTok's ===== */
+    #appMenu { position: fixed; inset: 0; z-index: 95; display: flex; align-items: flex-end; justify-content: center; }
+    #appMenu .am-back { position: absolute; inset: 0; background: rgba(0,0,0,.55); animation: amFade .18s ease-out both; }
+    #appMenu .am-sheet { position: relative; width: 100%; max-width: 520px; max-height: 84vh; overflow-y: auto; background: #151517; border-radius: 22px 22px 0 0; padding: 8px 12px calc(var(--sab, 10px) + 12px); color: #fff; animation: amUp .24s cubic-bezier(.2,.85,.25,1) both; -webkit-overflow-scrolling: touch; }
+    #appMenu.am-out .am-sheet { animation: amDown .18s ease-in both; } #appMenu.am-out .am-back { animation: amFadeOut .18s ease-in both; }
+    @keyframes amUp { from { transform: translateY(100%); } to { transform: none; } }
+    @keyframes amDown { from { transform: none; } to { transform: translateY(100%); } }
+    @keyframes amFade { from { opacity: 0; } to { opacity: 1; } } @keyframes amFadeOut { from { opacity: 1; } to { opacity: 0; } }
+    #appMenu .am-grab { width: 38px; height: 4px; border-radius: 4px; background: #4a4a50; margin: 4px auto 10px; }
+    #appMenu .am-card { background: #212124; border-radius: 16px; padding: 4px 14px; margin-bottom: 10px; }
+    #appMenu .am-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 8px 0; background: none; border: 0; color: #fff; font-size: 15px; font-weight: 600; text-align: left; }
+    #appMenu .am-row > i:first-child, #appMenu .am-row > svg:first-child { width: 22px; text-align: center; font-size: 18px; flex: none; }
+    #appMenu .am-row .am-t { flex: 1; min-width: 0; }
+    #appMenu .am-row.am-off { opacity: .38; pointer-events: none; }
+    #appMenu .am-row.am-red { color: #ff4d6d; }
+    #appMenu .am-row + .am-row { border-top: 1px solid rgba(255,255,255,.06); }
+    #appMenu .am-badge { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #2e2e33; color: #e5e7eb; }
+    #appMenu .am-sw { width: 46px; height: 28px; border-radius: 99px; background: #3a3a3f; position: relative; flex: none; transition: background .15s; }
+    #appMenu .am-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
+    #appMenu .am-sw.on { background: #fe2c55; } #appMenu .am-sw.on::after { transform: translateX(18px); }
+    #appMenu .am-seg { display: flex; background: #2e2e33; border-radius: 10px; padding: 3px; gap: 2px; flex: none; }
+    #appMenu .am-seg button { border: 0; background: none; color: #a1a1a8; font-size: 12.5px; font-weight: 700; padding: 6px 9px; border-radius: 8px; }
+    #appMenu .am-seg button.on { background: #fff; color: #000; }
+    #appMenu .am-subs { display: flex; gap: 8px; padding: 12px 0; flex-wrap: wrap; }
+    #appMenu .am-subs button { display: inline-flex; align-items: center; gap: 8px; background: #2e2e33; border: 0; color: #fff; border-radius: 999px; padding: 9px 14px; font-size: 14px; font-weight: 700; }
+    #appMenu .am-subs .am-bx { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #8a8a92; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: transparent; }
+    #appMenu .am-subs button.on .am-bx { background: #fe2c55; border-color: #fe2c55; color: #fff; }
+    #appMenu .am-sub-h { font-size: 13px; font-weight: 700; color: #9a9aa0; padding: 12px 0 0; }
+    #amSure { position: fixed; inset: 0; z-index: 96; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    #amSure > div { width: min(320px, 100%); background: #1f1f22; border-radius: 18px; padding: 20px; text-align: center; color: #fff; }
+    #amSure h4 { font-size: 17px; font-weight: 800; margin: 0 0 6px; } #amSure p { font-size: 13px; color: #a1a1a8; margin: 0 0 16px; }
+    #amSure button { width: 48%; padding: 11px 0; border-radius: 999px; border: 0; font-weight: 800; font-size: 14px; background: #2e2e33; color: #fff; }
+    #amSure button.y { background: #fe2c55; margin-left: 2%; }
     .menu-appctl { display: none; }
     html.is-app .menu-appctl { display: block; border-bottom: 1px solid rgba(255,255,255,.1); margin-bottom: 4px; padding-bottom: 4px; }
     .mi-app { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; background: none; border: 0; color: #e2e8f0; font-size: 12px; font-weight: 600; }
@@ -616,9 +656,54 @@
     html.is-app nav > button.text-indigo-400 i { color: #fff; }
     html.is-app #navCreateBtn > div { width: 46px; height: 30px; border-radius: 9px; background: #fff !important; background-image: none !important; color: #000 !important; box-shadow: -3px 0 0 #25f4ee, 3px 0 0 #fe2c55 !important; }
     html.is-app #navCreateBtn > div i { color: #000; font-size: 16px; }
+
+    /* ===== Phone app: your profile, laid out like TikTok's ===== */
+    .pv-pencil, .pt-ic { display: none; }
+    html.is-app .pt-tx { display: none; }
+    html.is-app .pt-ic { display: inline-block; }
+    html.is-app #profileView { padding: 0 !important; max-width: none !important; background: #000 !important; align-items: stretch !important; overflow-x: hidden; }
+    html.is-app #profileView > div:first-child { margin: 0 !important; padding: 10px 12px 0; justify-content: space-between; }
+    html.is-app #profileView > div:first-child h1 { display: none; }
+    html.is-app .pv-pencil { display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center; color: #fff; font-size: 19px; background: none; border: 0; }
+    html.is-app #profileView > div:first-child > button[title="Menu"] { background: none !important; border: 0 !important; width: 42px; height: 42px; font-size: 22px; color: #fff; }
+    html.is-app #profileView > .glass-panel { display: grid !important; grid-template-columns: minmax(0, 1fr) 104px; grid-template-areas: "nm av" "hd av" "st av" "bio bio" "lk lk" "eb eb"; column-gap: 14px; row-gap: 0; align-items: start; background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; border-radius: 0 !important; padding: 6px 16px 4px !important; text-align: left !important; }
+    html.is-app #profileView > .glass-panel > * { margin: 0 !important; }
+    html.is-app #profileView > .glass-panel > .relative.group { grid-area: av; grid-row: 1 / span 3; justify-self: end; align-self: center; }
+    html.is-app #profileView > .glass-panel > .relative.group::after { content: "+"; position: absolute; right: -2px; bottom: 2px; width: 30px; height: 30px; border-radius: 50%; background: #20d5ec; color: #fff; font-size: 22px; font-weight: 700; line-height: 30px; text-align: center; border: 2px solid #000; }
+    html.is-app #profileAvatarContainer { width: 104px !important; height: 104px !important; border: 0 !important; }
+    html.is-app #profileView > .glass-panel > div:not(.relative):not(.web-stats):not(.anki-only) { display: contents; }
+    html.is-app #profileUsernameDisplay { margin: 0 !important; grid-area: nm; align-self: end; font-size: 30px; line-height: 1.12; font-weight: 800; letter-spacing: -.01em; word-break: break-word; }
+    html.is-app #profileEmailDisplay { grid-area: hd; font-size: 15px; color: #9a9aa0; margin-top: 2px !important; font-weight: 500; }
+    html.is-app #webStats { grid-area: st; display: flex !important; gap: 26px; margin-top: 14px !important; }
+    html.is-app #webStats > div { flex-direction: column; align-items: flex-start; }
+    html.is-app #webStats > div:first-child { display: none; }
+    html.is-app #webStats b { font-size: 21px; line-height: 1.2; margin: 0; font-weight: 800; }
+    html.is-app #webStats span { font-size: 15px; line-height: 1.25; color: #9a9aa0; }
+    html.is-app #profileBioDisplay { grid-area: bio; margin-top: 14px !important; font-size: 15px; line-height: 1.35; color: #fff; }
+    html.is-app #profileLinks { grid-area: lk; margin-top: 10px !important; }
+    html.is-app #profileEditBtn { grid-area: eb; justify-self: start; margin-top: 14px !important; padding: 9px 16px; border-radius: 999px; background: #1f1f23; border: 0; color: #fff; font-size: 14px; font-weight: 700; }
+    html.is-app #profileView > .glass-panel > .anki-only { display: none; }
+    html.is-app #profileView > div.w-full.mt-6 { margin-top: 14px !important; padding-bottom: 80px; }
+    html.is-app #profileView > div.w-full.mt-6 > * + * { margin-top: 0 !important; }
+    html.is-app #profileView > div.w-full.mt-6 > .flex.items-center { background: transparent !important; border: 0 !important; border-bottom: 1px solid #232326 !important; border-radius: 0 !important; padding: 0 !important; justify-content: space-around; }
+    html.is-app #profileView [id^="profileTabBtn_"] { flex: 1 1 0 !important; position: relative; padding: 13px 0 !important; font-size: 21px !important; line-height: 1; border-radius: 0 !important; background: transparent !important; color: #6e6e74 !important; display: flex; align-items: center; justify-content: center; }
+    html.is-app #profileView [id^="profileTabBtn_"].bg-indigo-600 { color: #fff !important; }
+    html.is-app #profileView [id^="profileTabBtn_"].bg-indigo-600::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 34px; height: 2px; margin-left: -17px; background: #fff; }
+    html.is-app #profileView [id^="profileTabContent_"] > * + * { margin-top: 10px; }
+    html.is-app #profileTabContent_decks, html.is-app #profileTabContent_saved, html.is-app #profileTabContent_placeholder { padding: 14px 16px 0; }
+    html.is-app #profileTabContent_posts > :not(#profilePostsList), html.is-app #profileTabContent_search > :first-child { margin-left: 16px; margin-right: 16px; }
+    html.is-app #profileTabContent_posts, html.is-app #profileTabContent_search { padding-top: 10px; }
+    html.is-app #profileTabContent_posts > .px-1 > span.uppercase { display: none; } html.is-app #profileTabContent_posts > .px-1 { justify-content: flex-end; }
+    html.is-app #profilePostsList, html.is-app #mySearchGrid, html.is-app #browseCardsList, html.is-app #savedPanel .sv-grid { gap: 1px !important; }
+    html.is-app .vtile, html.is-app .sv-tile { border-radius: 0 !important; }
+    .sv-tile { border-radius: 8px; }
+    /* saved cards: the website promo for the add-on has no place in the phone app */
+    html.is-app #savedPanel .sv-segs { margin-bottom: 4px; }
     #friendsView { align-items: center; justify-content: center; text-align: center; color: #94a3b8; padding: 24px; }
   </style>
   <script>try { if (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) document.documentElement.classList.add('is-app'); } catch (e) {}</script>
+  <script>/* Phone app: on Android 14 and older the app already sits above the system buttons, so the extra bottom space made a black gap under the menu */
+  try { if (document.documentElement.classList.contains('is-app')) { document.documentElement.style.setProperty('--sab', '10px'); } } catch (e) {}</script>
   <script>/* Memberships are on. To switch them off again, set this to false (tests use __MEM_OFF). */ window.MEMBERSHIPS_ENABLED = true && window.__MEM_OFF !== true; document.documentElement.classList.toggle('mem-on', window.MEMBERSHIPS_ENABLED);</script>
   <style>html:not(.mem-on) #myTiersBtn, html:not(.mem-on) #myMembersBar, html:not(.mem-on) #myJoinedWrap, html:not(.mem-on) #deckGearMemberRow, html:not(.mem-on) #deckGearMemberMore, html:not(.mem-on) #creatorMemberWrap, html:not(.mem-on) #cpMembersBar, html:not(.mem-on) #cpJoinedWrap, html:not(.mem-on) #cpJoinSlot, html:not(.mem-on) #cpMemberBadge, html:not(.mem-on) .mem-pill, html:not(.mem-on) .mem-lock-cover, html:not(.mem-on) .mem-lock-badge { display:none !important; }</style>
   <script>window.WEB_MODE = location.port !== '38421'; document.documentElement.classList.toggle('web-mode', window.WEB_MODE);</script>
@@ -642,8 +727,10 @@
 
   <!-- AUTH OVERLAY / LOGIN & SIGNUP SCREENS -->
   <div id="authOverlay" class="fixed inset-0 z-50 bg-slate-950 flex items-center justify-center p-4">
-    <div class="web-only" style="position:absolute;left:0;right:0;bottom:18px;justify-content:center;pointer-events:none;z-index:5">
+    <div class="web-only" style="position:absolute;left:0;right:0;bottom:18px;justify-content:center;flex-wrap:wrap;gap:8px;padding:0 12px;pointer-events:none;z-index:5">
       <a id="authAddonLink" href="#" onclick="return authAddonClick(event)" style="pointer-events:auto;color:#cbd5e1;font-size:12px;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)"><i class="fa-solid fa-download" style="margin-right:7px"></i>Download the Anki add-on</a>
+      <a id="authAppLink" href="#" class="hidden" style="pointer-events:auto;color:#cbd5e1;font-size:12px;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)"><i class="fa-solid fa-mobile-screen" style="margin-right:7px"></i>Download the app</a>
+      <a id="guestBackLink" href="#" class="hidden" onclick="guestBrowse();return false" style="pointer-events:auto;color:#cbd5e1;font-size:12px;font-weight:700;text-decoration:none;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)">Keep browsing without an account</a>
     </div>
     
     <!-- SIGN IN BOX -->
@@ -1417,6 +1504,7 @@
     <!-- VIEW 4: PROFILE VIEW -->
     <div id="profileView" class="absolute inset-0 bg-slate-950 hidden overflow-y-auto p-4 md:p-6 max-w-md mx-auto w-full z-20 flex flex-col items-center">
       <div class="w-full flex items-center justify-between mb-4">
+        <button type="button" class="pv-pencil" onclick="openProfileSetup(true)" title="Edit profile"><i class="fa-solid fa-pencil"></i></button>
         <h1 class="text-xl font-extrabold text-white">Profile</h1>
         <button onclick="openSettingsMenu()" title="Menu" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center">
           <i class="fa-solid fa-bars"></i>
@@ -1472,10 +1560,10 @@
       <!-- Profile Tabs Section (Decks, Posts, Placeholder) -->
       <div class="w-full mt-6 space-y-4 pb-20">
         <div class="flex items-center bg-slate-900 p-1 rounded-2xl border border-slate-800">
-          <button onclick="switchProfileTab('decks')" id="profileTabBtn_decks" class="flex-1 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white transition">Decks</button>
-          <button onclick="switchProfileTab('posts')" id="profileTabBtn_posts" class="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition">Posts</button>
+          <button onclick="switchProfileTab('decks')" id="profileTabBtn_decks" class="flex-1 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white transition" title="Decks"><span class="pt-tx">Decks</span><i class="pt-ic fa-solid fa-layer-group"></i></button>
+          <button onclick="switchProfileTab('posts')" id="profileTabBtn_posts" class="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition" title="Posts"><span class="pt-tx">Posts</span><svg class="pt-ic" viewBox="0 0 28 22" width="30" height="24" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="3.4" height="14" rx="1.4"/><rect x="8" y="2" width="3.4" height="14" rx="1.4"/><rect x="14" y="2" width="3.4" height="14" rx="1.4"/><path d="M20 8.5h7l-3.5 4.2z"/></svg></button>
           <button onclick="switchProfileTab('search')" id="profileTabBtn_search" class="flex-none w-12 py-2 text-xs font-semibold text-slate-400 hover:text-white transition rounded-xl" title="Search your videos"><i class="fa-solid fa-magnifying-glass"></i></button>
-          <button onclick="switchProfileTab('saved')" id="profileTabBtn_saved" class="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition">Saved</button>
+          <button onclick="switchProfileTab('saved')" id="profileTabBtn_saved" class="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition" title="Saved"><span class="pt-tx">Saved</span><i class="pt-ic fa-regular fa-bookmark"></i></button>
           <button onclick="switchProfileTab('placeholder')" id="profileTabBtn_placeholder" class="anki-only flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition">Browse</button>
         </div>
 
@@ -2375,9 +2463,14 @@
       if (session) {
         try { window.saveAccountSession && window.saveAccountSession(session); } catch (e) {}
         document.getElementById('authOverlay').classList.add('hidden');
+        try { window.guestEnd && window.guestEnd(); } catch (e) {}
         setupUserSession(session.user);
         setTimeout(() => { try { overlayResume(); } catch (e) {} }, 400);
         setTimeout(() => { try { routeOnLoad(); } catch (e) {} }, 900);
+      } else {
+        // Website visitors without an account can look around (they get a log in / get the app sheet when they try to do something)
+        const boot = (n) => { if (window.guestBoot) { try { window.guestBoot(); } catch (e) {} } else if (n < 20) setTimeout(() => boot(n + 1), 250); };
+        boot(0);
       }
     });
 
@@ -2385,6 +2478,7 @@
       if (session) {
         try { window.saveAccountSession && window.saveAccountSession(session); } catch (e) {}
         document.getElementById('authOverlay').classList.add('hidden');
+        try { window.guestEnd && window.guestEnd(); } catch (e) {}
         // Coming back to the tab makes the sign-in library say "signed in" again: that must not rebuild the feed (it restarted the videos)
         if (window.__setupUserId === session.user.id) return;
         window.__setupUserId = session.user.id;
@@ -2393,6 +2487,7 @@
         setTimeout(() => { try { routeOnLoad(); } catch (e) {} }, 900);
       } else {
         window.__setupUserId = null;
+        if (window.isGuest || window.__guestPending) return;   // a visitor browsing as a guest keeps the feed
         document.getElementById('authOverlay').classList.remove('hidden');
       }
     });
@@ -3311,6 +3406,7 @@
       await fetchDiscoveryPosts();
       renderFeedFilterDropdownList();
       refreshAnkiBadge();
+      setTimeout(() => { try { window.guestMemberBar && window.guestMemberBar(); } catch (e) {} }, 1500);
     }
 
     async function loadUserDecks() {
@@ -4698,13 +4794,13 @@
       avatarCropBg(hex); avatarCropPick();
     }
     function avatarCropCancel() { document.getElementById('avatarCropSheet').classList.add('hidden'); AC.img = null; }
-    function avatarCropBlob() {      // the part of the picture inside the circle, as a 400x400 JPEG
+    function avatarCropBlob() {      // the part of the picture inside the circle, as a 640x640 JPEG
       return new Promise((resolve) => {
-        const f = 400 / AC.V, sc = AC.cover * AC.zoom, w = AC.nw * sc, h = AC.nh * sc;
-        const c = document.createElement('canvas'); c.width = 400; c.height = 400;
-        const g = c.getContext('2d'); g.fillStyle = AC.bg; g.fillRect(0, 0, 400, 400);
+        const f = 640 / AC.V, sc = AC.cover * AC.zoom, w = AC.nw * sc, h = AC.nh * sc;
+        const c = document.createElement('canvas'); c.width = 640; c.height = 640;
+        const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.fillStyle = AC.bg; g.fillRect(0, 0, 640, 640);
         g.drawImage(AC.img, (AC.V / 2 + AC.x - w / 2) * f, (AC.V / 2 + AC.y - h / 2) * f, w * f, h * f);
-        c.toBlob(resolve, 'image/jpeg', 0.85);
+        c.toBlob(resolve, 'image/jpeg', 0.92);
       });
     }
     async function avatarCropUse() {
@@ -5244,6 +5340,7 @@
     }
 
     async function toggleFollow(authorId) {
+      if (window.guestGate && window.guestGate('follow people')) return;
       if (!currentUser || !authorId || authorId === currentUser.id) return;
       const following = myFollows.has(String(authorId));
       if (following) myFollows.delete(String(authorId)); else myFollows.add(String(authorId));
@@ -5470,6 +5567,7 @@
       if (await postCommentBody(body)) { input.value = ''; hideMention(); }
     }
     async function postCommentBody(body) {
+      if (window.guestGate && window.guestGate('comment')) return false;
       if (!currentUser) { showToast('Log in to comment'); return false; }
       if (!body || !commentsPostId) return false;
       { const lp = findPostById(commentsPostId); if (lp && postLocked(lp)) { showToast('Join this Membership deck to write a comment. You can read them.'); return false; } }
@@ -5491,6 +5589,7 @@
     }
 
     async function toggleLike(postId) {
+      if (window.guestGate && window.guestGate('like cards')) return;
       if (feedOverride && feedOverride.posts.some(p => p.isPrivateCard && String(p.id) === String(postId))) { showToast("Make this card public to collect likes"); return; }
       if (!currentUser) return;
       const post = discoveryPosts.find(p => String(p.id) === String(postId));
@@ -6600,7 +6699,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 84;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 87;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
@@ -6752,7 +6851,7 @@
       });
     }
     function savedNameDone(ok) {
-      const name = document.getElementById('savedNameInput').value.trim().replace(/::/g, ' ').slice(0, 60);
+      const name = document.getElementById('savedNameInput').value.trim().replace(/::/g, ' ').replace(/\s*\(all\)\s*$/i, '').slice(0, 60);
       if (ok && !name) { showToast('Type a name for the deck'); return; }
       document.getElementById('savedNameSheet').classList.add('hidden');
       if (ok) { savedAnkiDeck = name; saveSavedLocal(); renderSavedTab(); }
@@ -6760,6 +6859,7 @@
     }
     async function renameSavedDeck() { await askSavedDeckName(); }
     async function toggleSaveCard(postId) {
+      if (window.guestGate && window.guestGate('save cards')) return;
       if (isLockedCard(postId)) { showToast('Join this deck to save its cards'); return; }
       if (!currentUser) { showToast('Log in to save cards'); return; }
       const id = String(postId);
@@ -7846,6 +7946,7 @@
                 .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
     }
     async function toggleSaveDeck(authorId, name) {
+      if (window.guestGate && window.guestGate('save decks')) return;
       if (!currentUser) { showToast('Log in to save decks'); return; }
       authorId = String(authorId);
       if (isDeckSaved(authorId, name)) {
@@ -7883,57 +7984,93 @@
       reelOpening = true; switchTab('feed'); reelOpening = false; renderFeed();
     }
     function savedSubTab(t) { savedSub = t; renderSavedTab(); }
+    const ALL_SUFFIX = ' (all)';
+    function savedAllName() { return (savedAnkiDeck || 'AnkiTok Saved'); }           // the Anki deck's name: no "(all)"
+    function savedGroups() {                                                          // saved cards grouped by the deck they came from
+      const map = new Map();
+      savedList().forEach(p => {
+        const name = communityDeckName(p), key = savedDeckId(p.author_id, name);
+        if (!map.has(key)) map.set(key, { key, name, author: String(p.author_id), creator: (p.profiles && (p.profiles.display_name || p.profiles.username)) || '', posts: [] });
+        map.get(key).posts.push(p);
+      });
+      return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    function openSavedGroup(key) {
+      const list = key === 'all' ? savedList().filter(p => p.video_url) : ((savedGroups().find(g => g.key === key) || { posts: [] }).posts.filter(p => p.video_url));
+      if (!list.length) { showToast('No saved cards to show'); return; }
+      feedOverride = { posts: list, startId: String(list[0].id), onBack: () => { switchTab('profile'); switchProfileTab('saved'); } };
+      deckOverride = null; reelOpening = true; switchTab('feed'); reelOpening = false; renderFeed();
+    }
+    function savedPicHTML(p, cls) {
+      return p && p.thumbnail_url ? `<img src="${escapeHTML(p.thumbnail_url)}" loading="lazy" class="${cls}" alt="">` : (p && p.video_url ? `<video src="${escapeHTML(p.video_url)}#t=0.5" preload="metadata" muted playsinline class="${cls}"></video>` : '<i class="fa-solid fa-clone"></i>');
+    }
     function renderSavedTab() {
       const box = document.getElementById('savedPanel'); if (!box) return;
-      const cards = savedList(), pending = cards.filter(p => !ankiAddedPostIds.has(String(p.id))).length;
-      const seg = (key, label, n) => `<button onclick="savedSubTab('${key}')" class="flex-1 py-2 text-xs font-bold rounded-lg ${savedSub === key ? 'bg-slate-700 text-white' : 'text-slate-400'}">${label} (${n})</button>`;
-      let html = window.WEB_MODE ? `<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 space-y-2">
-          <div class="text-xs text-slate-300 leading-relaxed">Want these in Anki to study? The AnkiTok add-on copies your saved cards into one Anki deck.</div>
+      const cards = savedList(), groups = savedGroups(), isApp = document.documentElement.classList.contains('is-app'), canSync = !window.WEB_MODE;
+      const seg = (key, label, n) => `<button type="button" onclick="savedSubTab('${key}')" class="sv-seg flex-1 py-2 text-xs font-bold rounded-lg ${savedSub === key ? 'bg-slate-700 text-white sv-on' : 'text-slate-400'}">${label} (${n})</button>`;
+      let html = '';
+      if (window.WEB_MODE && !isApp) html += `<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 space-y-2">
+          <div class="text-xs text-slate-300 leading-relaxed">Want these in Anki to study? The AnkiTok add-on copies your saved cards into Anki decks.</div>
           <button onclick="openGetAddon()" class="w-full py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold"><i class="fa-solid fa-download mr-1.5"></i>Get the add-on</button>
-        </div>
-        <div class="flex bg-slate-900 rounded-xl p-1 gap-1">${seg('cards', 'Cards', cards.length)}${seg('decks', 'Decks', savedDecks.length)}</div>` : `<div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2 text-xs"><span class="text-slate-400 min-w-0">Anki deck: <b class="text-white">${escapeHTML(savedAnkiDeck || 'not named yet')}</b></span><button onclick="renameSavedDeck()" class="text-indigo-300 font-bold shrink-0">${savedAnkiDeck ? 'Rename' : 'Name it'}</button></div>
-          <button id="savedSyncBtn" onclick="syncSavedToAnki()" ${savedBusy ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-pink-600 hover:bg-pink-500 disabled:opacity-60 text-white text-xs font-bold"><i class="fa-solid fa-rotate mr-1.5"></i>${savedBusy ? 'Syncing...' : (pending ? 'Sync ' + pending + ' new card' + (pending === 1 ? '' : 's') + ' to Anki' : 'Everything is in Anki')}</button>
-        </div>
-        <div class="flex bg-slate-900 rounded-xl p-1 gap-1">${seg('cards', 'Cards', cards.length)}${seg('decks', 'Decks', savedDecks.length)}</div>`;
+        </div>`;
+      html += `<div class="sv-segs flex bg-slate-900 rounded-xl p-1 gap-1">${seg('cards', 'Cards', cards.length)}${seg('decks', 'Decks', groups.length + 1)}</div>`;
       if (savedSub === 'cards') {
-        html += cards.length ? `<div class="grid grid-cols-3 gap-1.5">` + cards.map(p => {
-          const pid = escapeHTML(String(p.id)), pic = (p.thumbnail_url ? `<img src="${escapeHTML(p.thumbnail_url)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover pointer-events-none" alt="">` : `<video src="${escapeHTML(p.video_url || '')}#t=0.5" preload="metadata" muted playsinline class="absolute inset-0 w-full h-full object-cover pointer-events-none"></video>`);
-          return `<div class="relative rounded-lg overflow-hidden bg-slate-900" style="aspect-ratio:3/4"><button type="button" onclick="openSavedReel('${pid}')" class="absolute inset-0 w-full h-full">${pic}<span class="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/80 to-transparent text-white text-[10px] font-bold text-left truncate block" dir="auto">${escapeHTML(p.subtitles || '')}</span></button>
+        html += cards.length ? `<div class="sv-grid grid grid-cols-3 gap-1.5">` + cards.map(p => {
+          const pid = escapeHTML(String(p.id));
+          return `<div class="sv-tile relative overflow-hidden bg-slate-900" style="aspect-ratio:3/4"><button type="button" onclick="openSavedReel('${pid}')" class="absolute inset-0 w-full h-full">${savedPicHTML(p, 'absolute inset-0 w-full h-full object-cover pointer-events-none')}<span class="absolute inset-x-0 bottom-0 p-1.5 bg-gradient-to-t from-black/80 to-transparent text-white text-[11px] font-bold text-left"><i class="fa-solid fa-heart mr-1"></i>${likeCount(p)}</span></button>
             <button type="button" onclick="toggleSaveCard('${pid}')" title="Remove from Saved" class="absolute top-1 right-1 w-7 h-7 rounded-full bg-black/60 text-pink-500 flex items-center justify-center text-xs"><i class="fa-solid fa-bookmark"></i></button>
             ${ankiAddedPostIds.has(String(p.id)) ? '<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded-md bg-emerald-600/90 text-white text-[9px] font-bold">In Anki</span>' : ''}</div>`;
-        }).join('') + `</div>` : `<div class="text-center text-xs text-slate-500 py-8 px-4 leading-relaxed">Nothing saved yet. Tap the bookmark on any community card to keep it here.</div>`;
+        }).join('') + `</div>` : `<div class="text-center text-xs text-slate-500 py-8 px-4 leading-relaxed">Nothing saved yet. Tap the bookmark on any card to keep it here.</div>`;
       } else {
-        html += savedDecks.length ? `<div class="space-y-2">` + savedDecks.map(d => {
-          const posts = deckPostsFor(d.author_id, d.deck_name), first = posts[0], who = first && first.profiles ? (first.profiles.display_name || first.profiles.username) : 'a creator';
-          const pic = first && first.thumbnail_url ? `<img src="${escapeHTML(first.thumbnail_url)}" class="w-full h-full object-cover" alt="">` : '<i class="fa-solid fa-clone"></i>';
-          return `<div class="flex items-center gap-3 p-2 rounded-2xl bg-slate-900 border border-slate-800"><button type="button" data-a="${escapeHTML(String(d.author_id))}" data-n="${escapeHTML(d.deck_name)}" onclick="openSavedDeck(this.dataset.a, this.dataset.n)" class="flex items-center gap-3 min-w-0 flex-1 text-left"><span class="shrink-0 w-12 h-16 rounded-lg overflow-hidden bg-gradient-to-br from-orange-400 to-orange-600 text-white flex items-center justify-center">${pic}</span><span class="min-w-0"><span class="block text-sm font-bold text-white truncate">${escapeHTML(d.deck_name)}</span><span class="block text-[11px] text-slate-400 truncate">by ${escapeHTML(who)} · ${posts.length} card${posts.length === 1 ? '' : 's'}</span></span></button>
-            <button type="button" data-a="${escapeHTML(String(d.author_id))}" data-n="${escapeHTML(d.deck_name)}" onclick="toggleSaveDeck(this.dataset.a, this.dataset.n)" title="Remove from Saved" class="w-9 h-9 rounded-full bg-slate-800 text-pink-500 shrink-0"><i class="fa-solid fa-bookmark"></i></button></div>`;
-        }).join('') + `</div><div class="text-[11px] text-slate-500 px-1">Saved decks follow the creator: new cards they add show up here. They are not copied into Anki; save individual cards for that.</div>` : `<div class="text-center text-xs text-slate-500 py-8 px-4 leading-relaxed">No decks saved yet. Tap the bookmark in a deck's popup (the gold deck button on a card), or at the top of a deck you are viewing.</div>`;
+        const row = (key, title, sub, pic, extra) => `<div class="sv-deck flex items-center gap-3 p-2 rounded-2xl bg-slate-900 border border-slate-800">
+            <button type="button" data-k="${escapeHTML(key)}" onclick="openSavedGroup(this.dataset.k)" class="flex items-center gap-3 min-w-0 flex-1 text-left"><span class="sv-deck-pic w-12 h-16 rounded-lg bg-slate-800 overflow-hidden flex items-center justify-center text-slate-500 shrink-0 relative">${pic}</span><span class="min-w-0"><span class="block text-sm font-bold text-white truncate">${escapeHTML(title)}</span><span class="block text-[11px] text-slate-400 truncate">${escapeHTML(sub)}</span></span></button>${extra}</div>`;
+        const syncBtn = (key, busy) => canSync ? `<button type="button" data-k="${escapeHTML(key)}" onclick="syncSavedGroup(this.dataset.k)" ${savedBusy ? 'disabled' : ''} title="Send to Anki" class="sv-sync px-3 h-9 rounded-full bg-pink-600 hover:bg-pink-500 disabled:opacity-60 text-white text-[11px] font-bold shrink-0"><i class="fa-solid fa-rotate mr-1"></i>${savedBusy ? '...' : 'Sync'}</button>` : '';
+        html += `<div class="space-y-2">`;
+        html += row('all', savedAllName() + ALL_SUFFIX, cards.length + (cards.length === 1 ? ' card' : ' cards') + ' · everything you saved', savedPicHTML(cards[0], 'w-full h-full object-cover'),
+          `<button type="button" onclick="renameSavedDeck()" title="Rename" class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 shrink-0"><i class="fa-solid fa-pen text-xs"></i></button>` + syncBtn('all'));
+        html += groups.map(g => row(g.key, g.name, g.posts.length + (g.posts.length === 1 ? ' card' : ' cards') + (g.creator ? ' · ' + g.creator : ''), savedPicHTML(g.posts[0], 'w-full h-full object-cover'), syncBtn(g.key))).join('');
+        html += `</div>`;
+        if (!cards.length) html += `<div class="text-center text-xs text-slate-500 py-4 px-4 leading-relaxed">Save cards and their decks show up here.</div>`;
+        if (canSync) html += `<div class="text-[11px] text-slate-500 px-1">Sync puts the cards into an Anki deck with the same name (the all deck loses the "(all)").</div>`;
+        if (savedDecks.length) {
+          html += `<div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider pt-2 px-1">Followed decks</div><div class="space-y-2">` + savedDecks.map(d => {
+            const posts = deckPostsFor(d.author_id, d.deck_name), first = posts[0], who = first && first.profiles ? (first.profiles.display_name || first.profiles.username) : 'a creator';
+            return `<div class="flex items-center gap-3 p-2 rounded-2xl bg-slate-900 border border-slate-800"><button type="button" data-a="${escapeHTML(String(d.author_id))}" data-n="${escapeHTML(d.deck_name)}" onclick="openSavedDeck(this.dataset.a, this.dataset.n)" class="flex items-center gap-3 min-w-0 flex-1 text-left"><span class="w-12 h-16 rounded-lg bg-slate-800 overflow-hidden flex items-center justify-center text-slate-500 shrink-0">${savedPicHTML(first, 'w-full h-full object-cover')}</span><span class="min-w-0"><span class="block text-sm font-bold text-white truncate">${escapeHTML(d.deck_name)}</span><span class="block text-[11px] text-slate-400 truncate">${escapeHTML(who)} · ${posts.length} card${posts.length === 1 ? '' : 's'} · followed</span></span></button>
+              <button type="button" data-a="${escapeHTML(String(d.author_id))}" data-n="${escapeHTML(d.deck_name)}" onclick="toggleSaveDeck(this.dataset.a, this.dataset.n)" title="Remove from Saved" class="w-9 h-9 rounded-full bg-slate-800 text-pink-500 shrink-0"><i class="fa-solid fa-bookmark"></i></button></div>`;
+          }).join('') + `</div>`;
+        }
       }
       box.innerHTML = html;
     }
-    async function syncSavedToAnki() {
+    async function syncSavedGroup(key) {
       if (window.WEB_MODE) { openGetAddon(); return; }
       if (savedBusy) return;
-      if (!savedAnkiDeck) { if (!(await askSavedDeckName())) return; }
-      const todo = savedList().filter(p => p.video_url && !ankiAddedPostIds.has(String(p.id)));
-      if (!todo.length) { showToast('Everything you saved is already in Anki'); return; }
+      let deckName, list;
+      if (key === 'all') {
+        if (!savedAnkiDeck) { if (!(await askSavedDeckName())) return; }
+        deckName = savedAnkiDeck; list = savedList().filter(p => p.video_url);
+      } else {
+        const g = savedGroups().find(x => x.key === key); if (!g) return;
+        deckName = String(g.name).replace(/::/g, ' ').trim().slice(0, 60) || 'AnkiTok'; list = g.posts.filter(p => p.video_url);
+      }
+      if (!list.length) { showToast('Nothing to sync yet'); return; }
       savedBusy = true; renderSavedTab();
-      let ok = 0, failed = 0, lastErr = '';
-      for (let i = 0; i < todo.length; i++) {
-        const post = todo[i];
-        showToast('Adding to "' + savedAnkiDeck + '": ' + (i + 1) + ' of ' + todo.length, 60000);
+      let ok = 0, had = 0, failed = 0, lastErr = '';
+      for (let i = 0; i < list.length; i++) {
+        const post = list[i];
+        showToast('Adding to "' + deckName + '": ' + (i + 1) + ' of ' + list.length, 60000);
         try {
-          await ankiRequest('addPost', { postId: String(post.id), videoUrl: post.video_url, deckName: savedAnkiDeck, subtitle: post.subtitles, translation: post.translation, romaji: post.romaji || '', keywords: post.keywords || [], rating: post.rating || '', timing: parseTiming(post.subtitle_timing) });
-          ankiAddedPostIds.add(String(post.id)); ok++;
+          const r = await ankiRequest('addPost', { postId: String(post.id), videoUrl: post.video_url, deckName: deckName, multiDeck: true, subtitle: post.subtitles, translation: post.translation, romaji: post.romaji || '', keywords: post.keywords || [], rating: post.rating || '', timing: parseTiming(post.subtitle_timing) });
+          if (r && r.status === 'exists') had++; else ok++;
+          if (key === 'all') ankiAddedPostIds.add(String(post.id));
         } catch (e) { failed++; lastErr = e.message || String(e); }
       }
       savedBusy = false;
-      try { rememberDeck(savedAnkiDeck); ankiDeckLoaded = false; refreshAnkiBadge(); refreshDeckLists(); } catch (e) {}
+      try { rememberDeck(deckName); ankiDeckLoaded = false; refreshAnkiBadge(); refreshDeckLists(); } catch (e) {}
       renderSavedTab();
-      showToast(failed ? ('Added ' + ok + ' to "' + savedAnkiDeck + '". ' + failed + ' failed (' + lastErr + '). Press Sync again to retry.') : ('Added ' + ok + ' card' + (ok === 1 ? '' : 's') + ' to "' + savedAnkiDeck + '"'), 8000);
+      showToast(failed ? ('Added ' + ok + ' to "' + deckName + '". ' + failed + ' failed (' + lastErr + '). Press Sync again to retry.') : (ok ? ('Added ' + ok + ' card' + (ok === 1 ? '' : 's') + ' to "' + deckName + '"' + (had ? ' (' + had + ' were already there)' : '')) : ('"' + deckName + '" already has all of them')), 8000);
     }
+    function syncSavedToAnki() { return syncSavedGroup('all'); }
 
     function saveCommunityCard(postId) {
       const post = findPostById(postId);
@@ -9502,6 +9639,39 @@
     }
 
     // Lower the answer so the video behind it shows; the rating buttons stay where they are
+    // Drag the answer panel down with a finger to lower it (the arrow button still works), and drag it up to bring it back
+    (function () {
+      let st = null;
+      const panelOf = (t) => t && t.closest && t.closest('[id^="deckAnswer_"], [id^="feedAnswer_"]');
+      const infoOf = (p) => { const m = /^(deck|feed)Answer_(.+)$/.exec(p.id || ''); return m ? { kind: m[1], id: m[2] } : null; };
+      document.addEventListener('touchstart', (e) => {
+        st = null; if (e.touches.length !== 1) return;
+        const t = e.target, p = panelOf(t); if (!p) return;
+        const info = infoOf(p); if (!info) return;
+        const body = document.getElementById(info.kind + 'AnswerBody_' + info.id); if (!body) return;
+        const scroller = t.closest('.overflow-y-auto, [style*="overflow"]');
+        st = { p, info, body, y0: e.touches[0].clientY, x0: e.touches[0].clientX, dy: 0, moving: false, canScroll: !!(scroller && scroller.scrollTop > 0) };
+      }, { passive: true });
+      document.addEventListener('touchmove', (e) => {
+        if (!st) return;
+        const dy = e.touches[0].clientY - st.y0, dx = e.touches[0].clientX - st.x0;
+        if (!st.moving) { if (Math.abs(dy) < 8 || Math.abs(dx) > Math.abs(dy)) return; if (st.canScroll && dy > 0) { st = null; return; } st.moving = true; }
+        st.dy = dy;
+        const open = !st.body.classList.contains('hidden');
+        if ((open && dy < 0) || (!open && dy > 0)) { st = null; return; }   // other directions keep scrolling the feed
+        if (open && dy > 0) st.p.style.transform = 'translateY(' + Math.min(dy, 240) + 'px)';
+        if (e.cancelable) e.preventDefault();
+      }, { passive: false });
+      const end = () => {
+        if (!st) return; const s2 = st; st = null; if (!s2.moving) return;
+        s2.p.style.transition = 'transform .16s'; s2.p.style.transform = '';
+        setTimeout(() => { s2.p.style.transition = ''; }, 200);
+        const open = !s2.body.classList.contains('hidden');
+        if (open && s2.dy > 55) toggleDeckAnswerPanel(s2.info.id, s2.info.kind);
+        else if (!open && s2.dy < -40) toggleDeckAnswerPanel(s2.info.id, s2.info.kind);
+      };
+      document.addEventListener('touchend', end, { passive: true }); document.addEventListener('touchcancel', end, { passive: true });
+    })();
     function toggleDeckAnswerPanel(id, kind) {
       kind = kind || 'deck';
       const body = document.getElementById(kind + 'AnswerBody_' + id);
@@ -9904,6 +10074,131 @@
     }
 
 
+
+    // ---------- Phone app: the hold menu (a bottom sheet, like TikTok's) ----------
+    function appMenuClose(now) {
+      const m = document.getElementById('appMenu'); if (!m) return;
+      if (now) { m.remove(); return; }
+      m.classList.add('am-out'); setTimeout(() => { if (m.parentNode) m.remove(); }, 190);
+    }
+    function amSure(title, text, yes) {
+      const d = document.createElement('div'); d.id = 'amSure';
+      d.innerHTML = `<div><h4>${escapeHTML(title)}</h4><p>${escapeHTML(text)}</p><button type="button" id="amNo">Cancel</button><button type="button" class="y" id="amYes">Yes</button></div>`;
+      document.body.appendChild(d);
+      d.querySelector('#amNo').onclick = () => d.remove();
+      d.querySelector('#amYes').onclick = () => { d.remove(); try { yes(); } catch (e) { console.warn(e); } };
+    }
+    function amSubChips(cardEl, timing, romajiStr, language) {
+      const hasTiming = cardEl && cardEl.dataset.hasTiming === '1';
+      if (!hasTiming) return `<button type="button" class="on" onclick="amSubToggle('none', this)" data-k="none"><span class="am-bx">&#10003;</span>Subtitles</button>`;
+      const tl = timing || [], hasTrans = tl.some(l => l.translation), hasRomaji = String(romajiStr || '').trim().length > 0;
+      const opts = [];
+      if (hasTrans) opts.push(['trans', 'Translation']);
+      opts.push(['text', language ? String(language) : 'Original']);
+      if (hasRomaji) opts.push(['romaji', 'Romaji']);
+      const on = cardEl.dataset.cc === '1';
+      return opts.map(([k, label]) => `<button type="button" data-k="${k}" class="${on && subSet[k] ? 'on' : ''}" onclick="amSubToggle('${k}', this)"><span class="am-bx">&#10003;</span>${escapeHTML(label)}</button>`).join('');
+    }
+    function amSubToggle(k, btn) {
+      const sheet = document.getElementById('appMenu'); const cardEl = sheet && sheet._card; if (!cardEl) return;
+      if (cardEl.dataset.hasTiming !== '1') {      // a card without timed subtitles: its answer panel is the subtitles
+        const id = String(cardEl.id || '').replace(/^feedCard_/, ''); try { toggleFeedAnswer(id, null); } catch (e) {}
+        btn.classList.toggle('on'); return;
+      }
+      const on = cardEl.dataset.cc === '1', cur = on && subSet[k];
+      let next;
+      if (!on) next = { text: false, romaji: false, trans: false, [k]: true };
+      else next = Object.assign({}, subSet, { [k]: !subSet[k] });
+      const any = !!(next.text || next.romaji || next.trans);
+      subSet = next; try { localStorage.setItem('ankitokSubSet', JSON.stringify(subSet)); } catch (x) {}
+      ccWanted = any; try { localStorage.setItem('ankitokCC', any ? '1' : '0'); } catch (x) {}
+      cardEl.dataset.cc = any ? '1' : '0';
+      if (!any) { const b = cardEl.querySelector('.caption-box'); if (b) b.innerHTML = ''; }
+      try { cardEl.dispatchEvent(new Event('ccchange')); } catch (e) {}
+      paintCcButton(cardEl);
+      const v = cardEl.querySelector('video'); if (v) v.dispatchEvent(new Event('timeupdate'));
+      sheet.querySelectorAll('.am-subs button').forEach(b => b.classList.toggle('on', any && !!subSet[b.dataset.k]));
+    }
+    function amRow(icon, label, opts) {
+      opts = opts || {};
+      const ic = icon.indexOf('<') === 0 ? icon : `<i class="fa-solid ${icon}"></i>`;
+      return `<div role="button" class="am-row ${opts.off ? 'am-off' : ''} ${opts.red ? 'am-red' : ''}" ${opts.click && !opts.off ? `onclick="${opts.click}"` : ''}>${ic}<span class="am-t">${label}</span>${opts.right || ''}</div>`;
+    }
+    function appMenuOpen(videoEl) {
+      const cardEl = videoEl.closest('.reel-card'); if (!cardEl) return;
+      appMenuClose(true);
+      let kind = 'feed', id = '', item = null, own = false, priv = false, ratingVal = null, ratingClick = '';
+      const me = currentUser && String(currentUser.id);
+      const A = []; // actions after the settings: [icon, label, click, red]
+      if (cardEl.id && cardEl.id.indexOf('feedCard_') === 0) {
+        id = cardEl.id.slice(9); item = findPostById(id); if (!item) return;
+        priv = !!item.isPrivateCard; own = !!(me && String(item.author_id) === me); ratingVal = item.rating;
+        const q = "appMenuClose(true);";
+        if (own) {
+          ratingClick = priv ? (item._card && item._card.ankiNoteId != null ? `openRatingSheet(${Number(item._card.ankiNoteId)}, 'deck')` : '') : `openPostEdit('${id}', 'rating')`;
+          A.push(['fa-pen', 'Edit post', q + (priv ? `openCardEdit('${id}')` : `openPostEdit('${id}')`)]);
+          if (!priv) A.push(['fa-shapes', 'Edit card (video, shapes, words)', q + `editCardOfPost('${id}')`]);
+          if (priv && item._card && isMembershipDeck(item._card.ankiDeck)) A.push(['fa-crown', cardIsSample(item._card) ? 'Deck sample: make it members only' : 'Make this card a deck sample', q + `toggleCardSample('${id}')`]);
+          if (!priv && isMembershipDeck(item.deck_name)) A.push(['fa-crown', item.members_only ? 'Make this card a deck sample' : 'Deck sample: make it members only', q + `toggleMembersOnly('${id}')`]);
+          if (priv) A.push(['fa-right-left', 'Move to another deck', q + `moveCardPrompt('${id}')`]);
+          A.push(['fa-trash', priv ? 'Delete card' : 'Delete post', q + (priv ? `confirmDeleteCard('${id}')` : `confirmDeletePost('${id}')`), true]);
+        } else if (!priv && currentUser && item.author_id) {
+          A.push(['fa-ban', 'Block this creator', q + `blockCreator('${escapeHTML(String(item.author_id))}')`]);
+        }
+      } else if (cardEl.dataset.cardId) {
+        kind = 'deck'; id = cardEl.dataset.cardId; item = findReelCard(id); if (!item) return;
+        own = true; priv = true; ratingVal = item.rating != null ? item.rating : null;
+        const q = "appMenuClose(true);";
+        if (item.ankiNoteId != null) ratingClick = `openRatingSheet(${Number(item.ankiNoteId)}, 'deck')`;
+        if (item.isCloud) A.push(['fa-pen', 'Edit card', q + `openCardEdit('${id}')`]);
+        else if (item.ankiCardId != null) A.push(['fa-pen', 'Edit card', q + `editAnkiCard(${Number(item.ankiCardId)})`]);
+        A.push(['fa-right-left', 'Move to another deck', q + `moveCardPrompt('${id}')`]);
+        A.push(['fa-trash', 'Delete card', q + (item.isCloud ? `deleteCloudCard('${id}')` : `confirmDeleteCard('${id}')`), true]);
+      } else return;
+
+      const timing = kind === 'feed' ? parseTiming(item.subtitle_timing) : (item.timing || []);
+      const romaji = item.romaji || '', lang = item.language || '';
+      const dl = kind === 'feed' ? (priv ? `downloadCardVideo('${id}')` : `downloadFeedVideo('${id}')`) : `downloadCardVideo('${id}')`;
+      const hasRating = ratingVal !== null && ratingVal !== undefined || own;
+      let h = `<div class="am-back" onclick="appMenuClose()"></div><div class="am-sheet"><div class="am-grab"></div>`;
+      if (own && (kind === 'feed' || ratingVal !== null)) {
+        const badge = `<span class="am-badge">${escapeHTML(ratingBadgeText(ratingVal))}</span>`;
+        h += `<div class="am-card">${amRow('fa-shield-halved', 'Rating', { right: badge, off: !ratingClick, click: ratingClick ? `amRatingAsk()` : '' })}</div>`;
+        h = h.replace('amRatingAsk()', 'amRatingAsk()');
+      } else if (!own && kind === 'feed' && item.rating) {
+        h += `<div class="am-card">${amRow('fa-shield-halved', 'Rating', { right: `<span class="am-badge">${escapeHTML(ratingBadgeText(item.rating))}</span>`, off: true })}</div>`;
+      }
+      h += `<div class="am-card">${amRow('fa-download', 'Download', { click: `appMenuClose(true);${dl}` })}${amRow('fa-heart-crack', 'Not interested', { off: true })}${amRow('fa-triangle-exclamation', 'Report', { off: true })}</div>`;
+      h += `<div class="am-card"><div class="am-sub-h">Subtitles</div><div class="am-subs">${amSubChips(cardEl, timing, romaji, lang)}</div></div>`;
+      h += `<div class="am-card">`;
+      h += amRow('fa-gauge-high', 'Speed', { right: `<span class="am-seg">${[0.5, 1, 1.5, 2].map(r => `<button type="button" data-r="${r}" class="${r === reelRate ? 'on' : ''}" onclick="amRate(${r}, this)">${rateLabel(r)}</button>`).join('')}</span>` });
+      if (kind === 'feed') h += amRow('fa-forward', 'Auto scroll', { right: `<span class="am-sw ${autoScroll ? 'on' : ''}" id="amAuto"></span>`, click: 'amAuto()' });
+      h += amRow('fa-volume-high', 'Sound', { right: `<span class="am-badge" id="amSnd">${(() => { const vv = cardEl.querySelector('video'); return vv && !vv.muted ? 'On' : 'Off'; })()}</span>`, click: 'amSound()' });
+      h += amRow('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="5" rx="1" fill="currentColor"/></svg>', 'Picture-in-Picture', { off: true });
+      h += amRow('fa-headphones', 'Background audio', { off: true, right: '<span class="am-sw"></span>' });
+      h += `</div>`;
+      if (A.length) h += `<div class="am-card">` + A.map(a => amRow(a[0], a[1], { click: a[2], red: !!a[3] })).join('') + `</div>`;
+      h += `</div>`;
+      const m = document.createElement('div'); m.id = 'appMenu'; m._card = cardEl; m._ratingClick = ratingClick; m.innerHTML = h;
+      document.body.appendChild(m);
+      // pull the sheet down with a finger to close it
+      const sh = m.querySelector('.am-sheet'); let y0 = null, dy = 0;
+      sh.addEventListener('touchstart', (e) => { y0 = sh.scrollTop <= 0 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+      sh.addEventListener('touchmove', (e) => { if (y0 === null) return; dy = e.touches[0].clientY - y0; if (dy > 0) { sh.style.animation = 'none'; sh.style.transform = 'translateY(' + dy + 'px)'; } }, { passive: true });
+      sh.addEventListener('touchend', () => { if (y0 === null) return; if (dy > 90) appMenuClose(); else { sh.style.transition = 'transform .15s'; sh.style.transform = ''; } y0 = null; });
+    }
+    function amRatingAsk() {
+      const m = document.getElementById('appMenu'); const call = m && m._ratingClick; if (!call) return;
+      amSure('Are you sure?', 'Change the rating of this card?', () => { appMenuClose(true); (new Function(call))(); });
+    }
+    function amRate(r, btn) { setReelRate(r); document.querySelectorAll('#appMenu .am-seg button').forEach(b => b.classList.toggle('on', Number(b.dataset.r) === r)); }
+    function amAuto() { toggleAutoScroll(); const e = document.getElementById('amAuto'); if (e) e.classList.toggle('on', autoScroll); }
+    function amSound() {
+      const m = document.getElementById('appMenu'); const v = m && m._card && m._card.querySelector('video'); if (!v) return;
+      try { toggleAudio(m._card); } catch (e) {}
+      const b = document.getElementById('amSnd'); if (b) b.textContent = v.muted ? 'Off' : 'On';
+    }
+
     // ---------- Phone app: hold the video. Middle = menu, right edge = fast forward, left edge = rewind ----------
     (function () {
       if (!document.documentElement.classList.contains('is-app')) return;
@@ -9919,15 +10214,13 @@
         if (x > 0.7 || x < 0.3) { st.mode = 'ff'; v.playbackRate = 2; if (v.paused) v.play().catch(() => {}); ind.textContent = '2x  \u25B6\u25B6'; ind.style.display = 'block'; }
         else {
           st.mode = 'menu';
-          const card = v.closest('.reel-card'); const id = card ? String(card.id).replace(/^feedCard_/, '') : '';
-          const m = id && document.getElementById('feedMenu_' + id);
-          if (m) { document.querySelectorAll('[id^="feedMenu_"]').forEach(o => { if (o !== m) o.classList.add('hidden'); }); m.classList.remove('hidden'); }
+          try { appMenuOpen(v); } catch (err) { console.warn('hold menu', err); }
         }
         try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
       }
       document.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        const v = e.target && e.target.closest && e.target.closest('#feedView video.tiktok-video'); if (!v || document.body.classList.contains('cmt-m')) return;
+        const v = e.target && e.target.closest && e.target.closest('#feedView video.tiktok-video, #deckView video.tiktok-video'); if (!v || document.body.classList.contains('cmt-m') || document.getElementById('appMenu')) return;
         const r = v.getBoundingClientRect();
         endHold(); st = { v, x: (e.clientX - r.left) / r.width, x0: e.clientX, y0: e.clientY, mode: null, wasPlaying: !v.paused };
         st.t = setTimeout(startHold, 450);
@@ -9938,7 +10231,7 @@
       const up = () => { if (st && st.mode) swallow = Date.now() + 300; endHold(); };
       document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
       document.addEventListener('click', (e) => { if (Date.now() < swallow) { e.stopPropagation(); e.preventDefault(); } }, true);
-      document.addEventListener('contextmenu', (e) => { if (e.target && e.target.closest && e.target.closest('#feedView .tiktok-frame')) e.preventDefault(); }, true);
+      document.addEventListener('contextmenu', (e) => { if (e.target && e.target.closest && e.target.closest('#feedView .tiktok-frame, #deckView .reel-card')) e.preventDefault(); }, true);
       // one-time hint
       try { if (!localStorage.getItem('ankitok_holdhint')) { localStorage.setItem('ankitok_holdhint', '1'); setTimeout(() => showToast('Tip: hold the video for the menu. Hold the left or right edge to fast forward.', 5000), 6000); } } catch (e) {}
     })();
@@ -9969,6 +10262,8 @@
       if (!document.documentElement.classList.contains('is-app')) return;
       const isOpen = (id) => { const e = document.getElementById(id); return !!e && !e.classList.contains('hidden'); };
       function appBack() {
+        if (document.getElementById('amSure')) { document.getElementById('amSure').remove(); return true; }
+        if (document.getElementById('appMenu')) { appMenuClose(); return true; }
         const menu = document.querySelector('[id^="feedMenu_"]:not(.hidden)'); if (menu) { menu.classList.add('hidden'); return true; }
         const upd = document.getElementById('appUpdateSheet'); if (upd) { upd.remove(); return true; }
         for (const id of ['wordModal', 'postDeleteSheet', 'reportSheet', 'awardModal', 'savedNameSheet', 'verifySheet', 'getAddonSheet', 'avatarCropSheet', 'createDeckModal', 'deckPicker', 'ratingSheet', 'postEditSheet', 'handwritingSheet', 'deckGearSheet', 'cpViewer']) {
@@ -13735,6 +14030,134 @@
       const a = document.getElementById('authAddonLink');
       if (a && j && j.file) { a.href = ADDON_BASE + j.file; a.setAttribute('download', j.file); a.title = 'Version ' + (j.version || ''); }
     } catch (e) {}
+  })();
+
+  // ---- website guests: look around without an account, get a "log in / get the app" sheet when they try to do something ----
+  (function () {
+    const UA = navigator.userAgent || '';
+    const IOS = /iPhone|iPad|iPod/i.test(UA);
+    const PHONE = /Android|iPhone|iPod/i.test(UA) || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 820);
+    let apkUrl = '', apkVer = '';
+    const eligible = () => !!window.WEB_MODE && /^https?:$/.test(location.protocol) && !document.documentElement.classList.contains('is-app') && !(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+    const $ = (id) => document.getElementById(id);
+    const css = document.createElement('style');
+    css.textContent = `
+#guestBar,#guestBar *{box-sizing:border-box}#guestBar{position:fixed;left:50%;transform:translateX(-50%);width:min(440px,calc(100vw - 20px));z-index:45;display:flex;align-items:center;gap:10px;padding:9px 10px 9px 14px;border-radius:16px;background:rgba(15,23,42,.96);border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 28px rgba(0,0,0,.5);color:#e2e8f0;font-size:13px;font-weight:700;line-height:1.25}
+#guestBar .gb-t{flex:1;min-width:0}#guestBar .gb-t small{display:block;font-weight:500;color:#94a3b8;font-size:11px}
+#guestBar .gb-b{flex:none;border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:12px;color:#fff;background:#ff4d6d;cursor:pointer;text-decoration:none}
+#guestBar .gb-b.alt{background:rgba(255,255,255,.12)}
+#guestBar .gb-x{flex:none;border:0;background:none;color:#94a3b8;font-size:15px;padding:4px 6px;cursor:pointer}
+#guestSheet{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+#guestSheet .gs-card{width:min(460px,100%);background:#0f172a;border:1px solid rgba(255,255,255,.12);border-radius:22px 22px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));color:#e2e8f0;text-align:center}
+@media(min-width:700px){#guestSheet{align-items:center}#guestSheet .gs-card{border-radius:22px}}
+#guestSheet h3{font-size:19px;font-weight:900;color:#fff;margin:2px 0 4px}#guestSheet p{font-size:13px;color:#94a3b8;margin:0 0 16px}
+#guestSheet .gs-b{box-sizing:border-box;display:block;width:100%;border:0;border-radius:999px;padding:13px 16px;font-weight:800;font-size:14px;margin-top:9px;cursor:pointer;text-decoration:none;text-align:center;color:#fff;background:#ff4d6d}
+#guestSheet .gs-b.alt{background:rgba(255,255,255,.1)}
+#guestSheet .gs-l{display:block;margin-top:12px;font-size:12px;color:#94a3b8;background:none;border:0;cursor:pointer;text-decoration:underline;width:100%}
+`;
+    document.head.appendChild(css);
+
+    async function loadApk() {
+      if (apkUrl) return;
+      try { const r = await fetch(ADDON_BASE + 'app-latest.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json(); if (j && j.file) { apkUrl = ADDON_BASE + j.file; apkVer = j.version || ''; } } catch (e) {}
+      paintAppLinks();
+    }
+    function openAppHref() {   // opens the installed app, or goes to the download page when it isn't installed
+      return 'intent://open#Intent;scheme=ankitok;package=com.ankitok.app;S.browser_fallback_url=' + encodeURIComponent(location.origin + '/download') + ';end';
+    }
+    function paintAppLinks() {
+      const a = $('authAppLink'), ad = $('authAddonLink');
+      if (!eligible()) return;
+      if (a) { const show = PHONE && !IOS; a.classList.toggle('hidden', !show); if (show && apkUrl) { a.href = apkUrl; a.setAttribute('download', apkUrl.split('/').pop()); } else if (show) { a.href = location.origin + '/download'; } }
+      if (ad && PHONE) ad.classList.add('hidden');
+    }
+    function closeSheet() { const e = $('guestSheet'); if (e) e.remove(); }
+    window.guestCloseSheet = closeSheet;
+    window.guestLogin = function () { closeSheet(); $('authOverlay').classList.remove('hidden'); const b = $('guestBackLink'); if (b && window.isGuest) b.classList.remove('hidden'); };
+    window.guestBrowse = function () { $('authOverlay').classList.add('hidden'); if (!window.isGuest) window.guestBoot(true); };
+    function sheet(reason) {
+      closeSheet(); loadApk();
+      const d = document.createElement('div'); d.id = 'guestSheet';
+      d.onclick = (e) => { if (e.target === d) closeSheet(); };
+      let h = '<div class="gs-card"><span class="logo-img block mx-auto" role="img" aria-label="AnkiTok" style="width:40px;height:52px;margin-bottom:8px"></span><h3>Log in to AnkiTok</h3>';
+      h += '<p>' + (reason ? 'Log in to ' + reason + '. ' : '') + (PHONE ? (IOS ? 'Your account works on every device.' : 'It works best in the AnkiTok app.') : 'Or study these cards inside Anki with the add-on.') + '</p>';
+      if (PHONE && !IOS) {
+        h += '<a class="gs-b" href="' + openAppHref() + '">Open AnkiTok app</a>';
+        h += '<a class="gs-b alt" id="gsGet" href="' + (apkUrl || (location.origin + '/download')) + '"' + (apkUrl ? ' download' : '') + '><i class="fa-solid fa-download" style="margin-right:7px"></i>Don\'t have it? Download the app</a>';
+        h += '<button class="gs-b alt" onclick="guestLogin()">Log in or sign up here</button>';
+      } else if (PHONE) {
+        h += '<button class="gs-b" onclick="guestLogin()">Log in or sign up</button>';
+      } else {
+        h += '<button class="gs-b" onclick="guestLogin()">Log in or sign up</button>';
+        h += '<button class="gs-b alt" onclick="guestCloseSheet();openGetAddon()"><i class="fa-solid fa-download" style="margin-right:7px"></i>Get the Anki add-on</button>';
+      }
+      h += '<button class="gs-l" onclick="guestCloseSheet()">Keep browsing</button></div>';
+      d.innerHTML = h; document.body.appendChild(d);
+    }
+    window.guestGate = function (reason) { if (!window.isGuest) return false; sheet(reason); return true; };
+    window.guestSheet = sheet;
+
+    function reasonOf(el) {
+      const t = ((el.getAttribute && el.getAttribute('onclick')) || '') + ' ' + (el.id || '') + ' ' + (el.className && el.className.baseVal === undefined ? el.className : '');
+      if (/like|heart/i.test(t)) return 'like cards';
+      if (/comment/i.test(t)) return 'comment';
+      if (/follow/i.test(t)) return 'follow people';
+      if (/save|bookmark/i.test(t)) return 'save cards';
+      if (/create|upload|post/i.test(t)) return 'create cards';
+      if (/profile/i.test(t)) return 'see your profile';
+      if (/answer|rate|again|good|easy|hard/i.test(t)) return 'study cards';
+      return '';
+    }
+    document.addEventListener('click', function (e) {
+      if (!window.isGuest) return;
+      const t = e.target; if (!t || !t.closest) return;
+      if (t.closest('#guestSheet,#guestBar,#authOverlay,#getAddonSheet,#toastContainer,[data-guest-ok],#htForYou,#navFeedBtn,video')) return;
+      const hit = t.closest('button,a,input,textarea,select,label,[onclick],[role="button"]');
+      if (!hit) return;
+      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      sheet(reasonOf(hit));
+    }, true);
+
+    function barBottom() {
+      const n = $('navFeedBtn'); const p = n && n.parentElement;
+      if (p && PHONE) { const r = p.getBoundingClientRect(); if (r.height > 0 && r.top > innerHeight / 2) return Math.round(innerHeight - r.top + 8); }
+      return 18;
+    }
+    function paintBar(kind) {
+      let b = $('guestBar'); if (b) b.remove();
+      try { if (sessionStorage.getItem('ankitok_gbar_off')) return; } catch (e) {}
+      b = document.createElement('div'); b.id = 'guestBar';
+      let h;
+      if (kind === 'member') h = '<div class="gb-t">AnkiTok is better in the app<small>Study and post faster</small></div><a class="gb-b" href="' + openAppHref() + '">Open app</a>';
+      else if (PHONE && !IOS) h = '<div class="gb-t">AnkiTok is better in the app<small>Like, save and study cards</small></div><a class="gb-b" href="' + openAppHref() + '">Open app</a><button class="gb-b alt" onclick="guestLogin()">Log in</button>';
+      else if (PHONE) h = '<div class="gb-t">Join AnkiTok<small>Like, save and study cards</small></div><button class="gb-b" onclick="guestLogin()">Log in</button>';
+      else h = '<div class="gb-t">Log in to like, comment and save<small>Or study these cards in Anki</small></div><button class="gb-b" onclick="guestLogin()">Log in</button><button class="gb-b alt" onclick="openGetAddon()">Get add-on</button>';
+      h += '<button class="gb-x" aria-label="Close" onclick="guestBarOff()">&#10005;</button>';
+      b.innerHTML = h; b.style.bottom = barBottom() + 'px'; document.body.appendChild(b);
+    }
+    window.guestBarOff = function () { try { sessionStorage.setItem('ankitok_gbar_off', '1'); } catch (e) {} const b = $('guestBar'); if (b) b.remove(); };
+    window.guestBoot = function (force) {
+      if (window.isGuest || currentUser || !eligible()) return;
+      if (!force && /^\/login\/?$/.test(location.pathname)) { const b = $('guestBackLink'); if (b) b.classList.remove('hidden'); paintAppLinks(); loadApk(); return; }
+      window.isGuest = true; window.__guestPending = true;
+      $('authOverlay').classList.add('hidden'); { const b = $('guestBackLink'); if (b) b.classList.remove('hidden'); }
+      document.documentElement.classList.add('is-guest'); paintAppLinks(); loadApk(); paintBar('guest');
+      (async () => {
+        try { await fetchDiscoveryPosts(); } catch (e) { console.warn('guest feed', e); }
+        try { renderFeedFilterDropdownList(); } catch (e) {}
+        try { switchTab('feed'); } catch (e) {}
+        window.__guestPending = false;
+      })();
+    };
+    window.guestEnd = function () {
+      if (!window.isGuest) return;
+      window.isGuest = false; window.__guestPending = false; document.documentElement.classList.remove('is-guest');
+      const b = $('guestBar'); if (b) b.remove(); closeSheet();
+      const l = $('guestBackLink'); if (l) l.classList.add('hidden');
+    };
+    // signed-in people on an Android phone's browser are offered the app too (until they close it)
+    window.guestMemberBar = function () { if (eligible() && PHONE && !IOS && !window.isGuest) paintBar('member'); };
+    if (eligible()) { loadApk(); window.addEventListener('resize', () => { const b = $('guestBar'); if (b) b.style.bottom = barBottom() + 'px'; }); }
   })();
 
   // ---- website: the video frame takes the shape of each video (tall, square or wide) ----
