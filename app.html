@@ -500,6 +500,21 @@
     .sent{border-radius:6px;padding:1px 3px;transition:background .12s}
     .sent.lit{background:rgba(34,197,94,.38)}
     .sent.speaking{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#facc15}
+
+    /* answer window: sits above the For You / language bar and the deck name; long text scrolls inside it */
+    .answer-sync { max-height: 44vh; overflow-y: auto; overscroll-behavior: contain; }
+    #feedView .deck-top-pill, #deckView .deck-top-pill { z-index: 12 !important; }
+    html.is-app #languageFilterBar { z-index: 15 !important; }
+    .ans-cur .sent { display: none; }
+    .ans-cur .sent.cur, .ans-cur.all .sent { display: inline; }
+    .ans-cur { margin-top: 6px; padding: 6px 8px; border-radius: 10px; background: rgba(250,204,21,.07); border-left: 3px solid #facc15; }
+    .ans-cur .sent.speaking { text-decoration: none; }
+    .caption-box > div { pointer-events: auto; cursor: pointer; }
+    .pop-sub .pop-main, .pop-sub .pop-rm { pointer-events: auto; cursor: pointer; }
+    .pop-sub .pop-jp { cursor: pointer; }
+    #wordModal .ws-sent { display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:12px; background: rgba(99,102,241,.14); border:1px solid rgba(99,102,241,.35); color:#e2e8f0; font-size:12px; cursor:pointer; }
+    #wordModal .ws-sent i { color:#a5b4fc; }
+    #wordModal .ws-sent.hidden { display:none; }
     .follow-btn.lg{font-size:14px;padding:8px 30px;border-radius:10px}
     .nav-arrow{width:36px;height:36px;border-radius:9999px;background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
     .nav-arrow:hover{background:rgba(0,0,0,.75)}
@@ -658,6 +673,29 @@
     html.is-app #navCreateBtn > div i { color: #000; font-size: 16px; }
 
     /* ===== Phone app: your profile, laid out like TikTok's ===== */
+
+    /* follow "+" under the poster's picture (phone app) */
+    .fp-plus { display: none; }
+    html.is-app .fp-plus { display: flex; position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: 21px; height: 21px; border-radius: 50%; background: #fe2c55; color: #fff; font-size: 11px; align-items: center; justify-content: center; border: 0; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+    html.is-app .fp-plus.gone { display: none; }
+    html.is-app .follow-btn:not(.lg) { display: none !important; }
+    /* profile: smaller type (same size as the bottom tabs), Posts drop-down, Likes tab */
+    html.is-app #profileUsernameDisplay { font-size: 18px !important; }
+    html.is-app #profileEmailDisplay { font-size: 11px !important; }
+    html.is-app #webStats b { font-size: 14px !important; }
+    html.is-app #webStats span { font-size: 10px !important; }
+    html.is-app #webStats { gap: 20px !important; margin-top: 10px !important; }
+    html.is-app #profileBioDisplay { font-size: 11px !important; margin-top: 10px !important; }
+    html.is-app #profileEditBtn { font-size: 11px !important; padding: 7px 14px !important; }
+    html.is-app #ppRatingBtns, html.is-app #profileTabContent_posts > .px-1:has(#ppSortBtns) { display: none !important; }
+    .pt-caret { display: none; }
+    html.is-app #profileTabBtn_posts .pt-caret { display: inline-block; font-size: 11px; margin-left: 5px; }
+    #ppMenu { position: absolute; z-index: 30; top: 100%; right: 8px; min-width: 190px; padding: 6px; border-radius: 14px; background: rgba(28,28,32,.82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.12); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+    #ppMenu .pm-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: #e5e7eb; font-size: 13px; font-weight: 600; }
+    #ppMenu .pm-row .pm-ck { margin-left: auto; opacity: 0; color: #fff; font-size: 12px; }
+    #ppMenu .pm-row.on .pm-ck { opacity: 1; }
+    #ppMenu .pm-sep { height: 1px; background: rgba(255,255,255,.12); margin: 4px 6px; }
+    #ppMenu .pm-ltr { width: 20px; height: 20px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #fff; }
     .pv-pencil, .pt-ic { display: none; }
     html.is-app .pt-tx { display: none; }
     html.is-app .pt-ic { display: inline-block; }
@@ -1559,9 +1597,10 @@
 
       <!-- Profile Tabs Section (Decks, Posts, Placeholder) -->
       <div class="w-full mt-6 space-y-4 pb-20">
-        <div class="flex items-center bg-slate-900 p-1 rounded-2xl border border-slate-800">
+        <div id="profileTabBar" class="relative flex items-center bg-slate-900 p-1 rounded-2xl border border-slate-800">
+          <button onclick="switchProfileTab('likes')" id="profileTabBtn_likes" class="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition" title="Likes"><span class="pt-tx">Likes</span><i class="pt-ic fa-regular fa-heart"></i></button>
           <button onclick="switchProfileTab('decks')" id="profileTabBtn_decks" class="flex-1 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white transition" title="Decks"><span class="pt-tx">Decks</span><i class="pt-ic fa-solid fa-layer-group"></i></button>
-          <button onclick="switchProfileTab('posts')" id="profileTabBtn_posts" class="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition" title="Posts"><span class="pt-tx">Posts</span><svg class="pt-ic" viewBox="0 0 28 22" width="30" height="24" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="3.4" height="14" rx="1.4"/><rect x="8" y="2" width="3.4" height="14" rx="1.4"/><rect x="14" y="2" width="3.4" height="14" rx="1.4"/><path d="M20 8.5h7l-3.5 4.2z"/></svg></button>
+          <button onclick="switchProfileTab('posts')" id="profileTabBtn_posts" class="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition" title="Posts"><span class="pt-tx">Posts</span><svg class="pt-ic" viewBox="0 0 28 22" width="30" height="24" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="3.4" height="14" rx="1.4"/><rect x="8" y="2" width="3.4" height="14" rx="1.4"/><rect x="14" y="2" width="3.4" height="14" rx="1.4"/><path d="M20 8.5h7l-3.5 4.2z"/></svg><i id="ppCaret" class="pt-caret fa-solid fa-caret-down"></i></button>
           <button onclick="switchProfileTab('search')" id="profileTabBtn_search" class="flex-none w-12 py-2 text-xs font-semibold text-slate-400 hover:text-white transition rounded-xl" title="Search your videos"><i class="fa-solid fa-magnifying-glass"></i></button>
           <button onclick="switchProfileTab('saved')" id="profileTabBtn_saved" class="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition" title="Saved"><span class="pt-tx">Saved</span><i class="pt-ic fa-regular fa-bookmark"></i></button>
           <button onclick="switchProfileTab('placeholder')" id="profileTabBtn_placeholder" class="anki-only flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition">Browse</button>
@@ -1593,6 +1632,10 @@
           <div id="profileDecksList" class="grid grid-cols-2 gap-3">
             <!-- Dynamically populated deck cards -->
           </div>
+        </div>
+
+        <div id="profileTabContent_likes" class="space-y-3 hidden">
+          <div id="profileLikesList" class="grid grid-cols-3 gap-1.5"></div>
         </div>
 
         <!-- TAB CONTENT 2: POSTS -->
@@ -2037,11 +2080,13 @@
 
         <div class="w-full mt-6 space-y-4">
           <div class="flex items-center bg-slate-900 p-1 rounded-2xl border border-slate-800">
+            <button onclick="cpTab('likes')" id="cpTabBtn_likes" class="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition" title="Likes"><i class="fa-regular fa-heart"></i></button>
             <button onclick="cpTab('decks')" id="cpTabBtn_decks" class="flex-1 py-2 text-xs font-bold rounded-xl bg-indigo-600 text-white transition">Decks</button>
             <button onclick="cpTab('posts')" id="cpTabBtn_posts" class="flex-1 py-2 text-xs font-semibold text-slate-400 hover:text-white transition">Posts</button>
             <button onclick="cpTab('search')" id="cpTabBtn_search" class="flex-none w-12 py-2 text-xs font-semibold text-slate-400 hover:text-white transition rounded-xl" title="Search this account's videos"><i class="fa-solid fa-magnifying-glass"></i></button>
           </div>
 
+          <div id="cpTabContent_likes" class="space-y-3 hidden"><div id="cpLikesGrid" class="grid grid-cols-3 gap-1.5"></div></div>
           <div id="cpTabContent_decks" class="space-y-3">
           <div id="cpMembersBar" class="hidden flex items-center gap-3 py-3 border-y border-slate-800">
             <div class="shrink-0"><div class="text-sm font-bold text-white">Our members</div><div class="text-[11px] text-slate-400">Thank you, members!</div></div>
@@ -2309,18 +2354,17 @@
       </div>
     </div>
 
-    <div id="wordModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
-      <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4 shadow-2xl">
+    <div id="wordModal" onclick="if(event.target===this)closeWordModal()" class="fixed inset-0 z-50 bg-black/25 hidden flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-slate-900/80 border border-slate-700/60 rounded-3xl p-6 space-y-4 shadow-2xl">
+        <div id="modalWordView" class="space-y-4">
         <div class="flex items-center justify-between border-b border-slate-800 pb-3">
           <div class="flex items-center space-x-3">
             <h3 id="modalWord" class="text-2xl font-black text-white">---</h3>
             <span id="modalReading" class="text-sm font-semibold text-indigo-400">---</span>
           </div>
-          <button onclick="closeWordModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
         </div>
         <div class="space-y-3">
+          <div id="modalSentRow" class="ws-sent hidden" onclick="playLineClip()"><i class="fa-solid fa-circle-play"></i><span id="modalSentTxt" class="flex-1"></span></div>
           <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Definition</span>
             <p id="modalDefinition" class="text-sm text-slate-200 mt-0.5 leading-relaxed">---</p>
@@ -2341,6 +2385,13 @@
               <span>Play Native Pronunciation</span>
             </button>
           </div>
+        </div>
+        </div>
+        <div id="modalSentView" class="hidden space-y-3">
+          <div id="msJp" onclick="playLineClip()" class="text-xl font-black text-white leading-snug cursor-pointer"></div>
+          <div id="msRo" class="text-sm text-indigo-300 italic leading-snug"></div>
+          <div id="msTr" class="text-sm text-slate-200 leading-snug"></div>
+          <button onclick="playLineClip()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center justify-center space-x-2 shadow-lg"><i class="fa-solid fa-volume-high"></i><span>Play sentence</span></button>
         </div>
       </div>
     </div>
@@ -5075,12 +5126,21 @@
       }).join('');
     }
     function cpTab(t) {
-      ['decks', 'posts', 'search'].forEach(k => {
+      ['likes', 'decks', 'posts', 'search'].forEach(k => {
         const b = document.getElementById('cpTabBtn_' + k), on = k === t;
         b.className = (k === 'search' ? 'flex-none w-12 ' : 'flex-1 ') + 'py-2 text-xs rounded-xl transition ' + (on ? 'font-bold bg-indigo-600 text-white' : 'font-semibold text-slate-400 hover:text-white');
         document.getElementById('cpTabContent_' + k).classList.toggle('hidden', k !== t);
       });
+      if (t === 'likes') cpPaintLikes();
       if (t === 'search') { cpRunSearch(); const i = document.getElementById('cpSearchInput'); setTimeout(() => { try { i.focus(); } catch (e) {} }, 60); }
+    }
+    let cpLikesShown = [];
+    async function cpPaintLikes() {
+      const box = document.getElementById('cpLikesGrid'), who = cpAuthorId; if (!box || !who) return;
+      box.innerHTML = '<div class="col-span-full text-center py-6 text-slate-500 text-xs">Loading...</div>';
+      const list = await likedPostsOf(who); if (cpAuthorId !== who) return;
+      cpLikesShown = list;
+      box.innerHTML = list.length ? list.map(p => thumbTileHTML(p, false, 'cplikes')).join('') : '<div class="col-span-full text-center py-8 text-slate-500 text-xs">No liked videos yet.</div>';
     }
     function openCreatorDeck(name) {
       const posts = cpPosts.filter(p => String(p.deck_name || '').trim().toLowerCase() === name.toLowerCase())
@@ -5171,6 +5231,8 @@
     let reelOpening = false;
 
     function postsForReel(source) {
+      if (source === 'likes') return likesShown.slice();
+      if (source === 'cplikes') return cpLikesShown.slice();
       if (source === 'own') return sortPosts(filterByRating(discoveryPosts.filter(p => currentUser && p.author_id === currentUser.id), ppRating), ppSortMode);
       return sortPosts(filterByRating(cpPosts, cpRating), cpSortMode);
     }
@@ -5179,10 +5241,12 @@
       const posts = postsForReel(source);
       if (!posts.some(p => String(p.id) === String(postId))) return;
       const creatorView = document.getElementById('creatorProfileView');
+      const mine = source === 'own' || source === 'likes';
       const onBack = source === 'own'
         ? () => { switchTab('profile'); switchProfileTab('posts'); }
+        : source === 'likes' ? () => { switchTab('profile'); switchProfileTab('likes'); }
         : () => { creatorView.classList.remove('hidden'); };
-      if (source !== 'own') creatorView.classList.add('hidden');
+      if (!mine) creatorView.classList.add('hidden');
       feedOverride = { posts: posts, startId: String(postId), onBack: onBack };
       deckOverride = null;
       reelOpening = true; switchTab('feed'); reelOpening = false;
@@ -5337,6 +5401,7 @@
         b.classList.toggle('on', on);
         b.textContent = on ? 'Following' : 'Follow';
       });
+      document.querySelectorAll('.fp-plus').forEach(b => { if (b.dataset.author === String(authorId)) b.classList.toggle('gone', on); });
     }
 
     async function toggleFollow(authorId) {
@@ -5722,14 +5787,14 @@
     }
 
     // One picture tile, like TikTok's profile grid: the chosen thumbnail (or a frame of the video), and the likes
-    function thumbTileHTML(p, showRating) {
+    function thumbTileHTML(p, showRating, src) {
       const picture = (p.thumbnail_url || p.thumb)
         ? `<img src="${escapeHTML(p.thumbnail_url || p.thumb)}" loading="lazy" class="absolute inset-0 w-full h-full object-cover pointer-events-none" alt="">`
         : (p.video_url ? `<video src="${escapeHTML(p.video_url)}#t=0.5" preload="metadata" muted playsinline class="absolute inset-0 w-full h-full object-cover pointer-events-none"></video>`
           : `<div class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900 text-slate-600 text-2xl pointer-events-none"><i class="fa-solid fa-film"></i></div>`);
       const tag = ratingLetterHTML(p.rating);   // E (green), M (orange) or X (red)
       const pid = escapeHTML(String(p.id));
-      const openCall = p.isPrivateCard ? `openLocalPostReel('${pid}')` : `openPostsReel('${showRating ? 'own' : 'creator'}', '${pid}')`;
+      const openCall = p.isPrivateCard ? `openLocalPostReel('${pid}')` : `openPostsReel('${src || (showRating ? 'own' : 'creator')}', '${pid}')`;
       return `
         <button type="button" onclick="${openCall}" data-video="${escapeHTML(p.video_url || '')}" data-pid="${pid}"${postLocked(p) ? ' data-locked="1"' : ''} class="vtile relative block w-full overflow-hidden rounded-lg bg-slate-900" style="aspect-ratio:3/4">
           <div class="${postLocked(p) && !(p.thumbnail_url || p.thumb) ? 'mem-tile-blur ' : ''}absolute inset-0" style="z-index:0">${picture}</div>${tag}${memTileBadge(p)}
@@ -6699,7 +6764,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 87;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 88;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
@@ -8463,10 +8528,16 @@
       const jpRow = linked(jp, (l) => buildSubtitleHTML({ subtitles: l, keywords: card.keywords })) || buildSubtitleHTML(card);
       const roRow = ro.length ? (linked(ro, escapeHTML) || escapeHTML(ro.join(' '))) : '';
       const trRow = tr.length ? (linked(tr, escapeHTML) || escapeHTML(tr.join(' '))) : escapeHTML(card.translation || '');
-      return `<div class="answer-sync space-y-1.5">
-        <div class="text-sm font-bold text-white leading-relaxed">${jpRow}</div>
-        ${roRow ? `<div class="text-xs text-indigo-200 italic leading-relaxed pt-1 border-t border-slate-700/50">${roRow}</div>` : ''}
-        <div class="text-xs text-slate-300 font-medium leading-relaxed pt-1 border-t border-slate-700/50">${trRow}</div>
+      const curJp = linked(jp, (l) => buildSubtitleHTML({ subtitles: l, keywords: card.keywords }));
+      const all = !curJp;
+      const mark = (h) => h ? h.replace('class="sent" data-s="0"', 'class="sent cur" data-s="0"') : h;
+      return `<div class="answer-sync overflow-y-auto space-y-1.5">
+        <div class="ans-full text-sm font-bold text-white leading-relaxed">${jpRow}</div>
+        <div class="ans-cur${all ? ' all' : ''} space-y-1">
+          ${all ? '' : `<div class="text-sm font-bold text-yellow-100 leading-relaxed">${mark(curJp)}</div>`}
+          ${roRow ? `<div class="text-xs text-indigo-200 italic leading-relaxed">${all ? roRow : mark(roRow)}</div>` : ''}
+          <div class="text-xs text-slate-200 font-medium leading-relaxed">${all ? trRow : mark(trRow)}</div>
+        </div>
       </div>`;
     }
 
@@ -8576,9 +8647,12 @@
                 <button type="button" onclick="feedStep(-1)" title="Previous video (Up arrow)" class="nav-arrow"><i class="fa-solid fa-chevron-up"></i></button>
                 <button type="button" onclick="feedStep(1)" title="Next video (Down arrow)" class="nav-arrow"><i class="fa-solid fa-chevron-down"></i></button>
               </div>
+              <div class="fp-wrap relative" style="padding-bottom:9px">
               <button type="button" onclick="openCreatorProfile('${escapeHTML(String(video.author_id || ''))}')" title="See profile" class="w-11 h-11 rounded-full bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white text-sm font-bold border-2 border-white shadow-lg overflow-hidden">
                 ${authorAvatar ? `<img src="${escapeHTML(authorAvatar)}" class="w-full h-full object-cover">` : `<i class="fa-solid fa-user text-xs"></i>`}
               </button>
+              ${(!priv && video.author_id && (!currentUser || String(video.author_id) !== String(currentUser.id))) ? `<button type="button" class="fp-plus${myFollows.has(String(video.author_id)) ? ' gone' : ''}" data-author="${escapeHTML(String(video.author_id))}" onclick="toggleFollow('${escapeHTML(String(video.author_id))}')" title="Follow" aria-label="Follow"><i class="fa-solid fa-plus"></i></button>` : ''}
+              </div>
 
               <button id="likeBtn_${video.id}" onclick="toggleLike('${video.id}')" title="Like" class="flex flex-col items-center space-y-0.5">
                 <span class="relative ab-ico w-11 h-11 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center text-lg transition"><i class="fa-solid fa-heart ${myLikes.has(String(video.id)) ? 'text-red-500' : 'text-white'}"></i><span data-award="likes">${awardBadgeHTML(video.id, 'likes')}</span></span>
@@ -8599,7 +8673,7 @@
             <div class="absolute bottom-6 left-4 right-20 z-20 space-y-3">
               <div>
                 <div class="flex items-center gap-2">
-                  <div class="text-sm font-extrabold text-white drop-shadow leading-tight">${escapeHTML(video.profiles?.display_name || authorName)}${tickHTML(video.author_id)}${(!priv && video.members_only && video.deck_name && memInfoFor(video.author_id, video.deck_name)) ? '<span class="mem-pill" title="Members only card"><i class="fa-solid fa-star"></i>' + escapeHTML((tierById[myTierOf[String(video.author_id)]] || {}).name || 'Member') + '</span>' : ''}</div>
+                  <div ${(!priv && video.author_id) ? `onclick="openCreatorProfile('${escapeHTML(String(video.author_id))}')" style="cursor:pointer"` : ''} class="text-sm font-extrabold text-white drop-shadow leading-tight">${escapeHTML(video.profiles?.display_name || authorName)}${tickHTML(video.author_id)}${(!priv && video.members_only && video.deck_name && memInfoFor(video.author_id, video.deck_name)) ? '<span class="mem-pill" title="Members only card"><i class="fa-solid fa-star"></i>' + escapeHTML((tierById[myTierOf[String(video.author_id)]] || {}).name || 'Member') + '</span>' : ''}</div>
                   ${video.author_id && (!currentUser || video.author_id !== currentUser.id) ? `<button class="follow-btn ${myFollows.has(String(video.author_id)) ? 'on' : ''}" data-author="${escapeHTML(String(video.author_id))}" onclick="toggleFollow('${escapeHTML(String(video.author_id))}')">${myFollows.has(String(video.author_id)) ? 'Following' : 'Follow'}</button>` : ''}
                 </div>
               </div>
@@ -9881,7 +9955,10 @@
     }
 
     function switchProfileTab(subTab) {
-      ['decks', 'posts', 'search', 'saved', 'placeholder'].forEach(t => {
+      const pb = document.getElementById('profileTabBtn_posts');
+      if (subTab === 'posts' && pb && /bg-indigo-600/.test(pb.className) && document.documentElement.classList.contains('is-app')) { ppMenuToggle(); return; }
+      ppMenuClose();
+      ['likes', 'decks', 'posts', 'search', 'saved', 'placeholder'].forEach(t => {
         const btn = document.getElementById(`profileTabBtn_${t}`);
         const content = document.getElementById(`profileTabContent_${t}`);
         if (t === subTab) {
@@ -9896,6 +9973,41 @@
       if (subTab === 'posts') loadLocalPosts();
       if (subTab === 'search') mySearchRun();
       if (subTab === 'saved') renderSavedTab();
+      if (subTab === 'likes') renderLikesTab();
+    }
+
+    // ---------- Posts drop-down (phone app): sort order and E / M / X ----------
+    function ppMenuClose() { const m = document.getElementById('ppMenu'); if (m) m.remove(); const c = document.getElementById('ppCaret'); if (c) c.className = 'pt-caret fa-solid fa-caret-down'; }
+    function ppMenuToggle() { if (document.getElementById('ppMenu')) { ppMenuClose(); return; } ppMenuPaint(); }
+    function ppMenuPaint() {
+      const bar = document.getElementById('profileTabBar'); if (!bar) return;
+      let m = document.getElementById('ppMenu'); if (!m) { m = document.createElement('div'); m.id = 'ppMenu'; bar.appendChild(m); }
+      const sortRow = (k, label) => `<div class="pm-row ${ppSortMode === k ? 'on' : ''}" onclick="ppMenuPick('${k}')">${label}<i class="fa-solid fa-check pm-ck"></i></div>`;
+      const rat = (k, l, c) => `<div class="pm-row ${ratingList(ppRating).includes(k) ? 'on' : ''}" onclick="ppRatingSet('${k}'); ppMenuPaint()"><span class="pm-ltr" style="background:${c}">${l}</span>${({ general: 'Everyone', mature: 'Mature', explicit: 'Explicit' })[k]}<i class="fa-solid fa-check pm-ck"></i></div>`;
+      m.innerHTML = sortRow('latest', 'Latest') + sortRow('popular', 'Popular') + sortRow('oldest', 'Oldest') + '<div class="pm-sep"></div>' + rat('general', 'E', '#22c55e') + rat('mature', 'M', '#f59e0b') + rat('explicit', 'X', '#ef4444');
+      const c = document.getElementById('ppCaret'); if (c) c.className = 'pt-caret fa-solid fa-caret-up';
+    }
+    function ppMenuPick(k) { ppSort(k); ppMenuClose(); }
+    document.addEventListener('click', (e) => { if (document.getElementById('ppMenu') && !e.target.closest('#ppMenu, #profileTabBtn_posts')) ppMenuClose(); }, true);
+
+    // ---------- Likes tab: everything someone liked (public) ----------
+    let likesShown = [];
+    async function likedPostsOf(userId) {
+      let ids = [];
+      if (currentUser && String(userId) === String(currentUser.id)) ids = [...myLikes].reverse();
+      try {
+        const { data } = await window.supabase.from('likes').select('post_id, created_at').eq('user_id', userId).order('created_at', { ascending: false }).limit(300);
+        if (data) ids = data.map(r => String(r.post_id));
+      } catch (e) {}
+      const byId = new Map(discoveryPosts.map(p => [String(p.id), p]));
+      return ids.map(i => byId.get(String(i))).filter(p => p && canSeePost(p));
+    }
+    async function renderLikesTab() {
+      const box = document.getElementById('profileLikesList'); if (!box || !currentUser) return;
+      box.innerHTML = '<div class="col-span-full text-center py-6 text-slate-500 text-xs">Loading...</div>';
+      const list = await likedPostsOf(currentUser.id);
+      likesShown = list;
+      box.innerHTML = list.length ? list.map(p => thumbTileHTML(p, false, 'likes')).join('') : '<div class="col-span-full text-center py-8 text-slate-500 text-xs">Videos you like show up here. Anyone can see this tab.</div>';
     }
 
 
@@ -10211,7 +10323,7 @@
       }
       function startHold() {
         if (!st) return; const v = st.v, x = st.x;
-        if (x > 0.7 || x < 0.3) { st.mode = 'ff'; v.playbackRate = 2; if (v.paused) v.play().catch(() => {}); ind.textContent = '2x  \u25B6\u25B6'; ind.style.display = 'block'; }
+        if (x > 0.78 || x < 0.22) { st.mode = 'ff'; v.playbackRate = 2; if (v.paused) v.play().catch(() => {}); ind.textContent = '2x  \u25B6\u25B6'; ind.style.display = 'block'; }
         else {
           st.mode = 'menu';
           try { appMenuOpen(v); } catch (err) { console.warn('hold menu', err); }
@@ -10267,7 +10379,7 @@
         const menu = document.querySelector('[id^="feedMenu_"]:not(.hidden)'); if (menu) { menu.classList.add('hidden'); return true; }
         const upd = document.getElementById('appUpdateSheet'); if (upd) { upd.remove(); return true; }
         for (const id of ['wordModal', 'postDeleteSheet', 'reportSheet', 'awardModal', 'savedNameSheet', 'verifySheet', 'getAddonSheet', 'avatarCropSheet', 'createDeckModal', 'deckPicker', 'ratingSheet', 'postEditSheet', 'handwritingSheet', 'deckGearSheet', 'cpViewer']) {
-          if (isOpen(id)) { if (id === 'getAddonSheet') closeGetAddon(); else document.getElementById(id).classList.add('hidden'); return true; }
+          if (isOpen(id)) { if (id === 'getAddonSheet') closeGetAddon(); else if (id === 'wordModal') closeWordModal(); else document.getElementById(id).classList.add('hidden'); return true; }
         }
         if (isOpen('commentsSheet')) { closeComments(); return true; }
         if (isOpen('settingsSheet')) { closeSettingsSheet(); return true; }
@@ -11451,7 +11563,7 @@
       const box = cardEl.querySelector('.caption-box');
       if (!video || !box || !timing || timing.length === 0) return;
       cardEl.dataset.hasTiming = '1'; watchCaptionBox(cardEl);
-      cardEl._timing = timing;
+      cardEl._timing = timing; cardEl._romaji = romajiLines;
       const popOn = timing.some(l => l && l.pop);
       if (popOn) popAttach(cardEl, video, timing, romajiLines);
       try { camAttach(cardEl, video, timing); } catch (e) {}
@@ -11474,6 +11586,9 @@
           }
         }
         sents.forEach(s => s.classList.toggle('speaking', want >= 0 && Number(s.dataset.s) === want));
+        if (want >= 0) cardEl._cur = want;
+        if (cardEl._cur === undefined) cardEl._cur = 0;
+        sents.forEach(s => s.classList.toggle('cur', Number(s.dataset.s) === cardEl._cur));
       });
       video.addEventListener('timeupdate', () => {
         if (cardEl.dataset.cc !== '1') { box.innerHTML = ''; return; }
@@ -13642,6 +13757,22 @@
       const ex = (kw && kw.examples) || [];
       document.getElementById('modalExamplesBox').classList.toggle('hidden', !ex.length);
       document.getElementById('modalExamples').innerHTML = ex.map(e => `<div class="text-xs"><div class="text-slate-100">${escapeHTML(e.t || '')}</div>${e.r ? `<div class="text-indigo-300">${escapeHTML(e.r)}</div>` : ''}${e.tr ? `<div class="text-slate-500">${escapeHTML(e.tr)}</div>` : ''}</div>`).join('');
+      document.getElementById('modalWordView').classList.remove('hidden'); document.getElementById('modalSentView').classList.add('hidden');
+      sentCtx = null;
+      const sr = document.getElementById('modalSentRow'); sr.classList.add('hidden');
+      const tag = (lastWordTag && Date.now() - lastWordTagAt < 800) ? lastWordTag : null;
+      const tc = tag ? cardOfEl(tag) : null;
+      if (tc && tc.querySelector('video')) {
+        const v = tc.querySelector('video'), tm = tc._timing;
+        let i = lineAtTime(tc, v.currentTime);
+        if (!(tm[i] && String(tm[i].text || '').includes(wordStr))) { const j = tm.findIndex(l => String(l.text || '').includes(wordStr)); if (j >= 0) i = j; }
+        if (tm[i]) {
+          try { v.pause(); } catch (e) {}
+          sentCtx = { card: tc, video: v, line: tm[i], idx: i };
+          document.getElementById('modalSentTxt').textContent = tm[i].text || '';
+          sr.classList.toggle('hidden', !tm[i].text);
+        }
+      }
       document.getElementById('wordModal').classList.remove('hidden');
     }
 
@@ -13649,7 +13780,61 @@
       const w = activeModalKeywordObj && activeModalKeywordObj.word; if (!w) return;
       closeWordModal(); openSearch(w.replace(/\s+/g, ''));
     }
-    function closeWordModal() { document.getElementById('wordModal').classList.add('hidden'); }
+    // ---- Sentence window + voice clips (the clip is the video's own audio for that sentence) ----
+    let sentCtx = null, lastWordTag = null, lastWordTagAt = 0;
+    document.addEventListener('click', (e) => { const t = e.target.closest && e.target.closest('.word-tag'); if (t) { lastWordTag = t; lastWordTagAt = Date.now(); } }, true);
+    function cardOfEl(el) { let c = el; while (c && !c._timing) c = c.parentElement; return c || null; }
+    function lineAtTime(card, t) {
+      const tm = card._timing || []; let i = tm.findIndex(l => t >= l.start && t < l.end);
+      if (i < 0) { for (let k = 0; k < tm.length; k++) if (tm[k].start <= t) i = k; }
+      return i < 0 ? 0 : i;
+    }
+    function stopClip() {
+      if (!sentCtx) return;
+      if (sentCtx.clipOff) { sentCtx.clipOff(); sentCtx.clipOff = null; }
+      if (sentCtx.restoreMute !== undefined) { try { sentCtx.video.muted = sentCtx.restoreMute; } catch (e) {} sentCtx.restoreMute = undefined; }
+    }
+    function playLineClip() {
+      const c = sentCtx; if (!c || !c.video || !c.line) return;
+      stopClip();
+      const v = c.video, st = Math.max(0, Number(c.line.start) || 0), en = Number(c.line.end);
+      if (c.restoreMute === undefined) c.restoreMute = v.muted;
+      v.muted = false; try { v.currentTime = st; } catch (e) {}
+      const chk = () => { if (isFinite(en) && v.currentTime >= en - 0.04) { v.pause(); stopClip(); } };
+      v.addEventListener('timeupdate', chk);
+      const iv = setInterval(chk, 60);
+      c.clipOff = () => { v.removeEventListener('timeupdate', chk); clearInterval(iv); };
+      const pr = v.play(); if (pr && pr.catch) pr.catch(() => {});
+    }
+    function openSentenceWindow(card, idx) {
+      const v = card.querySelector('video'); const line = (card._timing || [])[idx]; if (!line) return;
+      try { v.pause(); } catch (e) {}
+      sentCtx = { card, video: v, line, idx };
+      document.getElementById('msJp').textContent = line.text || '';
+      const ro = (card._romaji || [])[idx] || ''; const rEl = document.getElementById('msRo'); rEl.textContent = ro; rEl.style.display = ro ? '' : 'none';
+      const tEl = document.getElementById('msTr'); tEl.textContent = line.translation || ''; tEl.style.display = line.translation ? '' : 'none';
+      document.getElementById('modalWordView').classList.add('hidden');
+      document.getElementById('modalSentView').classList.remove('hidden');
+      document.getElementById('wordModal').classList.remove('hidden');
+    }
+    // Tap a subtitle on the video: its sentence opens (the video pauses)
+    document.addEventListener('click', (e) => {
+      const t = e.target; if (!t.closest || t.closest('.word-tag')) return;
+      const el = t.closest('.caption-box > div, .pop-sub'); if (!el) return;
+      const card = cardOfEl(el); if (!card) return;
+      e.stopPropagation();
+      openSentenceWindow(card, lineAtTime(card, card.querySelector('video').currentTime));
+    }, true);
+    function closeWordModal() {
+      const m = document.getElementById('wordModal'); m.classList.add('hidden');
+      const c = sentCtx; sentCtx = null;
+      if (c) {   // back to the start of the sentence, playing
+        if (c.clipOff) c.clipOff();
+        try { if (c.restoreMute !== undefined) c.video.muted = c.restoreMute; c.video.currentTime = Math.max(0, Number(c.line.start) || 0); const pr = c.video.play(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {}
+      }
+      document.getElementById('modalWordView').classList.remove('hidden');
+      document.getElementById('modalSentView').classList.add('hidden');
+    }
     // Same voice everywhere: the clip saved with the word, or one made now with the same service
     const wordClipCache = {};
     function guessLangCode(text) {
