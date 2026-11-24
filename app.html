@@ -1,6 +1,32 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+/* Ghost-sound guard: a video that is taken off the page keeps playing its sound in browsers.
+   Stop every video the moment it leaves the page, and double-check once a second. */
+(function () {
+  var seen = new Set();
+  var killV = function (v) { try { v.pause(); v.muted = true; v.removeAttribute('autoplay'); } catch (e) {} };
+  var op = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    if (this.tagName === 'VIDEO') seen.add(this);
+    return op.apply(this, arguments);
+  };
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      m.removedNodes.forEach(function (n) {
+        if (n.nodeType !== 1) return;
+        if (n.tagName === 'VIDEO') { if (!n.isConnected) killV(n); }
+        else if (n.querySelectorAll) n.querySelectorAll('video').forEach(function (v) { if (!v.isConnected) killV(v); });
+      });
+    });
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(function () {
+    seen.forEach(function (v) { if (!v.isConnected) { killV(v); seen.delete(v); } });
+  }, 700);
+})();
+</script>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <link rel="manifest" href="manifest.webmanifest">
@@ -1376,9 +1402,9 @@
                   <span class="w-10 shrink-0 text-[10px] text-slate-400">Speed</span>
                   <div id="speedChips" class="flex-1 grid grid-cols-6 gap-1"></div>
                 </div>
-                <div class="flex items-center gap-2">
-                  <span class="w-10 shrink-0 text-[10px] text-slate-400">Frame</span>
-                  <div id="cropChips" class="flex-1 grid grid-cols-8 gap-1"></div>
+                <div class="hidden" aria-hidden="true">
+                  <span>Frame</span>
+                  <div id="cropChips"></div>
                 </div>
                 <div class="flex items-center justify-between gap-2">
                   <p id="cropHint" class="hidden flex-1 text-[10px] text-slate-500">Drag the bright window to choose which part of the picture to keep.</p>
@@ -1494,7 +1520,8 @@
                     <div id="timingHandles"></div>
                   </div>
                 </div>
-                <div class="flex items-center justify-between text-[10px] text-slate-500"><span>Drag a number to set when its line appears. A line stays up until the next one starts.</span><button type="button" onclick="resetTimingTimes()" class="underline shrink-0 ml-2">Spread evenly</button></div>
+                <div class="flex items-center justify-between gap-2 text-[10px] text-slate-500"><span>Drag a number to set when its line appears. A line stays up until the next one starts.</span><span class="shrink-0 flex items-center gap-1.5"><button type="button" onclick="tlUndo('create')" title="Undo (Ctrl+Z)" class="tl-ub px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200"><i class="fa-solid fa-rotate-left"></i></button><button type="button" onclick="tlRedo('create')" title="Redo (Ctrl+Y)" class="tl-rb px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200"><i class="fa-solid fa-rotate-right"></i></button><button type="button" onclick="resetTimingTimes()" class="underline">Spread evenly</button></span></div>
+                <div class="text-[10px] text-slate-500"><i class="fa-solid fa-vector-square mr-1"></i>Drag across empty space on the bar to lasso several numbers, then drag one of them to move them all together. Shift-click adds or removes one. Ctrl+Z undoes a mistake.</div>
               </div>
             </div>
           </div>
@@ -1514,12 +1541,13 @@
             <p id="lineHint" class="hidden mt-1 text-[10px] text-amber-400"></p>
           </div>
           <div id="creatorPopWrap" class="space-y-1.5">
-            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none"><input type="checkbox" id="creatorPopOn" onchange="popToggle()" class="rounded accent-pink-500"><span class="font-bold">Naturalized subtitles</span><span class="text-slate-500">(optional: more natural, poppy subtitles that play on the video)</span></label>
+            <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none"><input type="checkbox" id="creatorPopOn" onchange="popToggle(); updateLineHint()" class="rounded accent-pink-500"><span class="font-bold">Naturalized subtitles</span><span class="text-slate-500">(optional: more natural, poppy subtitles that play on the video)</span></label>
             <p class="text-[10px] text-slate-500 pl-6">Optional. If you do not add naturalized subtitles, the translation above becomes the subtitles of the video: normal subtitles at the bottom of the video in a grey box, with no tappable keywords.</p>
             <div id="creatorPopBox" class="opacity-40 pointer-events-none space-y-1.5">
-              <textarea id="creatorPopInput" rows="2" disabled oninput="popChanged()" placeholder="e.g., So, schools cry?? One line per subtitle line, same order and timing. Leave a line empty to show nothing there." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
+              <textarea id="creatorPopInput" rows="2" disabled oninput="popChanged(); updateLineHint()" placeholder="e.g., So, schools cry?? One line per subtitle line, same order and timing. Leave a line empty to show nothing there." class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-indigo-500"></textarea>
             </div>
           </div>
+          <p id="lineHint2" class="hidden text-[10px] text-amber-400"></p>
           <div id="animSectionCreate"></div>
           <div id="creatorDescWrap" class="space-y-2">
             <label class="block text-xs text-slate-400">Description (optional, long ones are fine). Start a word with # to make a hashtag. It is saved with the card and shows once the card is public.
@@ -1811,6 +1839,10 @@
         </div>
         <div class="text-xs font-bold uppercase tracking-wider text-indigo-400 pt-1">2. Subtitles &amp; Keywords</div>
         <label class="block text-[11px] font-bold text-slate-400">Subtitle (target language)<textarea id="peSubtitle" rows="2" oninput="if(peKind==='card'||peKind==='cloud')ptRender()" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white resize-none"></textarea></label>
+        <div data-pe="card" class="flex flex-wrap items-center gap-1.5">
+          <button type="button" id="peTagBtn" onclick="peTagSelected()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-blue-600 border-blue-500 text-white hover:bg-blue-500 active:scale-95 transition"><i class="fa-solid fa-link mr-1"></i>Tag Selected Text</button>
+          <button type="button" id="peEditTagBtn" data-ref="" onclick="peEditTag()" title="Open the tag window for this word" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-amber-500 border-amber-400 text-slate-900 hover:bg-amber-400 active:scale-95 transition"><i class="fa-solid fa-pen mr-1"></i><span class="edit-tag-label">Edit tag</span></button>
+        </div>
           <div data-pe="card" class="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3">
             <div class="text-[11px] font-bold text-slate-400">Subtitle timing <span class="font-normal text-slate-500">(one handle per line of the subtitle above)</span></div>
             <div class="flex items-center justify-center gap-3">
@@ -1825,7 +1857,7 @@
                 <div id="ptHandles"></div>
               </div>
             </div>
-            <div class="flex items-center justify-between text-[10px] text-slate-500"><span id="ptStatus">Drag a number to set when its line appears.</span><span class="shrink-0 ml-2"><button type="button" onclick="pickSubtitleFile('edit','target')" class="underline">Import subtitle file</button> · <button type="button" onclick="pickSubtitleFile('edit','translation')" class="underline">Translation file</button> · <button type="button" onclick="ptSpread()" class="underline">Spread evenly</button> · <button type="button" onclick="ptRemove()" class="underline">Remove timing</button></span></div>
+            <div class="flex items-center justify-between text-[10px] text-slate-500"><span id="ptStatus">Drag a number to set when its line appears.</span><span class="shrink-0 ml-2"><button type="button" onclick="tlUndo('edit')" title="Undo (Ctrl+Z)" class="tl-ub px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200"><i class="fa-solid fa-rotate-left"></i></button> <button type="button" onclick="tlRedo('edit')" title="Redo (Ctrl+Y)" class="tl-rb px-1.5 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200"><i class="fa-solid fa-rotate-right"></i></button> <button type="button" onclick="pickSubtitleFile('edit','target')" class="underline">Import subtitle file</button> · <button type="button" onclick="pickSubtitleFile('edit','translation')" class="underline">Translation file</button> · <button type="button" onclick="ptSpread()" class="underline">Spread evenly</button> · <button type="button" onclick="ptRemove()" class="underline">Remove timing</button></span></div>
           </div>
         <label id="peRomajiWrap" class="block text-[11px] font-bold text-slate-400"><span id="peReadingLabel">Reading</span> (optional: romaji, pinyin...)<textarea id="peRomaji" rows="2" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white resize-none"></textarea></label>
         <label class="block text-[11px] font-bold text-slate-400">Translation<textarea id="peTranslation" rows="2" oninput="if(peKind==='card'||peKind==='cloud')ptTick()" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white resize-none"></textarea></label>
@@ -1852,9 +1884,10 @@
           <div data-pe="card" class="space-y-2 rounded-xl border border-slate-800 bg-slate-950 p-3">
             <div class="text-[11px] font-bold text-slate-400">Keywords <span class="font-normal text-slate-500">(word · reading · meaning)</span></div>
             <div id="peKwList" class="space-y-2"></div>
-            <button type="button" onclick="peKwAdd()" class="text-[11px] font-bold text-indigo-400"><i class="fa-solid fa-plus mr-1"></i>Add a keyword</button>
+            <button type="button" onclick="peKwAdd()" class="text-[11px] font-bold text-indigo-400"><i class="fa-solid fa-plus mr-1"></i>Add a keyword by typing it</button>
           </div>
         <div id="peCardExtras" class="hidden"></div>
+        <p id="peLineHint" class="hidden text-[10px] text-amber-400"></p>
         <div id="peNote" class="text-[10px] text-slate-500">Greyed-out options are only for cards. Changes the online post. The caption timing stays as it was, so keep the same number of lines. Your copy in Anki is not changed.</div>
         <button id="peSaveBtn" onclick="savePostEdit()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold">Save changes</button>
         <button onclick="peKind==='cloud' ? (closePostEdit(), deleteCloudCard(peCardId)) : peKind==='card' ? confirmDeleteCard(peCardId) : confirmDeletePost(postEditId)" class="w-full py-2.5 rounded-xl bg-slate-950 hover:bg-red-950/60 text-red-400 text-xs font-bold border border-slate-800"><i class="fa-solid fa-trash mr-1.5"></i>Delete post</button>
@@ -2214,7 +2247,7 @@
           <video id="popVideo" playsinline class="block bg-black" style="max-width:100%;max-height:calc(100vh - 30rem);min-height:8rem;width:auto;height:auto;pointer-events:none"></video>
           <div id="popLayer" class="pop-layer"><div id="popSafeLine" style="display:none;position:absolute;left:0;right:0;top:90%;bottom:0;border-top:1.5px dashed #fb7185;background:rgba(251,113,133,.14);pointer-events:none"><span style="position:absolute;left:6px;bottom:3px;font-size:10px;font-weight:700;color:#fecdd3;text-shadow:0 1px 2px #000">Viewers see the Show Answer button here, so subtitles cannot go below this line</span></div><div id="popStageText" class="pop-sub"></div><div id="popBase" style="position:absolute;left:4%;right:4%;bottom:7%;text-align:center;line-height:1.25"></div></div>
           <div id="popSubBox" style="display:none;position:absolute;z-index:25;cursor:move;box-sizing:border-box;touch-action:none;border:1.5px solid transparent" onpointerdown="popSubBoxDown(event)"><div class="pop-sh" onpointerdown="popSubHandleDown(event)" style="position:absolute;left:-7px;top:-7px;width:14px;height:14px;background:#fff;border:2px solid #f43f5e;border-radius:3px;cursor:nwse-resize;box-sizing:border-box;display:none"></div><div class="pop-sh" onpointerdown="popSubHandleDown(event)" style="position:absolute;right:-7px;top:-7px;width:14px;height:14px;background:#fff;border:2px solid #f43f5e;border-radius:3px;cursor:nesw-resize;box-sizing:border-box;display:none"></div><div class="pop-sh" onpointerdown="popSubHandleDown(event)" style="position:absolute;left:-7px;bottom:-7px;width:14px;height:14px;background:#fff;border:2px solid #f43f5e;border-radius:3px;cursor:nesw-resize;box-sizing:border-box;display:none"></div><div class="pop-sh" onpointerdown="popSubHandleDown(event)" style="position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;background:#fff;border:2px solid #f43f5e;border-radius:3px;cursor:nwse-resize;box-sizing:border-box;display:none"></div></div>
-          <div id="popCamBox" style="display:none;position:absolute;border:2px solid #fff;box-shadow:0 0 0 999px rgba(0,0,0,.55);pointer-events:none;z-index:3;box-sizing:border-box"><div class="pop-h" onpointerdown="popCamHandleDown(event)" style="position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px;background:#fff;border:2px solid #f43f5e;border-radius:3px;pointer-events:auto;cursor:nwse-resize;box-sizing:border-box"></div><div class="pop-h" onpointerdown="popCamHandleDown(event)" style="position:absolute;right:-14px;top:0;width:14px;height:14px;margin:-7px;background:#fff;border:2px solid #f43f5e;border-radius:3px;pointer-events:auto;cursor:nesw-resize;box-sizing:border-box"></div><div class="pop-h" onpointerdown="popCamHandleDown(event)" style="position:absolute;left:0;bottom:-14px;width:14px;height:14px;margin:-7px;background:#fff;border:2px solid #f43f5e;border-radius:3px;pointer-events:auto;cursor:nesw-resize;box-sizing:border-box"></div><div class="pop-h" onpointerdown="popCamHandleDown(event)" style="position:absolute;right:-14px;bottom:-14px;width:14px;height:14px;margin:-7px;background:#fff;border:2px solid #f43f5e;border-radius:3px;pointer-events:auto;cursor:nwse-resize;box-sizing:border-box"></div><div id="popCamCross" style="position:absolute;left:50%;top:50%;width:0;height:0"><div style="position:absolute;left:-16px;top:-.5px;width:32px;height:1px;background:#fff;box-shadow:0 0 2px #000,0 0 2px #000"></div><div style="position:absolute;top:-16px;left:-.5px;height:32px;width:1px;background:#fff;box-shadow:0 0 2px #000,0 0 2px #000"></div><div style="position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 2px #000"></div></div></div>
+          <div id="popCamBox" style="display:none;position:absolute;border:2px solid #fff;box-shadow:0 0 0 999px rgba(0,0,0,.55);pointer-events:none;z-index:3;box-sizing:border-box"><div class="pop-h" data-c="0" onpointerdown="popCamHandleDown(event)" style="position:absolute;width:34px;height:34px;pointer-events:auto;cursor:nwse-resize;touch-action:none;box-sizing:border-box"><i style="position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:2px solid #f43f5e;border-radius:3px;box-sizing:border-box;pointer-events:none"></i></div><div class="pop-h" data-c="1" onpointerdown="popCamHandleDown(event)" style="position:absolute;width:34px;height:34px;pointer-events:auto;cursor:nesw-resize;touch-action:none;box-sizing:border-box"><i style="position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:2px solid #f43f5e;border-radius:3px;box-sizing:border-box;pointer-events:none"></i></div><div class="pop-h" data-c="2" onpointerdown="popCamHandleDown(event)" style="position:absolute;width:34px;height:34px;pointer-events:auto;cursor:nesw-resize;touch-action:none;box-sizing:border-box"><i style="position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:2px solid #f43f5e;border-radius:3px;box-sizing:border-box;pointer-events:none"></i></div><div class="pop-h" data-c="3" onpointerdown="popCamHandleDown(event)" style="position:absolute;width:34px;height:34px;pointer-events:auto;cursor:nwse-resize;touch-action:none;box-sizing:border-box"><i style="position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:2px solid #f43f5e;border-radius:3px;box-sizing:border-box;pointer-events:none"></i></div><div id="popCamCross" style="position:absolute;left:50%;top:50%;width:0;height:0"><div style="position:absolute;left:-16px;top:-.5px;width:32px;height:1px;background:#fff;box-shadow:0 0 2px #000,0 0 2px #000"></div><div style="position:absolute;top:-16px;left:-.5px;height:32px;width:1px;background:#fff;box-shadow:0 0 2px #000,0 0 2px #000"></div><div style="position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 2px #000"></div></div></div>
           <div id="popRecBadge" class="hidden absolute top-2 left-2 px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black"><i class="fa-solid fa-circle mr-1"></i>REC</div>
           <div id="popHiddenBadge" class="hidden absolute top-2 right-2 px-2 py-0.5 rounded-full bg-slate-700/90 text-white text-[10px] font-bold"><i class="fa-solid fa-eye-slash mr-1"></i>Subtitles hidden here</div>
         </div>
@@ -2231,15 +2264,33 @@
         <span id="popTimeLabel" class="text-[11px] text-slate-400 w-12 text-right">0:00.0</span>
       </div>
       <div id="popKfWrap" class="hidden px-4 pb-2">
-        <div class="flex items-center gap-2 flex-wrap mb-1 text-[10px] text-slate-400">
+        <div class="flex items-center gap-1.5 flex-wrap mb-1 text-[10px] text-slate-400">
           <span class="font-bold text-slate-300">Timeline</span>
           <button type="button" onclick="popKfDelete()" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-200 font-bold">Delete</button>
-          <span>The coloured bars are your lines of dialogue. Click a diamond to select it, Shift-click to add more, or drag on empty space to lasso several. Drag to move them, hold Alt or Ctrl while dragging to copy. Ctrl+C, Ctrl+X, Ctrl+V and Delete work on the selection, Ctrl+Z undoes and Shift+Ctrl+Z redoes.</span>
+          <span class="ml-auto flex items-center gap-1">
+            <button type="button" onclick="popKfZoomBy(0.5)" title="Zoom out (-)" class="w-6 h-5 rounded-md bg-slate-800 border border-slate-700 text-slate-200 font-bold leading-none">&minus;</button>
+            <input type="range" id="popKfZoomR" min="0" max="100" value="0" step="1" oninput="popKfZoomSlider(this.value)" title="Zoom the timeline (Ctrl + scroll wheel)" class="accent-indigo-500" style="width:96px">
+            <button type="button" onclick="popKfZoomBy(2)" title="Zoom in (+)" class="w-6 h-5 rounded-md bg-slate-800 border border-slate-700 text-slate-200 font-bold leading-none">+</button>
+            <button type="button" onclick="popKfFit()" title="Show the whole video (\)" class="px-2 h-5 rounded-md bg-slate-800 border border-slate-700 text-slate-200 font-bold">Fit</button>
+          </span>
         </div>
-        <div id="popKfTrack" class="relative bg-slate-900 border border-slate-800 rounded" style="height:26px;touch-action:none;cursor:pointer" onpointerdown="popKfTrackDown(event)"></div>
+        <div class="flex rounded-lg overflow-hidden border border-slate-800 bg-slate-950">
+          <div style="width:62px;flex:none;border-right:1px solid #1e293b;font-size:10px;line-height:1.1;color:#94a3b8">
+            <div style="height:22px;border-bottom:1px solid #1e293b"></div>
+            <div style="height:20px;display:flex;align-items:center;padding-left:6px">Dialogue</div>
+            <div id="popKfLaneName" style="height:30px;display:flex;align-items:center;padding-left:6px;font-weight:700;color:#c7d2fe">Camera</div>
+            <div style="height:14px;border-top:1px solid #1e293b"></div>
+          </div>
+          <div id="popKfArea" style="flex:1 1 0;min-width:0;position:relative">
+            <div id="popKfRuler" title="Click or drag to move through the video" style="height:22px;position:relative;overflow:hidden;cursor:ew-resize;background:#0f172a;border-bottom:1px solid #1e293b;touch-action:none" onpointerdown="popKfRulerDown(event)"></div>
+            <div id="popKfTrack" class="relative" style="height:50px;overflow:hidden;touch-action:none;cursor:pointer;background:#0b1220" onpointerdown="popKfTrackDown(event)"></div>
+            <div id="popKfNav" title="Drag the bar to scroll the timeline, drag its ends to zoom" style="height:14px;position:relative;background:#0f172a;border-top:1px solid #1e293b;touch-action:none"><div id="popKfThumb" style="position:absolute;top:2px;bottom:2px;left:0;width:100%;min-width:18px;border-radius:5px;background:#475569;cursor:grab"><i data-e="l" style="position:absolute;left:0;top:0;bottom:0;width:7px;border-radius:5px 0 0 5px;background:#94a3b8;cursor:ew-resize"></i><i data-e="r" style="position:absolute;right:0;top:0;bottom:0;width:7px;border-radius:0 5px 5px 0;background:#94a3b8;cursor:ew-resize"></i></div></div>
+          </div>
+        </div>
+        <div class="mt-1 text-[10px] text-slate-500">The coloured bars are your lines of dialogue. Click a diamond to select it, Shift-click for more, or drag across empty space to lasso several, then drag to move them (hold Alt or Ctrl to copy). Zoom with Ctrl + scroll wheel, the + and - buttons or the keys + and -; scroll sideways with the wheel or the bar underneath; press \ to fit it all. Ctrl+C, X, V, Delete and Ctrl+Z work too.</div>
       </div>
       <div id="popCamPanel" class="hidden px-4 pb-4 space-y-2 overflow-y-auto" style="max-height:34vh">
-        <p class="text-[10px] text-slate-500">Drag the white camera box to move it (drag anywhere else to move the preview with the hand tool), drag its corner handles (or use the mouse wheel) to make it smaller to zoom in, or bigger than the video to zoom out. Pick a window shape and use View under the preview to see past the video border. Once your timeline has keyframes, every change you make is kept as a keyframe automatically. Press Record, then hold the mouse button down and drag on the video: the camera follows your mouse. Space pauses and continues. To redo a part, drag the slider back and press Record again: everything after that point is replaced. Tick Preview to see the result. <b>Keyframes:</b> move the slider to a moment, set the camera box how you want it there (drag it, change Zoom) and press Add keyframe here (or K). Do it at another moment too, and the camera glides smoothly from one keyframe to the next.</p>
+        <p class="text-[10px] text-slate-500">Drag anywhere on the video to move the white camera box (you do not have to touch the box exactly). To move the preview itself with the hand tool, drag in the empty space around the video, or hold Alt while you drag. Drag a corner of the box (or use the mouse wheel) to make it smaller to zoom in, or bigger than the video to zoom out. Pick a window shape and use View under the preview to see past the video border. Once your timeline has keyframes, every change you make is kept as a keyframe automatically. Press Record, then hold the mouse button down and drag on the video: the camera follows your mouse. Space pauses and continues. To redo a part, drag the slider back and press Record again: everything after that point is replaced. Tick Preview to see the result. <b>Keyframes:</b> move the slider to a moment, set the camera box how you want it there (drag it, change Zoom) and press Add keyframe here (or K). Do it at another moment too, and the camera glides smoothly from one keyframe to the next.</p>
         <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
           <input type="range" id="popCamZoom" min="0.25" max="4" step="0.05" value="1" class="hidden">
           <select id="popCamRatio" class="hidden"></select>
@@ -6776,7 +6827,7 @@
     function closeGetAddon() { document.getElementById('getAddonSheet').classList.add('hidden'); }
 
     // ---------- Phone app only: check for a newer APK, download it, install over the old one ----------
-    const APP_BUILD = 91;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
+    const APP_BUILD = 93;   // goes up by 1 for every new APK you build; patch-android.js copies it into the Android version number
     let appUpdateInfo = null;
     async function appCheckUpdate(manual) {
       const st = document.getElementById('appUpdateStatus');
@@ -8967,9 +9018,8 @@
     let peKw = [];
     function mediaFileOf(url) { const m = /\/anki-media\/([^?#]+)/.exec(url || ''); return m ? decodeURIComponent(m[1]) : ''; }
     function peKwInit(card) { peKw = (card.keywords || []).map(k => ({ unsure: !!k.unsure, imagePath: k.image_path || '', audioPath: k.audio_path || '', word: k.word || '', reading: k.reading || '', romaji: k.romaji || '', definition: k.definition || '', image: k.image || '', audio: k.audio || '', examples: (k.examples || []).map(e => ({ t: e.t || '', tr: e.tr || '', r: e.r || '' })), newImage: '', newAudio: '' })); peKwRender(); }
-    function peKwRender() {
+    function peKwItemHTML(k, i) {
       const inp = 'min-w-0 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1.5 text-xs text-white';
-      document.getElementById('peKwList').innerHTML = peKw.map((k, i) => {
         const pic = k.newImage || k.image, clip = k.newAudio || k.audio;
         return `<div class="p-2 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5">
         <div class="flex flex-wrap items-center gap-1.5">
@@ -8978,8 +9028,6 @@
           <input type="text" value="${escapeHTML(k.romaji || '')}" placeholder="Romaji" data-kw="${i}" data-f="romaji" oninput="peKwSet(this)" class="w-[29%] ${inp} !text-indigo-200">
           <input type="text" value="${escapeHTML(k.definition)}" placeholder="Meaning" data-kw="${i}" data-f="definition" oninput="peKwSet(this)" class="w-full order-last ${inp}">
           <label title="Not sure this is the word being said" class="ml-auto flex items-center gap-1 text-[10px] text-amber-300 cursor-pointer"><input type="checkbox" ${k.unsure ? 'checked' : ''} onchange="peKw[${i}].unsure=this.checked">unsure</label>
-          <button type="button" onclick="peKwMove(${i},-1)" title="Move up" class="text-slate-500 hover:text-white text-xs px-0.5"><i class="fa-solid fa-chevron-up"></i></button>
-          <button type="button" onclick="peKwMove(${i},1)" title="Move down" class="text-slate-500 hover:text-white text-xs px-0.5"><i class="fa-solid fa-chevron-down"></i></button>
           <button type="button" onclick="peKwLookup(${i})" id="peKwLook${i}" title="Look up the word in the first box again" class="text-slate-400 hover:text-indigo-300 text-xs px-1"><i class="fa-solid fa-magnifying-glass"></i></button>
           <button type="button" onclick="peKwDel(${i})" title="Remove" class="text-slate-500 hover:text-red-400 text-xs px-1"><i class="fa-solid fa-xmark"></i></button>
         </div>
@@ -8998,7 +9046,14 @@
         </div>`).join('')}
         ${(k.examples || []).length < 3 ? `<button type="button" onclick="peKw[${i}].examples.push({t:'',tr:'',r:''});peKwRender()" class="text-[10px] font-bold text-indigo-400"><i class="fa-solid fa-plus mr-1"></i>Add an example sentence</button>` : ''}
       </div>`;
-      }).join('') || '<div class="text-[10px] text-slate-500">No keywords on this card.</div>';
+    }
+    function peKwRender() {
+      const box = document.getElementById('peKwList');
+      box.innerHTML = peKw.length
+        ? '<div class="text-[10px] text-slate-500 mb-1">Tagged words. Tap one to open its window.</div><div class="flex flex-wrap gap-1.5">' + peKw.map((k, i) => `<button type="button" onclick="openKwModal('e', ${i})" class="px-2.5 py-1 rounded-lg text-xs font-bold border bg-slate-900 border-slate-700 text-indigo-200 hover:bg-slate-800">${escapeHTML(k.word || '(new word)')}</button>`).join('') + '</div>'
+        : '<div class="text-[10px] text-slate-500">No keywords on this card. Highlight a word in the subtitle above and press Tag Selected Text.</div>';
+      try { kwModalRender(); } catch (e) {}
+      try { tagButtonsRefresh(); } catch (e) {}
     }
     function peKwMove(i, d) { const j = i + d; if (j < 0 || j >= peKw.length) return; [peKw[i], peKw[j]] = [peKw[j], peKw[i]]; peKwRender(); }
     async function peKwPickImage(i, input) {
@@ -9035,8 +9090,16 @@
       } catch (e) { showToast("Couldn't look it up (" + (e.message || e) + ')'); }
       peKwRender();
     }
-    function peKwDel(i) { peKw.splice(i, 1); peKwRender(); }
-    function peKwAdd() { peKw.push({ word: '', reading: '', romaji: '', definition: '', image: '', audio: '', examples: [], newImage: '', newAudio: '' }); peKwRender(); }
+    function peKwDel(i) { closeKwModal(); peKw.splice(i, 1); peKwRender(); }
+    function peKwAdd() { peKw.push({ word: '', reading: '', romaji: '', definition: '', image: '', audio: '', examples: [], newImage: '', newAudio: '' }); peKwRender(); openKwModal('e', peKw.length - 1); }
+    function peTagSelected() {
+      const ta = document.getElementById('peSubtitle'), sel = ta.value.substring(ta.selectionStart, ta.selectionEnd).trim();
+      if (!sel) { showToast('Highlight a word in the subtitle first', 2400); return; }
+      const ex = peKw.findIndex(k => (k.word || '').trim() === sel); if (ex >= 0) { openKwModal('e', ex); return; }
+      peKw.push({ word: sel, reading: '', romaji: '', definition: '', image: '', audio: '', examples: [], newImage: '', newAudio: '' });
+      const i = peKw.length - 1; peKwRender(); openKwModal('e', i); peKwLookup(i);
+    }
+    function peEditTag() { const b = document.getElementById('peEditTagBtn'); if (b && b.dataset.ref !== '') openKwModal('e', Number(b.dataset.ref)); }
     function peKwResult() {
       return peKw.filter(k => k.word.trim()).map(k => ({ unsure: !!k.unsure, word: k.word.trim(), reading: k.reading.trim(), romaji: (k.romaji || '').trim(), definition: k.definition.trim(),
         image: k.newImage || '', imageFile: k.newImage ? '' : mediaFileOf(k.image), audio: k.newAudio || '', audioFile: k.newAudio ? '' : mediaFileOf(k.audio),
@@ -9531,7 +9594,29 @@
     }
     function closePostEdit() { document.getElementById('postEditSheet').classList.add('hidden'); try { document.getElementById('ptVideo').pause(); } catch (e) {} }
 
+    function peLineProblem() {
+      const n = (id) => (document.getElementById(id).value || '').split('\n').map(l => l.trim()).filter(Boolean).length;
+      const jp = n('peSubtitle'), tr = n('peTranslation'), rw = document.getElementById('peRomajiWrap');
+      const ro = rw && !rw.classList.contains('hidden') ? n('peRomaji') : 0;
+      let po = 0; try { if (popEdit.on) po = pePopLines().length; } catch (e) {}
+      const counts = [jp, tr].concat(ro ? [ro] : []).concat(po ? [po] : []).filter(x => x > 0);
+      if (!(counts.length > 1 && counts.some(x => x !== counts[0]))) return null;
+      const parts = ['sentences ' + jp]; if (ro) parts.push('reading ' + ro); parts.push('translation ' + tr); if (po) parts.push('naturalized ' + po);
+      return 'Lines do not match: ' + parts.join(' / ') + '. Every box needs the same number of lines before you can save.';
+    }
+    let peLineLegacy = false;   // a card that already had different line counts when it was opened can still be saved as it is
+    (function () {
+      const sh = document.getElementById('postEditSheet'); if (!sh || !window.MutationObserver) return;
+      new MutationObserver(() => { if (!sh.classList.contains('hidden')) { peLineLegacy = false; setTimeout(() => { try { peLineLegacy = !!peLineProblem(); peLineHintUpdate(); } catch (e) {} }, 200); } }).observe(sh, { attributes: true, attributeFilter: ['class'] });
+    })();
+    function peLineHintUpdate() {
+      const h = document.getElementById('peLineHint'); if (!h) return;
+      const p = peLineProblem(); h.textContent = p ? (peLineLegacy ? p.replace(/ before you can save\.$/, '. This card was already like this when you opened it, so you can still save it.') : p) : ''; h.classList.toggle('hidden', !p);
+    }
+    document.addEventListener('input', (e) => { const id = e.target && e.target.id; if (id === 'peSubtitle' || id === 'peTranslation' || id === 'peRomaji' || id === 'pePopInput') peLineHintUpdate(); });
+    document.addEventListener('change', (e) => { if (e.target && e.target.id === 'pePopOn') setTimeout(peLineHintUpdate, 0); });
     async function savePostEdit() {
+      { const lp = peLineLegacy ? null : peLineProblem(); if (lp) { peLineHintUpdate(); showToast(lp, 6000); const h = document.getElementById('peLineHint'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } }
       if (peKind === 'card') return saveCardEdit();
       if (peKind === 'cloud') return saveCloudEdit();
       const post = discoveryPosts.find(p => String(p.id) === String(postEditId));
@@ -10390,8 +10475,8 @@
         if (document.getElementById('appMenu')) { appMenuClose(); return true; }
         const menu = document.querySelector('[id^="feedMenu_"]:not(.hidden)'); if (menu) { menu.classList.add('hidden'); return true; }
         const upd = document.getElementById('appUpdateSheet'); if (upd) { upd.remove(); return true; }
-        for (const id of ['wordModal', 'postDeleteSheet', 'reportSheet', 'awardModal', 'savedNameSheet', 'verifySheet', 'getAddonSheet', 'avatarCropSheet', 'createDeckModal', 'deckPicker', 'ratingSheet', 'postEditSheet', 'handwritingSheet', 'deckGearSheet', 'cpViewer']) {
-          if (isOpen(id)) { if (id === 'getAddonSheet') closeGetAddon(); else if (id === 'wordModal') closeWordModal(); else document.getElementById(id).classList.add('hidden'); return true; }
+        for (const id of ['kwModal', 'wordModal', 'postDeleteSheet', 'reportSheet', 'awardModal', 'savedNameSheet', 'verifySheet', 'getAddonSheet', 'avatarCropSheet', 'createDeckModal', 'deckPicker', 'ratingSheet', 'postEditSheet', 'handwritingSheet', 'deckGearSheet', 'cpViewer']) {
+          if (isOpen(id)) { if (id === 'getAddonSheet') closeGetAddon(); else if (id === 'kwModal') closeKwModal(); else if (id === 'wordModal') closeWordModal(); else document.getElementById(id).classList.add('hidden'); return true; }
         }
         if (isOpen('commentsSheet')) { closeComments(); return true; }
         if (isOpen('settingsSheet')) { closeSettingsSheet(); return true; }
@@ -10434,10 +10519,13 @@
       const textarea = document.getElementById('creatorSubtitleInput');
       const selectedText = textarea.value.substring(textarea.selectionStart, textarea.selectionEnd).trim();
       if (!selectedText) { alert("Highlight text first!"); return; }
+      const dup = taggedKeywords.find(k => k.word === selectedText);
+      if (dup) { openKwModal('c', dup.id); return; }
       const kw = { id: Date.now(), word: selectedText, reading: '', definition: '', meanings: [], examples: [], audio: '', status: 'looking up…' };
       taggedKeywords.push(kw);
       flashTagButton();
       renderTaggedKeywordsList();
+      openKwModal('c', kw.id);
       lookupKeyword(kw);
     }
     // Shows that the click registered: a white ring around the button and "Tagged!" for a moment
@@ -10506,16 +10594,10 @@
       } catch (e) { showToast("Could not read that image"); }
     }
 
-    function renderTaggedKeywordsList() {
-      const container = document.getElementById('taggedWordsList');
-      document.getElementById('taggedCountLabel').textContent = `${taggedKeywords.length} Keywords`;
-      if (taggedKeywords.length === 0) {
-        container.innerHTML = `<div class="text-center py-4 text-slate-500 text-xs border border-dashed border-slate-800 rounded-xl">No keywords tagged.</div>`;
-        return;
-      }
-      container.innerHTML = taggedKeywords.map((kw, i) => `
+    function kwCardHTML(kw, i) {
+      return `
         <div class="glass-card p-3 rounded-xl space-y-2">
-          <div class="flex justify-between text-xs font-bold text-indigo-300"><span>#${i+1} "${escapeHTML(kw.word)}"</span><button onclick="taggedKeywords=taggedKeywords.filter(k=>k.id!==${kw.id});renderTaggedKeywordsList()" class="text-red-400"><i class="fa-solid fa-trash"></i></button></div>
+          <div class="flex justify-between text-xs font-bold text-indigo-300"><span>"${escapeHTML(kw.word)}"</span><button type="button" onclick="kwRemoveCreate(${kw.id})" class="text-red-400 text-[11px] font-bold"><i class="fa-solid fa-trash mr-1"></i>Remove this keyword</button></div>
           ${kw.status ? `<div class="text-[10px] ${kw.status.startsWith('looking') ? 'text-slate-500' : 'text-amber-400'}">${escapeHTML(kw.status)}</div>` : ''}
           <input type="text" value="${escapeHTML(kw.reading || '')}" placeholder="Reading (e.g. たべる)" oninput="{const k=taggedKeywords.find(k=>k.id===${kw.id}); k.reading=this.value; k.readingEdited=true}" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-slate-200">
           <input type="text" value="${escapeHTML(kw.romaji || '')}" placeholder="Romaji (e.g. taberu)" onchange="taggedKeywords.find(k=>k.id===${kw.id}).romaji=this.value" class="w-full bg-slate-900 border border-slate-800 rounded px-2 py-1 text-xs text-slate-200">
@@ -10533,8 +10615,18 @@
             <label class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer"><i class="fa-solid fa-image mr-1"></i>${kw.image ? 'Change image' : 'Add image'}<input type="file" accept="image/*" class="hidden" onchange="pickKeywordImage(${kw.id}, this)"></label>
             ${kw.image ? `<button type="button" onclick="taggedKeywords.find(k=>k.id===${kw.id}).image='';renderTaggedKeywordsList()" class="text-[11px] text-slate-500 underline">Remove</button>` : ''}
           </div>
-        </div>
-      `).join('');
+        </div>`;
+    }
+    function kwRemoveCreate(id) { taggedKeywords = taggedKeywords.filter(k => k.id !== id); closeKwModal(); renderTaggedKeywordsList(); showToast('Keyword removed', 1500); }
+    function renderTaggedKeywordsList() {
+      const container = document.getElementById('taggedWordsList'), n = taggedKeywords.length;
+      document.getElementById('taggedCountLabel').textContent = n + (n === 1 ? ' Keyword Tagged' : ' Keywords Tagged');
+      container.innerHTML = n === 0
+        ? `<div class="text-center py-4 text-slate-500 text-xs border border-dashed border-slate-800 rounded-xl">No keywords tagged yet. Highlight text in Step 2 above and click <b>Tag Selected Text</b>. A window opens where you set the reading, meaning, picture and audio.</div>`
+        : `<div class="text-center py-3 text-slate-400 text-xs border border-dashed border-slate-800 rounded-xl">${n} tagged. They are marked in yellow in your sentence. To change one, highlight that word in Step 2 and press <b class="text-amber-300">Edit tag</b> next to Tag Selected Text.</div>`;
+      try { renderSubBackdrop(visibleSubLines()); } catch (e) {}
+      try { kwModalRender(); } catch (e) {}
+      try { tagButtonsRefresh(); } catch (e) {}
     }
 
     function loadSampleVideo() {
@@ -10747,27 +10839,38 @@
       const bar = document.getElementById('inputToolbar');
       const tools = creatorTools();
       if (!tools) {
-        bar.innerHTML = `<span class="text-[10px] text-slate-500">${escapeHTML(creatorLanguage())} uses your normal keyboard.</span>` + `<button type="button" id="tagSelectedBtn" onclick="tagSelectedText()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-blue-600 border-blue-500 text-white hover:bg-blue-500 active:scale-95 transition"><i class="fa-solid fa-link mr-1"></i><span class="tag-btn-label">Tag Selected Text</span></button>`;
+        bar.innerHTML = `<span class="text-[10px] text-slate-500">${escapeHTML(creatorLanguage())} uses your normal keyboard.</span>` + `<button type="button" id="tagSelectedBtn" onclick="tagSelectedText()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-blue-600 border-blue-500 text-white hover:bg-blue-500 active:scale-95 transition"><i class="fa-solid fa-link mr-1"></i><span class="tag-btn-label">Tag Selected Text</span></button><button type="button" id="editTagBtn" onclick="editTagSelected()" title="Open the tag window for this word" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-amber-500 border-amber-400 text-slate-900 hover:bg-amber-400 active:scale-95 transition"><i class="fa-solid fa-pen mr-1"></i><span class="edit-tag-label">Edit tag</span></button>`;
         return;
       }
       const chip = (mode, label, title) => `<button type="button" data-mode="${mode}" onclick="setKanaMode('${mode}')" title="${escapeHTML(title)}" class="kana-chip px-2.5 py-1 rounded-lg text-[11px] font-bold border">${label}</button>`;
       bar.innerHTML = `<span class="text-[10px] text-slate-500 mr-1">Type ${escapeHTML(tools.label)}:</span>` +
         chip('off', 'A', 'Normal typing (Ctrl+Shift+K switches)') + tools.chips.map(c => chip(c[0], c[1], c[2])).join('') +
-        (tools.hw ? `<button type="button" onclick="openHandwriting()" title="Draw a character" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"><i class="fa-solid fa-pen-nib mr-1"></i>Handwriting</button>` : '') + `<button type="button" id="tagSelectedBtn" onclick="tagSelectedText()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-blue-600 border-blue-500 text-white hover:bg-blue-500 active:scale-95 transition"><i class="fa-solid fa-link mr-1"></i><span class="tag-btn-label">Tag Selected Text</span></button>`;
+        (tools.hw ? `<button type="button" onclick="openHandwriting()" title="Draw a character" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"><i class="fa-solid fa-pen-nib mr-1"></i>Handwriting</button>` : '') + `<button type="button" id="tagSelectedBtn" onclick="tagSelectedText()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-blue-600 border-blue-500 text-white hover:bg-blue-500 active:scale-95 transition"><i class="fa-solid fa-link mr-1"></i><span class="tag-btn-label">Tag Selected Text</span></button><button type="button" id="editTagBtn" onclick="editTagSelected()" title="Open the tag window for this word" class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-amber-500 border-amber-400 text-slate-900 hover:bg-amber-400 active:scale-95 transition"><i class="fa-solid fa-pen mr-1"></i><span class="edit-tag-label">Edit tag</span></button><span id="kanjiSpaceNote" class="text-[10px] text-slate-400 leading-tight" style="flex-basis:100%"><i class="fa-regular fa-keyboard mr-1"></i>While you type, press <b class="text-slate-200">SPACE</b> to cycle through the ${tools.label === 'Japanese' ? 'kanji ' : ''}suggestions. Press ENTER to keep the one shown.</span>`;
     }
 
     // Sentences are matched by line: line 1 of each box is the same sentence
-    function updateLineHint() {
-      const hint = document.getElementById('lineHint'); if (!hint) return;
+    // Every box that has text must have the same number of lines (naturalized lines may be empty, but there must be one per sentence)
+    function lineProblem() {
       const jp = creatorLines('creatorSubtitleInput').length, tr = creatorLines('creatorTranslationInput').length;
       const romajiOn = !document.getElementById('creatorRomajiWrap').classList.contains('hidden');
       const ro = romajiOn ? creatorLines('creatorRomajiInput').length : 0;
-      const counts = [jp, tr].concat(romajiOn && ro ? [ro] : []).filter(n => n > 0);
-      const mismatch = counts.length > 1 && counts.some(n => n !== counts[0]);
-      hint.textContent = mismatch
-        ? 'Lines do not match: ' + (romajiOn ? creatorLanguage() + ' ' + jp + ' / ' + readingLabel(creatorLanguage()).toLowerCase() + ' ' + ro : 'sentences ' + jp) + ' / translation ' + tr + '. Hovering only links sentences when every box has the same number of lines.'
-        : '';
-      hint.classList.toggle('hidden', !mismatch);
+      const pe = document.getElementById('creatorPopOn'), pi = document.getElementById('creatorPopInput');
+      let po = 0; if (pe && pe.checked && pi) { const a = (pi.value || '').split('\n').map(l => l.trim()); while (a.length && !a[a.length - 1]) a.pop(); po = a.length; }
+      const counts = [jp, tr].concat(ro ? [ro] : []).concat(po ? [po] : []).filter(n => n > 0);
+      if (!(counts.length > 1 && counts.some(n => n !== counts[0]))) return null;
+      const parts = ['sentences ' + jp];
+      if (romajiOn && ro) parts.push(readingLabel(creatorLanguage()).toLowerCase() + ' ' + ro);
+      parts.push('translation ' + tr);
+      if (po) parts.push('naturalized ' + po);
+      return { text: 'Lines do not match: ' + parts.join(' / ') + '. Every box needs the same number of lines before you can post.', pop: !!po && po !== jp };
+    }
+    function updateLineHint() {
+      const hint = document.getElementById('lineHint'); if (!hint) return;
+      const p = lineProblem();
+      hint.textContent = p ? p.text : '';
+      hint.classList.toggle('hidden', !p);
+      const h2 = document.getElementById('lineHint2');
+      if (h2) { h2.textContent = p && p.pop ? p.text : ''; h2.classList.toggle('hidden', !(p && p.pop)); }
     }
     function applyRomajiVisibility() {
       const lang = creatorLanguage(), rl = READING_LABELS[lang];
@@ -11293,9 +11396,9 @@
       const colorOf = {};
       vis.forEach(v => { colorOf[v.raw] = v.color; });
       bd.innerHTML = raw.map((l, i) => {
-        if (!l.trim() || !colorOf[i]) return escapeHTML(l);
+        if (!l.trim() || !colorOf[i]) return kwBackdropHTML(l);
         const c = colorOf[i];
-        return `<mark style="color:transparent;background:${c}38;box-shadow:0 0 0 2px ${c}38;border-radius:6px">${escapeHTML(l)}</mark>`;
+        return `<mark style="color:transparent;background:${c}38;box-shadow:0 0 0 2px ${c}38;border-radius:6px">${kwBackdropHTML(l)}</mark>`;
       }).join('\n') + '​';
     }
 
@@ -11920,7 +12023,7 @@
     function popEdOpen() { const e = document.getElementById('popEditor'); return e && !e.classList.contains('hidden'); }
     function popSubsReady(mode) { try { return mode === 'edit' ? (popEdit.on && pePopLines().some(Boolean)) : (popUI.on && creatorLines('creatorPopInput').length > 0 && timingEntries().some(e => e.pop)); } catch (e) { return false; } }
     function openPopEditor(mode, tab) {
-      popMode = mode === 'edit' ? 'edit' : 'create'; popRecording = false; popRecCam = false; popTab = tab ? (tab === 'cam' ? 'cam' : 'subs') : (popSubsReady(popMode) ? 'subs' : 'cam'); popCamPrev = false; popUndo = []; popRedo = []; popKfSel = new Set(); popKfSig = '';
+      popMode = mode === 'edit' ? 'edit' : 'create'; popRecording = false; popRecCam = false; popTab = tab ? (tab === 'cam' ? 'cam' : 'subs') : (popSubsReady(popMode) ? 'subs' : 'cam'); popCamPrev = false; popUndo = []; popRedo = []; popKfView = null; popKfSel = new Set(); popKfSig = '';
       if (popMode === 'edit') {
         const pv = document.getElementById('ptVideo');
         if (!ptDur) { showToast('Wait for the video to load'); return; }
@@ -12049,7 +12152,11 @@
       const w = document.getElementById('popStageWrap'), on = popViewZ < 0.999 || popPan.x || popPan.y;
       w.style.transform = on ? 'translate(' + popPan.x + 'px,' + popPan.y + 'px) scale(' + popViewZ + ')' : ''; w.style.outline = popViewZ < 0.999 ? '1px dashed #64748b' : '';
     }
-    function popStageOuterDown(e) { if (document.getElementById('popStageWrap').contains(e.target) || e.target.closest('.pop-h')) return; popHandDown(e); }
+    function popStageOuterDown(e) {
+      if (document.getElementById('popStageWrap').contains(e.target) || e.target.closest('.pop-h')) return;
+      if (popTab === 'cam' && !e.button && !e.altKey && popOnWindow(e)) { popCamDown(e); return; }   // the part of the window that sticks out of the picture is part of the window
+      popHandDown(e);
+    }
     function popViewReset() { popViewZ = 1; popPan = { x: 0, y: 0 }; document.getElementById('popViewZ').value = 1; popViewApply(); popEdRedraw(); }
     function popHandDown(e) {   // the hand tool: drag anywhere that is not the window or the subtitles to move the preview around
       const x0 = e.clientX, y0 = e.clientY, p0 = { x: popPan.x, y: popPan.y }, w = document.getElementById('popStageWrap'); w.style.cursor = 'grabbing';
@@ -12057,8 +12164,14 @@
       const up = () => { w.style.cursor = 'grab'; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     }
-    function popOnWindow(e) {   // is the pointer on the camera window (camera tab) or on the subtitles (subtitles tab)?
-      if (popTab === 'cam') { if (popCamPrev) return false; const p = popCamNorm(e); if (!p) return false; const v = popEdVideo(), b = camBoxOf(popCamCur, camAsp(v), popCur().camR); return p.x >= b.l && p.x <= b.l + b.w && p.y >= b.t && p.y <= b.t + b.h; }
+    function popOnWindow(e) {   // is the pointer where it should grab the camera window (camera tab)? Anywhere on the picture, or close to the window even when it sticks out of the picture.
+      if (popTab === 'cam') {
+        if (popCamPrev) return false;
+        const bx = document.getElementById('popCamBox'), q = bx && bx.getBoundingClientRect(), pad = 24;
+        if (q && q.width > 0 && e.clientX >= q.left - pad && e.clientX <= q.right + pad && e.clientY >= q.top - pad && e.clientY <= q.bottom + pad) return true;
+        const w = document.getElementById('popStageWrap').getBoundingClientRect();
+        return e.clientX >= w.left && e.clientX <= w.right && e.clientY >= w.top && e.clientY <= w.bottom;
+      }
       return false;   // subtitles: their own frame (popSubBox) catches the pointer
     }
     function popStageHover(e) { if (e.buttons) return; document.getElementById('popStageWrap').style.cursor = popOnWindow(e) ? 'move' : 'grab'; }
@@ -12081,13 +12194,20 @@
     function popCamHandleDown(e) {   // the corner handles of the camera box: drag to make the box bigger or smaller
       e.stopPropagation(); e.preventDefault(); if (popCamPrev) return;
       popUndoPush();
-      const mv = (ev) => {
-        const p = popCamNorm(ev); if (!p) return; const S = popCur(), b1 = camBoxOf({ x: popCamCur.x, y: popCamCur.y, z: 1 }, camAsp(popEdVideo()), S.camR);
-        const s = Math.max(Math.abs(p.x - popCamCur.x) / (b1.w / 2), Math.abs(p.y - popCamCur.y) / (b1.h / 2), 0.05);
-        popCamSetZoom(1 / s);
-      };
+      const S = popCur(), v = popEdVideo(), b1 = camBoxOf({ x: popCamCur.x, y: popCamCur.y, z: 1 }, camAsp(v), S.camR);
+      const raw = (p) => Math.max(Math.abs(p.x - popCamCur.x) / (b1.w / 2), Math.abs(p.y - popCamCur.y) / (b1.h / 2), 0.05);
+      const p0 = popCamNorm(e), k0 = p0 ? (1 / Math.max(0.05, popCamCur.z)) / raw(p0) : 1;   // where you grabbed it, relative to the real corner
+      const mv = (ev) => { const p = popCamNorm(ev); if (!p) return; popCamSetZoom(1 / Math.max(0.05, raw(p) * k0)); };
       const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    function popCamHandlesFit(box) {   // grab areas: 34px, but never more than a third of a small window
+      const m = Math.min(box.offsetWidth, box.offsetHeight), hs = Math.round(Math.max(18, Math.min(34, m / 3))), o = -Math.round(hs / 2) - 1;
+      box.querySelectorAll('.pop-h').forEach(h => {
+        const c = +h.dataset.c; h.style.width = h.style.height = hs + 'px';
+        h.style.left = (c % 2 === 0) ? o + 'px' : 'auto'; h.style.right = (c % 2 === 1) ? o + 'px' : 'auto';
+        h.style.top = (c < 2) ? o + 'px' : 'auto'; h.style.bottom = (c >= 2) ? o + 'px' : 'auto';
+      });
     }
     function popRatioPaint() {
       const el = document.getElementById('popRatioChips'); if (!el) return; const cur = popCur().camR || 0;
@@ -12109,8 +12229,8 @@
       if (!popRecording) { popCamCur.x = popCamTarget.x; popCamCur.y = popCamTarget.y; popCamAutoKey(); popEdRedraw(); }
     }
     function popCamDown(e) {
-      if (popCamPrev) return; if (!popOnWindow(e)) { popHandDown(e); return; }
-      popUndoPush(); const p0 = popCamNorm(e), c0 = { x: popCamTarget.x, y: popCamTarget.y };
+      if (popCamPrev) return; if (e.button === 1 || e.altKey || !popOnWindow(e)) { popHandDown(e); return; }
+      e.preventDefault(); popUndoPush(); const p0 = popCamNorm(e), c0 = { x: popCamTarget.x, y: popCamTarget.y };
       const mv = ev => { const p = popCamNorm(ev); if (p && p0) popCamMoveTo(c0.x + p.x - p0.x, c0.y + p.y - p0.y); }, up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
       window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
     }
@@ -12184,38 +12304,118 @@
     function popKfSetArr(a) { const S = popCur(); if (popTab === 'cam') S.cam = a; else S.keys = a; }
     function popKfKeys() { const S = popCur(); return popTab === 'cam' ? S.cam.filter(k => k.k) : S.keys.filter(k => !k.pend); }
     function popKfPicked() { const all = popKfKeys(); return all.filter(k => popKfSel.has(k)); }
-    function popKfLayout() {
-      const sl = document.getElementById('popScrub'), tr = document.getElementById('popKfTrack'), wrap = document.getElementById('popKfWrap');
-      const a = sl.getBoundingClientRect(), w = wrap.getBoundingClientRect(), pad = parseFloat(getComputedStyle(wrap).paddingLeft) || 0;
-      tr.style.marginLeft = Math.max(0, a.left - w.left - pad) + 'px'; tr.style.width = Math.max(40, a.width) + 'px'; return Math.max(40, a.width);
+    // The timeline works on a window of time (popKfView) that can be zoomed and scrolled, like the timeline in Premiere.
+    let popKfView = null, popKfNoFollow = 0;
+    function popKfFull() { const c = popCtx(); return { s: c.start, e: Math.max(c.start + 0.1, c.end) }; }
+    function popKfMinSpan(F) { return Math.max(0.25, (F.e - F.s) / 200); }
+    function popKfRange() {
+      const F = popKfFull(); if (!popKfView || popKfView.k !== F.s + '|' + F.e) popKfView = { s: F.s, e: F.e, k: F.s + '|' + F.e };
+      return popKfView;
     }
-    function popKfPos(t, c, W) { return 8 + (t - c.start) / Math.max(0.01, c.end - c.start) * (W - 16); }
-    function popKfTime(clientX, c) { const r = document.getElementById('popKfTrack').getBoundingClientRect(); const f = (clientX - r.left - 8) / Math.max(1, r.width - 16); return Math.round(Math.min(c.end, Math.max(c.start, c.start + f * (c.end - c.start))) * 100) / 100; }
+    function popKfSetView(s0, e0) {
+      const F = popKfFull(), V = popKfRange(), full = F.e - F.s, min = popKfMinSpan(F);
+      let span = Math.min(full, Math.max(min, e0 - s0)), s1 = s0;
+      if (s1 < F.s) s1 = F.s; if (s1 + span > F.e) s1 = F.e - span;
+      V.s = s1; V.e = s1 + span; popKfSig = ''; popKfRender();
+    }
+    function popKfZoomBy(f, centerT) {   // f 2 = twice as close. Zooms around the playhead (or the given moment), like Premiere
+      const V = popKfRange(), v = popEdVideo(), t = centerT != null ? centerT : v.currentTime, span = V.e - V.s, ns = span / f;
+      const frac = Math.min(1, Math.max(0, (t - V.s) / span));
+      popKfNoFollow = Date.now() + 1500; popKfSetView(t - frac * ns, t + (1 - frac) * ns);
+    }
+    function popKfFit() { const F = popKfFull(); popKfNoFollow = Date.now() + 800; popKfSetView(F.s, F.e); }
+    function popKfZoomSlider(val) {
+      const F = popKfFull(), V = popKfRange(), full = F.e - F.s, maxZ = full / popKfMinSpan(F), z = Math.pow(maxZ, Math.max(0, Math.min(100, +val)) / 100), span = full / z;
+      const t = popEdVideo().currentTime, frac = Math.min(1, Math.max(0, (t - V.s) / Math.max(0.001, V.e - V.s)));
+      popKfNoFollow = Date.now() + 1500; popKfSetView(t - frac * span, t + (1 - frac) * span);
+    }
+    function popKfPan(dt) { const V = popKfRange(); popKfNoFollow = Date.now() + 1500; popKfSetView(V.s + dt, V.e + dt); }
+    function popKfLayout() {
+      const tr = document.getElementById('popKfTrack'); return Math.max(40, tr.clientWidth || 300);
+    }
+    function popKfPos(t, c, W) { const V = popKfRange(); return 8 + (t - V.s) / Math.max(0.001, V.e - V.s) * (W - 16); }
+    function popKfTime(clientX, c) { const V = popKfRange(), r = document.getElementById('popKfTrack').getBoundingClientRect(); const f = (clientX - r.left - 8) / Math.max(1, r.width - 16); return Math.round(Math.min(c.end, Math.max(c.start, V.s + f * (V.e - V.s))) * 100) / 100; }
+    function popKfTick(t, step) { const m = Math.floor(t / 60), sec = t - m * 60; return m + ':' + (step < 1 ? sec.toFixed(step < 0.1 ? 2 : 1).padStart(step < 0.1 ? 5 : 4, '0') : String(Math.round(sec)).padStart(2, '0')); }
+    function popKfRuler(W, V) {   // time marks that thin out or fill in as you zoom
+      const rl = document.getElementById('popKfRuler'); if (!rl) return; rl.innerHTML = '';
+      const pps = (W - 16) / Math.max(0.001, V.e - V.s), steps = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
+      let step = steps[steps.length - 1]; for (const st of steps) { if (st * pps >= 64) { step = st; break; } }
+      const minor = step / (step === 0.05 || step === 0.5 || step === 5 || step === 15 || step === 300 ? 5 : (step === 2 || step === 10 || step === 30 || step === 120 || step === 600 ? 4 : 5));
+      const t0 = Math.floor(V.s / minor) * minor; let html = '';
+      for (let t = t0; t <= V.e + minor; t += minor) {
+        const x = 8 + (t - V.s) * pps, major = Math.abs(t / step - Math.round(t / step)) < 0.001;
+        if (x < -40 || x > W + 40) continue;
+        html += '<div style="position:absolute;bottom:0;left:' + x.toFixed(1) + 'px;width:1px;height:' + (major ? 10 : 5) + 'px;background:' + (major ? '#94a3b8' : '#475569') + '"></div>';
+        if (major) html += '<div style="position:absolute;top:1px;left:' + (x + 3).toFixed(1) + 'px;font-size:9px;line-height:10px;color:#94a3b8;white-space:nowrap;pointer-events:none">' + popKfTick(Math.max(0, t), step) + '</div>';
+      }
+      rl.innerHTML = html + '<div class="kf-headr" style="position:absolute;top:0;bottom:0;width:0;pointer-events:none"><i style="position:absolute;left:-5px;top:0;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid #f43f5e"></i><b style="position:absolute;left:-1px;top:8px;bottom:0;width:2px;background:#f43f5e"></b></div>';
+    }
+    function popKfNavPaint(V) {
+      const F = popKfFull(), th = document.getElementById('popKfThumb'), full = Math.max(0.001, F.e - F.s); if (!th) return;
+      th.style.left = ((V.s - F.s) / full * 100) + '%'; th.style.width = ((V.e - V.s) / full * 100) + '%';
+      const z = document.getElementById('popKfZoomR'); if (z && document.activeElement !== z) { const maxZ = full / popKfMinSpan(F), cur = full / Math.max(0.001, V.e - V.s); z.value = maxZ > 1.0001 ? Math.round(Math.log(cur) / Math.log(maxZ) * 100) : 0; }
+    }
     function popKfRender() {
       const S = popCur(), tr = document.getElementById('popKfTrack'), c = popCtx(), v = popEdVideo(); if (!tr) return;
       const W = popKfLayout(), keys = popKfKeys(); [...popKfSel].forEach(k => { if (!keys.includes(k)) popKfSel.delete(k); });
+      let V = popKfRange();
+      { const F = popKfFull(), span = V.e - V.s, zoomed = span < (F.e - F.s) - 0.001, t = v.currentTime;   // when zoomed in, the timeline follows the playhead
+        if (zoomed && Date.now() > popKfNoFollow && !popKfDragging && (t > V.e - span * 0.02 || t < V.s)) { const ns = t > V.e - span * 0.02 ? t - span * 0.12 : t - span * 0.88; V.s = Math.min(F.e - span, Math.max(F.s, ns)); V.e = V.s + span; popKfSig = ''; } }
       const all = c.all ? c.all() : [], colourOf = e => S.lc[e.idx] || POP_SPK[(e.idx || 0) % POP_SPK.length];
-      const sig = [popTab, W | 0, c.start, c.end, [...popKfSel].map(k => k.t).join('/'), popKfArr().map(k => k.t + (k.k ? 'k' : '') + (k.h ? 'h' : '')).join(','), all.map(e => e.start + '-' + e.end + colourOf(e) + (e.pop ? 1 : 0)).join(',')].join('|');
+      const sig = [popTab, W | 0, V.s.toFixed(3), V.e.toFixed(3), c.start, c.end, [...popKfSel].map(k => k.t).join('/'), popKfArr().map(k => k.t + (k.k ? 'k' : '') + (k.h ? 'h' : '')).join(','), all.map(e => e.start + '-' + e.end + colourOf(e) + (e.pop ? 1 : 0)).join(',')].join('|');
       if (sig !== popKfSig) {
         popKfSig = sig; tr.innerHTML = '';
+        const ln = document.getElementById('popKfLaneName'); if (ln) ln.textContent = popTab === 'cam' ? 'Camera' : 'Subtitles';
+        const lane = document.createElement('div'); lane.style.cssText = 'position:absolute;left:0;right:0;top:24px;bottom:0;background:rgba(99,102,241,.07);border-top:1px solid #1e293b;pointer-events:none'; tr.appendChild(lane);
         all.forEach(e => {   // one coloured section per line of dialogue
           const d = document.createElement('div'), l = popKfPos(Math.max(c.start, e.start), c, W), r = popKfPos(Math.min(c.end, e.end), c, W);
-          d.style.cssText = 'position:absolute;top:3px;height:9px;border-radius:3px;pointer-events:none;opacity:' + (e.pop ? '.9' : '.3') + ';background:' + colourOf(e) + ';left:' + l + 'px;width:' + Math.max(3, r - l - 1) + 'px'; d.title = e.pop || e.text || ''; tr.appendChild(d);
+          if (r < -4 || l > W + 4) return;
+          d.style.cssText = 'position:absolute;top:5px;height:14px;border-radius:4px;pointer-events:none;overflow:hidden;font-size:9px;line-height:14px;color:#0f172a;font-weight:700;padding:0 3px;white-space:nowrap;opacity:' + (e.pop ? '.95' : '.35') + ';background:' + colourOf(e) + ';left:' + l + 'px;width:' + Math.max(3, r - l - 1) + 'px'; d.textContent = (r - l) > 40 ? (e.pop || e.text || '') : ''; d.title = e.pop || e.text || ''; tr.appendChild(d);
         });
         if (popTab === 'cam') {
           const bars = []; let run = null;
           S.cam.filter(k => !k.k).forEach(k => { if (run && k.t - run.e <= 0.35) run.e = k.t; else { if (run) bars.push(run); run = { s: k.t, e: k.t }; } }); if (run) bars.push(run);
-          bars.forEach(b => { const d = document.createElement('div'), l = popKfPos(b.s, c, W), r = popKfPos(b.e, c, W); d.style.cssText = 'position:absolute;bottom:3px;height:4px;border-radius:2px;background:#64748b;opacity:.8;pointer-events:none;left:' + l + 'px;width:' + Math.max(3, r - l) + 'px'; tr.appendChild(d); });
+          bars.forEach(b => { const d = document.createElement('div'), l = popKfPos(b.s, c, W), r = popKfPos(b.e, c, W); d.style.cssText = 'position:absolute;bottom:4px;height:5px;border-radius:2px;background:#64748b;opacity:.85;pointer-events:none;left:' + l + 'px;width:' + Math.max(3, r - l) + 'px'; d.title = 'Recorded camera movement'; tr.appendChild(d); });
         }
-        const head = document.createElement('div'); head.className = 'kf-head'; head.style.cssText = 'position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(255,255,255,.7);pointer-events:none'; tr.appendChild(head);
+        const head = document.createElement('div'); head.className = 'kf-head'; head.style.cssText = 'position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#f43f5e;pointer-events:none;z-index:4'; tr.appendChild(head);
         keys.forEach(k => {
           const d = document.createElement('div'), on = popKfSel.has(k);
-          d.className = 'kf-dia'; d.style.cssText = 'position:absolute;top:66%;width:12px;height:12px;margin:-6px 0 0 -6px;transform:rotate(45deg);border-radius:2px;cursor:grab;border:1px solid #fff;background:' + (on ? '#f43f5e' : (k.h ? '#64748b' : '#818cf8')) + ';left:' + popKfPos(k.t, c, W) + 'px';
+          d.className = 'kf-dia'; d.style.cssText = 'position:absolute;top:' + (popTab === 'cam' ? '34px' : '36px') + ';width:13px;height:13px;margin:-6px 0 0 -6px;transform:rotate(45deg);border-radius:2px;cursor:grab;border:1px solid #fff;z-index:3;background:' + (on ? '#f43f5e' : (k.h ? '#64748b' : '#818cf8')) + ';left:' + popKfPos(k.t, c, W) + 'px';
           d.title = (k.h ? 'No subtitles from ' : 'Keyframe at ') + fmtTime(k.t); d.addEventListener('pointerdown', (e) => popKfDown(e, k)); tr.appendChild(d);
         });
+        popKfRuler(W, V); popKfNavPaint(V);
       }
-      const h = tr.querySelector('.kf-head'); if (h) h.style.left = popKfPos(v.currentTime, c, W) + 'px';
+      const x = popKfPos(v.currentTime, c, W), h = tr.querySelector('.kf-head'); if (h) h.style.left = x + 'px';
+      const hr = document.querySelector('#popKfRuler .kf-headr'); if (hr) hr.style.left = x + 'px';
     }
+    let popKfDragging = false;
+    function popKfRulerDown(e) {   // press on the time marks and drag: the video follows
+      if (e.button) return; e.preventDefault(); if (popRecording) popStopRec(); popKfDragging = true;
+      const c = popCtx(), go = (ev) => { const t = popKfTime(ev.clientX, c); popScrubTo(t); document.getElementById('popScrub').value = t; popEdRedraw(); };
+      go(e);
+      const up = () => { popKfDragging = false; window.removeEventListener('pointermove', go); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+      window.addEventListener('pointermove', go); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    }
+    (function () {   // wheel: Ctrl / Alt + wheel zooms around the pointer, plain wheel scrolls sideways when zoomed in
+      document.addEventListener('wheel', (e) => {
+        const a = e.target && e.target.closest && e.target.closest('#popKfArea'); if (!a || !popEdOpen()) return;
+        const F = popKfFull(), V = popKfRange(), zoomed = (V.e - V.s) < (F.e - F.s) - 0.001;
+        if (e.ctrlKey || e.altKey || e.metaKey) {
+          e.preventDefault(); const r = document.getElementById('popKfTrack').getBoundingClientRect(), f = (e.clientX - r.left - 8) / Math.max(1, r.width - 16), t = V.s + Math.min(1, Math.max(0, f)) * (V.e - V.s);
+          popKfZoomBy(Math.pow(1.35, e.deltaY < 0 ? 1 : -1) * (Math.abs(e.deltaY) > 60 ? 1.15 : 1), t);
+        } else if (zoomed) { e.preventDefault(); const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY); popKfPan(d / Math.max(1, a.clientWidth) * (V.e - V.s) * 1.2); }
+      }, { passive: false });
+      document.addEventListener('pointerdown', (e) => {   // the scroll bar underneath: drag it to scroll, drag its ends to zoom, click beside it to jump
+        const nav = e.target && e.target.closest && e.target.closest('#popKfNav'); if (!nav || e.button) return; e.preventDefault();
+        const F = popKfFull(), V = popKfRange(), r = nav.getBoundingClientRect(), full = F.e - F.s, perPx = full / Math.max(1, r.width), x0 = e.clientX, v0 = { s: V.s, e: V.e }, end = e.target.dataset && e.target.dataset.e;
+        popKfNoFollow = Date.now() + 5000;
+        const onThumb = !!e.target.closest('#popKfThumb');
+        if (!onThumb) { const t = F.s + (e.clientX - r.left) * perPx, span = v0.e - v0.s; popKfSetView(t - span / 2, t + span / 2); return; }
+        const mv = (ev) => { const d = (ev.clientX - x0) * perPx; if (end === 'l') popKfSetView(Math.min(v0.e - popKfMinSpan(F), v0.s + d), v0.e); else if (end === 'r') popKfSetView(v0.s, Math.max(v0.s + popKfMinSpan(F), v0.e + d)); else popKfSetView(v0.s + d, v0.e + d); };
+        const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+      }, true);
+    })();
     function popKfTrackDown(e) {   // empty space: a click moves the slider, a drag draws a lasso around keyframes
       const tr = document.getElementById('popKfTrack'); if (e.target !== tr) return;
       const r0 = tr.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, add = e.shiftKey || e.ctrlKey || e.metaKey, c = popCtx(); let box = null, moved = false;
@@ -12243,6 +12443,7 @@
       popKfSig = ''; const c = popCtx(), orig = group.map(k => k.t), t0 = popKfTime(e.clientX, c); let moved = false;
       const lo = Math.min(...orig), hi = Math.max(...orig);
       const mv = (ev) => {
+        { const tr0 = document.getElementById('popKfTrack').getBoundingClientRect(), V0 = popKfRange(), sp = V0.e - V0.s, F0 = popKfFull(); if (sp < (F0.e - F0.s) - 0.001) { popKfNoFollow = Date.now() + 1500; if (ev.clientX > tr0.right - 12) popKfSetView(V0.s + sp * 0.03, V0.e + sp * 0.03); else if (ev.clientX < tr0.left + 12) popKfSetView(V0.s - sp * 0.03, V0.e - sp * 0.03); } }
         let dt = popKfTime(ev.clientX, c) - t0; if (!moved && Math.abs(ev.clientX - e.clientX) < 4) return;
         if (!ev.shiftKey) { const i0 = group.indexOf(key), base = i0 >= 0 ? orig[i0] : orig[0]; dt += popSnapTime(base + dt) - (base + dt); }
         if (!pushed) { popUndoPush(); pushed = true; }
@@ -12294,12 +12495,15 @@
       else if (mod && e.code === 'KeyX') { e.preventDefault(); popKfCut(); }
       else if (mod && e.code === 'KeyV') { e.preventDefault(); popKfPaste(); }
       else if (mod && e.code === 'KeyA') { e.preventDefault(); popKfSel = new Set(popKfKeys()); popKfSig = ''; popEdRedraw(); }
+      else if (!mod && (e.code === 'Equal' || e.code === 'NumpadAdd')) { e.preventDefault(); popKfZoomBy(1.6); }
+      else if (!mod && (e.code === 'Minus' || e.code === 'NumpadSubtract')) { e.preventDefault(); popKfZoomBy(1 / 1.6); }
+      else if (!mod && e.code === 'Backslash') { e.preventDefault(); popKfFit(); }
     }, true);
     function popClearCam() { popUndoPush(); popCur().cam = []; popTouch(); popStopRec(); popCamCur = { x: .5, y: .5, z: 1 }; popCamTarget = Object.assign({}, popCamCur); document.getElementById('popCamZoom').value = 1; popRecPaint(); popEdRedraw(); }
     function popCamDraw(v, t) {
       const S = popCur(), box = document.getElementById('popCamBox'), showRect = popTab === 'cam' && !popCamPrev;
       box.style.display = showRect ? 'block' : 'none'; document.getElementById('popLayer').style.overflow = showRect ? 'visible' : '';
-      if (showRect) { const b = camBoxOf(popCamCur, camAsp(v), S.camR); { const rr = popVideoRect(v) || { l: 0, t: 0, w: 1, h: 1 }; box.style.left = (rr.l + b.l * rr.w) + 'px'; box.style.top = (rr.t + b.t * rr.h) + 'px'; box.style.width = (b.w * rr.w) + 'px'; box.style.height = (b.h * rr.h) + 'px'; } const z = document.getElementById('popCamZoom'); if (document.activeElement !== z) z.value = popCamCur.z; }
+      if (showRect) { const b = camBoxOf(popCamCur, camAsp(v), S.camR); { const rr = popVideoRect(v) || { l: 0, t: 0, w: 1, h: 1 }; box.style.left = (rr.l + b.l * rr.w) + 'px'; box.style.top = (rr.t + b.t * rr.h) + 'px'; box.style.width = (b.w * rr.w) + 'px'; box.style.height = (b.h * rr.h) + 'px'; popCamHandlesFit(box); } const z = document.getElementById('popCamZoom'); if (document.activeElement !== z) z.value = popCamCur.z; }
       v._camR = S.camR || 0; camApplyView(v, showRect ? null : (S.cam.length ? camView(S.cam, t) : null)); popKfRender();
     }
     function popClickDot(x, y) {
@@ -13533,6 +13737,7 @@
       if (!ratingInput) { showToast("Choose a content rating first"); return; }
       const rating = ratingInput.value;
       if (!subtitles) { alert("Enter a target sentence!"); return; }
+      { const lp = lineProblem(); if (lp) { updateLineHint(); showToast(lp.text, 6000); const h = document.getElementById(lp.pop ? 'lineHint2' : 'lineHint'); if (h && h.scrollIntoView) h.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; } }
       if (!deckName) { alert(window.WEB_MODE ? "Please choose or create a deck first!" : "Please choose or create an Anki deck first!"); return; }
       if (fileInput.files.length === 0 && !urlInput) { alert("Please choose a video file first!"); return; }
       if (forceCloud && (!currentUser || fileInput.files.length === 0)) { alert(currentUser ? "Choose a video file: cards in an AnkiTok deck need one" : "Log in to save to an AnkiTok deck"); return; }
@@ -14338,7 +14543,7 @@
     document.addEventListener('click', function (e) {
       if (!window.isGuest) return;
       const t = e.target; if (!t || !t.closest) return;
-      if (t.closest('#guestSheet,#guestBar,#authOverlay,#getAddonSheet,#toastContainer,[data-guest-ok],#htForYou,#navFeedBtn,video')) return;
+      if (t.closest('#guestSheet,#guestBar,#authOverlay,#getAddonSheet,#toastContainer,#kwModal,[data-guest-ok],#htForYou,#navFeedBtn,video')) return;
       const hit = t.closest('button,a,input,textarea,select,label,[onclick],[role="button"]');
       if (!hit) return;
       e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
@@ -14499,5 +14704,240 @@
     };
   })();
   </script>
-  </body>
+  <style>.t-handle.tl-sel,.pt-handle.tl-sel{box-shadow:0 0 0 3px #fff,0 0 0 5px #ec4899!important;transform:scale(1.12)}</style>
+
+<script>
+/* Timing bars (Create and Edit card): undo / redo, and lasso several numbers to move them as one. */
+(function () {
+  var MIN = 0.02;
+  var cfgs = {
+    create: {
+      barSel: '#timingBar', trackSel: '#timingTrack', cls: 't-handle',
+      n: function () { return (typeof timingBarVis !== 'undefined' ? timingBarVis.length : 0); },
+      lo: function () { return trim.start; }, hi: function () { return trim.end; },
+      get: function () { var n = this.n(), a = []; for (var i = 0; i < n; i++) a.push(timingLines[i] != null ? timingLines[i] : trim.start); return a; },
+      put: function (arr) { for (var i = 0; i < arr.length; i++) timingLines[i] = Math.round(arr[i] * 100) / 100; positionTimingHandles(); try { previewCaptionUpdate(); } catch (e) {} },
+      seek: function (t) { try { seekBoth(t); } catch (e) {} },
+      block: function () { return document.getElementById('timingBlock'); }
+    },
+    edit: {
+      barSel: '#ptBar', trackSel: '#ptTrack', cls: 'pt-handle',
+      n: function () { return ptLines().length; },
+      lo: function () { return 0; }, hi: function () { return ptDur; },
+      get: function () { var n = this.n(), a = []; for (var i = 0; i < n; i++) a.push(ptStarts[i] != null ? ptStarts[i] : 0); return a; },
+      put: function (arr) {
+        for (var i = 0; i < arr.length; i++) ptStarts[i] = Math.round(arr[i] * 100) / 100;
+        var last = arr.length - 1; if (last >= 0 && ptStarts[last] + 0.1 > ptEnd) ptEnd = Math.min(ptDur, ptStarts[last] + 0.5);
+        ptTouched = true; ptRemoved = false; ptPosition(); try { ptTick(); } catch (e) {}
+      },
+      seek: function (t) { var v = document.getElementById('ptVideo'); if (v && v.readyState > 0) { try { v.currentTime = t; } catch (e) {} } },
+      block: function () { var b = document.getElementById('ptBar'); return b && b.closest('[data-pe="card"]'); }
+    }
+  };
+  Object.keys(cfgs).forEach(function (k) { var c = cfgs[k]; c.key = k; c.sel = new Set(); c.undo = []; c.redo = []; c.lastKey = 0; });
+  var armed = null;
+
+  function same(a, b) { if (a.length !== b.length) return false; for (var i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 0.0001) return false; return true; }
+  function pushUndo(c, snap) { c.undo.push(snap || c.get()); if (c.undo.length > 80) c.undo.shift(); c.redo = []; paintBtns(c); }
+  function paintBtns(c) {
+    var b = c.block(); if (!b) return;
+    b.querySelectorAll('.tl-ub').forEach(function (x) { x.style.opacity = c.undo.length ? '1' : '.4'; });
+    b.querySelectorAll('.tl-rb').forEach(function (x) { x.style.opacity = c.redo.length ? '1' : '.4'; });
+  }
+  function paintSel(c) {
+    var bar = document.querySelector(c.barSel); if (!bar) return;
+    var n = c.n(); c.sel.forEach(function (i) { if (i >= n) c.sel.delete(i); });
+    bar.querySelectorAll('.' + c.cls).forEach(function (h) { h.classList.toggle('tl-sel', c.sel.has(+h.dataset.i)); });
+  }
+  window.tlUndo = function (k) {
+    var c = cfgs[k]; if (!c.undo.length) { showToast('Nothing to undo', 1400); return; }
+    var prev = c.undo.pop(), cur = c.get();
+    if (prev.length !== cur.length) { c.undo = []; paintBtns(c); showToast('The lines changed, so the older timings cannot be restored', 2600); return; }
+    c.redo.push(cur); c.put(prev); paintSel(c); paintBtns(c);
+  };
+  window.tlRedo = function (k) {
+    var c = cfgs[k]; if (!c.redo.length) { showToast('Nothing to redo', 1400); return; }
+    var nx = c.redo.pop(), cur = c.get();
+    if (nx.length !== cur.length) { c.redo = []; paintBtns(c); return; }
+    c.undo.push(cur); c.put(nx); paintSel(c); paintBtns(c);
+  };
+
+  // moving a whole selection: the picked numbers keep their distances; numbers in their way are pushed along
+  function groupApply(c, orig, sel, dt) {
+    var n = orig.length, lo = c.lo(), hi = c.hi(), arr = orig.slice();
+    var floorOf = function (j) { return lo + MIN * j; }, ceilOf = function (j) { return hi - MIN - MIN * (n - 1 - j); };
+    var dmin = -Infinity, dmax = Infinity;
+    sel.forEach(function (j) { dmin = Math.max(dmin, floorOf(j) - orig[j]); dmax = Math.min(dmax, ceilOf(j) - orig[j]); });
+    dt = Math.min(dmax, Math.max(dmin, dt));
+    sel.forEach(function (j) { arr[j] = orig[j] + dt; });
+    var fwd = function () { for (var j = 1; j < n; j++) if (arr[j] < arr[j - 1] + MIN) arr[j] = arr[j - 1] + MIN; };
+    var bwd = function () { for (var j = n - 2; j >= 0; j--) if (arr[j] > arr[j + 1] - MIN) arr[j] = arr[j + 1] - MIN; };
+    if (dt >= 0) { fwd(); bwd(); } else { bwd(); fwd(); }
+    return arr;
+  }
+  function startGroup(c, e, idx) {
+    var track = document.querySelector(c.trackSel), r = track.getBoundingClientRect(), orig = c.get(), sel = Array.from(c.sel).sort(function (a, b) { return a - b; });
+    var x0 = e.clientX, snap = orig.slice(), moved = false;
+    var mv = function (ev) {
+      if (!moved && Math.abs(ev.clientX - x0) < 3) return;
+      if (!moved) { moved = true; pushUndo(c, snap); }
+      var dt = (ev.clientX - x0) / Math.max(1, r.width) * (c.hi() - c.lo());
+      var arr = groupApply(c, orig, sel, dt); c.put(arr); c.seek(arr[idx]);
+    };
+    var up = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  }
+  function startLasso(c, e) {
+    var bar = document.querySelector(c.barSel), br = bar.getBoundingClientRect(), x0 = e.clientX, moved = false, box = null, add = e.shiftKey || e.ctrlKey || e.metaKey;
+    var mv = function (ev) {
+      if (!moved && Math.abs(ev.clientX - x0) < 4) return; moved = true;
+      if (!box) { box = document.createElement('div'); box.style.cssText = 'position:absolute;top:2px;bottom:2px;border:1px dashed #f472b6;background:rgba(244,114,182,.16);border-radius:6px;pointer-events:none;z-index:30'; bar.appendChild(box); }
+      var l = Math.max(br.left, Math.min(x0, ev.clientX)), rr = Math.min(br.right, Math.max(x0, ev.clientX));
+      box.style.left = (l - br.left) + 'px'; box.style.width = Math.max(0, rr - l) + 'px';
+    };
+    var up = function (ev) {
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      if (box) box.remove();
+      if (!moved) {   // a plain click on the bar: deselect, and move the video there
+        c.sel = add ? c.sel : new Set(); paintSel(c);
+        var tr = document.querySelector(c.trackSel).getBoundingClientRect(); var f = Math.min(1, Math.max(0, (x0 - tr.left) / Math.max(1, tr.width)));
+        c.seek(c.lo() + f * (c.hi() - c.lo())); return;
+      }
+      var L = Math.min(x0, ev.clientX), R = Math.max(x0, ev.clientX), picked = [];
+      bar.querySelectorAll('.' + c.cls).forEach(function (h) { var q = h.getBoundingClientRect(), mid = q.left + q.width / 2; if (mid >= L && mid <= R) picked.push(+h.dataset.i); });
+      c.sel = add ? new Set(Array.from(c.sel).concat(picked)) : new Set(picked); paintSel(c);
+      if (picked.length) showToast(picked.length + ' number' + (picked.length === 1 ? '' : 's') + ' selected. Drag one of them to move them all.', 2200);
+    };
+    window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var c = null; Object.keys(cfgs).forEach(function (k) { var b = cfgs[k].block(); if (b && b.contains(t)) armed = cfgs[k]; });
+    if (armed && !armed.block().contains(t)) armed = null;
+    Object.keys(cfgs).forEach(function (k) { if (t.closest(cfgs[k].barSel)) c = cfgs[k]; });
+    if (!c) { Object.keys(cfgs).forEach(function (k) { if (cfgs[k] !== armed && cfgs[k].sel.size) { cfgs[k].sel = new Set(); paintSel(cfgs[k]); } }); return; }
+    if (e.button) return;
+    var h = t.closest('.' + c.cls);
+    if (h) {
+      var bar = document.querySelector(c.barSel), best = h, bd = Infinity;   // overlapping pins: the one nearest the pointer
+      bar.querySelectorAll('.' + c.cls).forEach(function (el) { var q = el.getBoundingClientRect(), d = Math.abs(q.left + q.width / 2 - e.clientX); if (d < bd - 0.5 || (Math.abs(d - bd) <= 0.5 && el === h)) { bd = d; best = el; } });
+      var i = +best.dataset.i;
+      if (e.shiftKey || e.ctrlKey || e.metaKey) { e.preventDefault(); e.stopPropagation(); if (c.sel.has(i)) c.sel.delete(i); else c.sel.add(i); paintSel(c); return; }
+      if (c.sel.size > 1 && c.sel.has(i)) { e.preventDefault(); e.stopPropagation(); try { best.focus(); } catch (x) {} c.seek(c.get()[i]); startGroup(c, e, i); return; }
+      c.sel = new Set(); paintSel(c);
+      var snap = c.get(), done = function () { window.removeEventListener('pointerup', done); window.removeEventListener('pointercancel', done); if (!same(snap, c.get())) pushUndo(c, snap); };
+      window.addEventListener('pointerup', done); window.addEventListener('pointercancel', done);
+      return;   // the normal one-number drag carries on
+    }
+    e.preventDefault(); startLasso(c, e);
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    var t = e.target, tg = t && t.tagName;
+    if (t && t.classList && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      Object.keys(cfgs).forEach(function (k) { var c = cfgs[k]; if (t.classList.contains(c.cls) && Date.now() - c.lastKey > 700) { pushUndo(c); } if (t.classList.contains(c.cls)) c.lastKey = Date.now(); });
+    }
+    if (!(e.ctrlKey || e.metaKey) || !armed) return;
+    if (tg === 'TEXTAREA' || (tg === 'INPUT' && t.type !== 'range' && t.type !== 'checkbox')) return;
+    try { if (popEdOpen()) return; } catch (x) {}
+    if (e.code === 'KeyZ' && !e.shiftKey) { e.preventDefault(); tlUndo(armed.key); }
+    else if (e.code === 'KeyY' || (e.code === 'KeyZ' && e.shiftKey)) { e.preventDefault(); tlRedo(armed.key); }
+  }, true);
+
+  // keep the selection ring after the numbers are redrawn, and take an undo snapshot before the big one-click changes
+  var wrapAfter = function (name, k) { var o = window[name]; if (typeof o !== 'function') return; window[name] = function () { var r = o.apply(this, arguments); try { paintSel(cfgs[k]); paintBtns(cfgs[k]); } catch (e) {} return r; }; };
+  var wrapBefore = function (name, k) { var o = window[name]; if (typeof o !== 'function') return; window[name] = function () { try { pushUndo(cfgs[k]); } catch (e) {} return o.apply(this, arguments); }; };
+  wrapAfter('positionTimingHandles', 'create'); wrapAfter('ptPosition', 'edit');
+  wrapBefore('resetTimingTimes', 'create'); wrapBefore('ptSpread', 'edit');
+  document.addEventListener('DOMContentLoaded', function () { paintBtns(cfgs.create); paintBtns(cfgs.edit); });
+})();
+</script>
+<style>.kw-mark{background:rgba(251,191,36,.30);box-shadow:inset 0 -2px 0 #fbbf24;border-radius:3px}</style>
+<div id="kwModal" class="hidden" style="position:fixed;left:0;top:0;right:0;bottom:0;z-index:95;background:rgba(2,6,23,.78);align-items:center;justify-content:center;padding:12px">
+  <div role="dialog" aria-modal="true" aria-labelledby="kwModalTitle" style="width:100%;max-width:30rem;max-height:90vh;display:flex;flex-direction:column;background:#0f172a;border:1px solid #334155;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden">
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 14px 10px 16px;border-bottom:1px solid #1e293b;flex:none">
+      <div style="min-width:0;flex:1">
+        <div style="font-size:10px;color:#94a3b8;font-weight:700">Keyword</div>
+        <div id="kwModalTitle" style="font-size:18px;font-weight:800;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+      </div>
+      <button type="button" id="kwModalClose" onclick="closeKwModal()" title="Close (Esc)" aria-label="Close" style="width:36px;height:36px;border-radius:9999px;background:#1e293b;border:1px solid #475569;color:#e2e8f0;font-size:16px;line-height:1;flex:none"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="kwModalBody" style="overflow-y:auto;padding:12px 14px 16px;-webkit-overflow-scrolling:touch"></div>
+  </div>
+</div>
+<script>
+/* Keyword window (Create and Edit card): Tag Selected Text opens it, the X closes it, and "Edit tag" opens it again for a word that is already tagged. */
+(function () {
+  var ctx = null;
+  function el(id) { return document.getElementById(id); }
+  window.kwBackdropHTML = function (l) {   // the sentence box marks the words that are already tagged
+    var words = []; try { words = Array.from(new Set(taggedKeywords.map(function (k) { return k.word; }).filter(Boolean))).sort(function (a, b) { return b.length - a.length; }); } catch (e) {}
+    if (!words.length) return escapeHTML(l);
+    var out = '', i = 0;
+    while (i < l.length) {
+      var hit = null; for (var j = 0; j < words.length; j++) { if (l.startsWith(words[j], i)) { hit = words[j]; break; } }
+      if (hit) { out += '<span class="kw-mark">' + escapeHTML(hit) + '</span>'; i += hit.length; } else { out += escapeHTML(l[i]); i++; }
+    }
+    return out;
+  };
+  window.openKwModal = function (mode, ref) { ctx = { mode: mode, ref: ref }; var m = el('kwModal'); m.classList.remove('hidden'); m.style.display = 'flex'; kwModalRender(true); };
+  window.closeKwModal = function () {
+    var was = ctx; ctx = null; var m = el('kwModal'); if (!m) return; m.classList.add('hidden'); m.style.display = '';
+    if (was && was.mode === 'e') { try { peKwRender(); } catch (e) {} } else if (was) { try { renderTaggedKeywordsList(); } catch (e) {} }
+  };
+  window.kwModalRender = function (first) {
+    if (!ctx) return; var body = el('kwModalBody'), title = el('kwModalTitle'), st = body.scrollTop, html = '', name = '';
+    var ai = -1, ss = 0, ae = document.activeElement;   // if the person is typing in a box, save it first and put the cursor back afterwards
+    if (!first && ae && body.contains(ae) && ae.tagName === 'INPUT' && ae.type === 'text') { ai = Array.from(body.querySelectorAll('input[type=text]')).indexOf(ae); ss = ae.selectionStart || 0; try { ae.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
+    if (ctx.mode === 'c') {
+      var idx = taggedKeywords.findIndex(function (k) { return k.id === ctx.ref; });
+      if (idx < 0) { closeKwModal(); return; }
+      name = taggedKeywords[idx].word; html = kwCardHTML(taggedKeywords[idx], idx);
+    } else {
+      var k = peKw[ctx.ref]; if (!k) { closeKwModal(); return; }
+      name = k.word || 'New keyword'; html = peKwItemHTML(k, ctx.ref);
+    }
+    title.textContent = name; body.innerHTML = html; body.scrollTop = st;
+    if (ai >= 0) { var ne = body.querySelectorAll('input[type=text]')[ai]; if (ne) { ne.focus(); try { ne.setSelectionRange(ss, ss); } catch (e) {} } }
+  };
+  document.addEventListener('keydown', function (e) { if (ctx && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeKwModal(); } }, true);
+
+  // ---- the Edit tag buttons: they show only while the highlighted text (or the cursor) is inside a word that is already tagged ----
+  function covering(ta, words) {
+    var v = ta.value, a = ta.selectionStart, b = ta.selectionEnd; if (a == null) return -1; var best = -1, bl = 0;
+    words.forEach(function (w, i) {
+      if (!w) return; var from = 0, idx;
+      while ((idx = v.indexOf(w, from)) >= 0) {
+        var inside = a === b ? (a > idx && a < idx + w.length) : (a >= idx && b <= idx + w.length);
+        if (inside && w.length > bl) { best = i; bl = w.length; }
+        from = idx + 1;
+      }
+    });
+    return best;
+  }
+  function setBtn(id, word, ref) {
+    var b = el(id); if (!b) return;
+    if (word != null) { b.classList.remove('hidden'); b.dataset.ref = String(ref); var l = b.querySelector('.edit-tag-label'); if (l) l.textContent = 'Edit tag “' + (word.length > 12 ? word.slice(0, 11) + '…' : word) + '”'; }
+    else { b.classList.add('hidden'); b.dataset.ref = ''; }
+  }
+  function update() {
+    var a = document.activeElement, cta = el('creatorSubtitleInput'), pta = el('peSubtitle');
+    if (a === cta) { var i = covering(cta, taggedKeywords.map(function (k) { return k.word; })); setBtn('editTagBtn', i >= 0 ? taggedKeywords[i].word : null, i >= 0 ? taggedKeywords[i].id : ''); }
+    else if (a === pta) { var j = covering(pta, peKw.map(function (k) { return k.word || ''; })); setBtn('peEditTagBtn', j >= 0 ? peKw[j].word : null, j); }
+  }
+  window.tagButtonsUpdate = update;
+  window.tagButtonsRefresh = function () {   // a keyword was removed or renamed: hide a button that points at nothing
+    var b = el('editTagBtn'); if (b && b.dataset.ref !== '' && !taggedKeywords.some(function (k) { return String(k.id) === b.dataset.ref; })) setBtn('editTagBtn', null);
+    var p = el('peEditTagBtn'); if (p && p.dataset.ref !== '' && !peKw[Number(p.dataset.ref)]) setBtn('peEditTagBtn', null);
+  };
+  window.editTagSelected = function () { var b = el('editTagBtn'); if (b && b.dataset.ref !== '') openKwModal('c', Number(b.dataset.ref)); };
+  ['creatorSubtitleInput', 'peSubtitle'].forEach(function (id) {
+    var ta = el(id); if (!ta) return;
+    ['select', 'keyup', 'mouseup', 'click', 'input', 'focus', 'touchend'].forEach(function (ev) { ta.addEventListener(ev, function () { setTimeout(update, 0); }); });
+  });
+  document.addEventListener('selectionchange', function () { var a = document.activeElement; if (a && (a.id === 'creatorSubtitleInput' || a.id === 'peSubtitle')) update(); });
+})();
+</script>
+</body>
 </html>
