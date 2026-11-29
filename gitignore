@@ -1,0 +1,18 @@
+# secrets: never upload these
+.env
+.env.*
+*.pem
+*.key
+*.jks
+*.keystore
+service-account*.json
+secrets*
+
+# computer clutter
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+*.zip
+*.apk
+*.ankiaddon
